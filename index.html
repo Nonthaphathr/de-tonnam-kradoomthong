@@ -157,7 +157,136 @@ body.present .note{font-size:19px}
 .chips button.act{background:var(--pri);color:#fff;border-color:var(--pri)}
 .sendbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .sendbar .in{max-width:560px;margin:0 auto}
-@media (max-width:900px){.wrap{grid-template-columns:1fr}nav.steps{position:static;max-height:none;display:flex;overflow-x:auto;gap:4px}.stepbtn{min-width:170px}.addbar{left:0}.band ul{columns:1}}
+
+/* ---------- ส่วนประกอบใหม่ (ค่าเริ่มต้นจอใหญ่) ---------- */
+.t-short,.menubtn,.stepsel,.fab,.sheethd,.sheet-grip{display:none}
+.hacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sno{color:#0f766e;font-weight:600}
+.seg{display:inline-flex;background:#e9eef0;border-radius:12px;padding:3px;gap:2px}
+.seg button{background:transparent;color:#334155;border-radius:9px;padding:6px 12px;font-size:14px}
+.seg button.act{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lview{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.lview>.lsub,.lview>.lice,.lview>p,.lview>.ldream,.lview>.ltl{grid-column:1/-1}
+.lcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(15,23,42,.05);border-top:5px solid #94a3b8}
+.lcard h4{font-size:17px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lcard small{display:block;font-family:'Kanit';color:var(--mute);font-size:13px;margin:6px 0 2px}
+.lcard p{margin:6px 0}.lcard .gap{color:#991b1b}
+.c-blue{border-top-color:#2563eb;background:linear-gradient(#eff6ff,#fff 60px)}.c-pink{border-top-color:#db2777;background:linear-gradient(#fdf2f8,#fff 60px)}.c-green{border-top-color:#16a34a;background:linear-gradient(#f0fdf4,#fff 60px)}
+.c-rz{border-top-color:#dc2626}.c-purple{border-top-color:#7c3aed}
+.ll{margin:0;padding-left:20px}.ll li{margin:4px 0;line-height:1.5}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.lquote{font-size:18px;line-height:1.8}
+.lsub{font-family:'Kanit';color:var(--pri);margin:6px 0 0;font-size:17px}
+.ldream{display:grid;gap:10px;position:relative}
+.ldream .kid{position:absolute;right:10px;top:-6px;font-size:40px;opacity:.9}
+.lice{display:grid;gap:0;border-radius:18px;overflow:hidden;border:1px solid #cbd5e1}
+.lyr{padding:10px 12px}.lyr .lyrh{font-family:'Kanit';font-weight:500;margin-bottom:4px}
+.lyr .lyrb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lyr .tobe{border-left:3px solid #dc2626;padding-left:8px}.lyr small{display:block;font-family:'Kanit';font-size:12px;color:#475569}
+.lyr.l1{background:#f8fafc;border-bottom:4px dashed #38bdf8}.lyr.l2{background:#e0f2fe}.lyr.l3{background:#bae6fd}.lyr.l4{background:#7dd3fc}
+.ltl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.ltlrz{font-family:'Kanit';color:#b91c1c;font-weight:500;margin:10px 0 4px}
+.ltlrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9}
+.ltlrow .mons{display:grid;grid-template-columns:repeat(9,34px);gap:3px}
+.ltlrow .mons span{font-size:11px;text-align:center;border-radius:6px;padding:3px 0;background:#f1f5f9;color:#94a3b8;font-family:'Kanit'}
+.ltlrow .mons span.on{background:#f4b183;color:#7c2d12;font-weight:600}
+.score-big{font-family:'Kanit';font-size:28px;color:#b91c1c;margin-bottom:4px}.score-big small{font-size:15px;color:var(--mute)}
+.menugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menugrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;background:#f1f5f9;color:var(--ink);border-radius:14px;font-size:14px}
+.menugrid button span{font-size:24px}
+.steplist{display:flex;flex-direction:column;gap:6px}
+.steplist button{display:flex;gap:10px;align-items:center;text-align:left;background:#f8fafc;color:var(--ink);border-radius:12px;padding:10px 12px}
+.steplist button.act{background:#e6f2f0;outline:2px solid var(--pri2)}
+.steplist .no{min-width:38px;height:38px;border-radius:10px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Kanit';font-size:14px}
+.steplist small{display:block;color:var(--mute)}
+.lv{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;font-size:11px}
+.zoomtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.zoombox{overflow:auto;-webkit-overflow-scrolling:touch}.zoombox .slide{width:1100px;max-width:none;margin:0}
+
+/* ---------- มือถือ/แท็บเล็ตแนวตั้ง ---------- */
+@media (max-width:900px){.wrap{grid-template-columns:1fr}.band ul{columns:1}}
+@media (max-width:760px){
+  html,body{overflow-x:hidden;font-size:15px}
+  header.top{padding:10px 12px calc(10px);gap:8px;min-height:56px}
+  header.top h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.top .sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand{min-width:0}
+  .t-full,.hacts{display:none}.t-short{display:inline}
+  .menubtn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;font-size:20px;border-radius:12px;flex:none}
+  .demobar{top:56px;padding:6px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .demobar .dhint{display:none}.demobar button{white-space:nowrap;flex:none}
+  .stepsel{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:stretch;position:sticky;top:56px;z-index:18;background:rgba(244,247,246,.96);backdrop-filter:blur(6px);padding:8px 10px;border-bottom:1px solid var(--line)}
+  body:has(.demobar) .stepsel{top:100px}
+  .stepsel>button{background:#fff;border:1px solid var(--line);color:var(--pri);font-size:24px;padding:0;border-radius:12px}
+  .stepsel .cur{font-size:15px;display:grid;grid-template-columns:1fr auto;text-align:left;padding:6px 12px;color:var(--ink);line-height:1.3}
+  .stepsel .cur small{grid-column:1;font-size:12px;color:var(--mute);font-family:'Sarabun'}
+  .stepsel .cur b{grid-column:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stepsel .cur i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;color:var(--pri)}
+  nav.steps{display:none}
+  main{padding:12px 12px 110px}
+  .stephead{padding:12px 14px;border-radius:16px}
+  .stephead h2{font-size:19px;line-height:1.35}
+  .stephead .tm{display:none}
+  .stephead .row>button{width:100%;margin-top:6px}
+  .qs{padding-left:18px}.qs li{font-size:15px}
+  .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#e9eef0;padding:4px;border-radius:14px;margin:10px 0}
+  .tabs button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;font-size:12.5px;line-height:1.2;border-radius:10px;color:#334155}
+  .tabs button .ti{font-size:18px}
+  .tabs button.act{background:#fff;color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .gf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px}
+  .gf button{flex:none;white-space:nowrap}.gf label{flex:none;white-space:nowrap}
+  .board{grid-template-columns:1fr;gap:10px}
+  .col{min-height:auto;padding:10px 10px 4px;border-radius:14px}
+  .note{font-size:15.5px}
+  .note .acts{display:flex;position:static;background:transparent;padding:4px 0 0;justify-content:flex-end;gap:4px;border-top:1px dashed rgba(0,0,0,.08);margin-top:6px}
+  .note .acts button{background:rgba(255,255,255,.7);border-radius:8px;padding:4px 9px}
+  .addbar{display:none;left:0;bottom:0;border-radius:20px 20px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+  .addbar.open{display:block;animation:up .2s}
+  @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .addbar .sheethd{display:block;font-family:'Kanit';color:var(--pri);margin-bottom:8px}
+  .addbar .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .addbar .selcat{grid-column:1/-1}
+  .addbar #addText{grid-column:1/-1;min-height:70px}
+  .addbar .addgo{grid-column:1/-1;padding:12px;font-size:16px}
+  .addbar:not(:has(.selrz)) .selg{grid-column:1/-1}
+  .fab{display:flex;align-items:center;justify-content:center;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--pri);color:#fff;font-size:30px;z-index:30;box-shadow:0 6px 18px rgba(15,118,110,.45);padding:0}
+  .fab.on{bottom:calc(330px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:20px;background:#334155}
+  .row{gap:6px}
+  .panel{padding:12px;border-radius:14px}
+  .lview{grid-template-columns:1fr}
+  .lgrid{grid-template-columns:1fr}
+  .lyr .lyrb{grid-template-columns:1fr}
+  .ltlrow{grid-template-columns:1fr}
+  .ltlrow .mons{grid-template-columns:repeat(9,1fr)}
+  .slide{border-radius:8px;cursor:zoom-in}
+  .seg{width:100%}.seg button{flex:1}
+  .prevwrap{padding:8px}
+  .fset .row{flex-direction:column;align-items:stretch!important}
+  .modal{align-items:flex-end;padding:0}
+  .modal .box{border-radius:20px 20px 0 0;max-height:88vh;padding:14px 14px calc(16px + env(safe-area-inset-bottom));animation:up .2s}
+  .modal.sheet .sheet-grip{display:block;width:44px;height:5px;border-radius:3px;background:#cbd5e1;margin:0 auto 10px}
+  .modal.zoom{align-items:stretch}.modal.zoom .box{max-height:100vh;height:100vh;border-radius:0;padding:10px}
+  .prompt{font-size:12px}
+  table.t{font-size:13px}
+  .y1grid{grid-template-columns:1fr}
+}
+/* ---------- หน้าผู้เข้าร่วม ---------- */
+.jbar{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,#0f766e,#0e9f8e);color:#fff;padding:12px 14px calc(12px);display:flex;align-items:center;gap:10px}
+.jbar .t{flex:1;min-width:0}.jbar b{display:block;font-family:'Kanit';font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jbar small{opacity:.85;font-size:12px}
+.jbar button{background:rgba(255,255,255,.18);color:#fff;font-size:13px;padding:6px 10px;white-space:nowrap}
+.join .q{border-radius:16px;box-shadow:0 1px 3px rgba(15,23,42,.06);font-size:16px}
+.join .q .qn{font-family:'Kanit';color:var(--pri);font-size:13px;margin-bottom:4px}
+.jwelcome{text-align:center;padding:30px 10px 10px}.jwelcome .logo{font-size:52px}
+.jgroups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.jgroups button{padding:16px 8px;font-size:17px;background:#fff;border:2px solid #cbd5e1;color:var(--ink);border-radius:14px}
+.jgroups button:active{border-color:var(--pri);background:#e6f2f0}
+.sendbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.sendbar .chips button{flex:none;white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:14px}
+.sendbar textarea{border-radius:18px;padding:10px 14px;min-height:46px}
+.sendbar .go{width:50px;height:50px;border-radius:50%;padding:0;font-size:20px;flex:none}
+.join .note{border-radius:14px}
+
 @media print{header.top,nav.steps,.addbar,.tabs,.noprint{display:none!important}.wrap{grid-template-columns:1fr}}
 </style>
 </head>
@@ -483,45 +612,69 @@ function renderFac() {
   app.dataset.step = st.step; app.dataset.tab = st.tab;
   app.innerHTML = `
   <header class="top ${IS_DEMO ? 'demo' : ''}">
-    <div class="grow"><h1>${IS_DEMO ? '🧪 โหมดซ้อม · ' : ''}เครื่องมือช่วยจัดทำ DE ต้นน้ำ <span class="small">ปีที่ 2</span></h1>
-      <div class="sub">${esc(settings().school || '')} · ${esc(settings().date || '')} <span class="dot" id="live"></span></div></div>
-    <button onclick="openQR()">📱 QR เข้าร่วม</button>
-    <button onclick="openPPT()">📊 สร้าง PPT</button>
-    <button onclick="togglePresent()">🖥 นำเสนอ</button>
-    ${IS_DEMO ? '' : `<button onclick="location.href='?s=${DEMO_SID}'">🧪 โหมดซ้อม</button>`}
-    ${IS_DEMO ? `<button onclick="openSettings()">⚙️ ตั้งค่า</button>` : canEdit() ? `<button onclick="openSettings()">⚙️ ตั้งค่า</button><button onclick="lock()">🔓</button>` : `<button class="pri" onclick="unlock()">🔒 ผู้ดำเนินการ</button>`}
+    <div class="brand grow"><h1><span class="t-full">${IS_DEMO ? '🧪 โหมดซ้อม · ' : ''}เครื่องมือช่วยจัดทำ DE ต้นน้ำ</span><span class="t-short">${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ</span> <span class="small">ปีที่ 2</span></h1>
+      <div class="sub"><span class="dot" id="live"></span> ${esc(settings().school || '')} · ${esc(settings().date || '')}</div></div>
+    <div class="hacts">${headerActions().map(a => `<button class="${a.pri ? 'pri' : ''}" onclick="${a.fn}">${a.icon} ${a.label}</button>`).join('')}</div>
+    <button class="menubtn" onclick="openMenu()" aria-label="เมนู">☰</button>
   </header>
-  ${IS_DEMO ? `<div class="demobar"><b>🧪 โหมดซ้อม Note taker</b><span class="small">ข้อมูลแยกจากรอบจริง ไม่ต้องใช้ PIN</span>
+  ${IS_DEMO ? `<div class="demobar"><b>🧪 โหมดซ้อม</b><span class="small dhint">ข้อมูลแยกจากรอบจริง ไม่ต้องใช้ PIN</span>
     <button onclick="demoFillCards()">🗂 เติมการ์ดสมมติทุกขั้น</button>
     <button onclick="demoSimulate()">📲 จำลองมือถือส่งการ์ด (ขั้นนี้)</button>
     <button onclick="demoFillResults()">📈 เติมผลสรุปตัวอย่าง</button>
     <button onclick="demoReset()">🧹 ล้างข้อมูลซ้อม</button>
-    <button onclick="location.href='?s=${REAL_SID}'" style="margin-left:auto">↩ กลับโหมดจริง</button></div>` : ''}
+    <button onclick="location.href='?s=${REAL_SID}'" class="back">↩ กลับโหมดจริง</button></div>` : ''}
+  <div class="stepsel"><button onclick="stepNav(-1)" aria-label="ขั้นก่อนหน้า">‹</button>
+    <button class="cur" onclick="openSteps()"><small>Step ${s.no} · ${s.time} น.${settings().current_step === s.id ? ' · <span class="lv">มือถือ</span>' : ''}</small><b>${esc(s.title)}</b><i>▾</i></button>
+    <button onclick="stepNav(1)" aria-label="ขั้นถัดไป">›</button></div>
   <div class="wrap">
     <nav class="steps">${STEPS.map(x => `<button class="stepbtn ${x.id === st.step ? 'act' : ''}" onclick="go('${x.id}')">
       ${settings().current_step === x.id ? '<span class="live">มือถือ</span>' : ''}<span class="cnt">${stepItems(x.id).length || ''}</span>
       <b>Step ${x.no}</b> ${esc(x.title)}<div class="t">${x.time} น.</div></button>`).join('')}</nav>
     <main id="main">${stepHead(s)}
       <div class="tabs noprint">
-        ${s.review ? `<button class="${st.tab === 'review' ? 'act' : ''}" onclick="setTab('review')">📂 ข้อมูลปีที่ 1</button>` : ''}
-        <button class="${st.tab === 'board' ? 'act' : ''}" onclick="setTab('board')">🗂 ระดมความคิด</button>
-        ${RESULT_OF[s.id] || s.summary ? `<button class="${st.tab === 'result' ? 'act' : ''}" onclick="setTab('result')">📈 สรุปผล</button>` : ''}
-        ${MP[s.id] ? `<button class="${st.tab === 'prompt' ? 'act' : ''}" onclick="setTab('prompt')">🤖 Master Prompt</button>` : ''}
+        ${s.review ? `<button class="${st.tab === 'review' ? 'act' : ''}" onclick="setTab('review')"><span class="ti">📂</span><span>ข้อมูลปีที่ 1</span></button>` : ''}
+        <button class="${st.tab === 'board' ? 'act' : ''}" onclick="setTab('board')"><span class="ti">🗂</span><span>ระดมความคิด</span></button>
+        ${RESULT_OF[s.id] || s.summary ? `<button class="${st.tab === 'result' ? 'act' : ''}" onclick="setTab('result')"><span class="ti">📈</span><span>สรุปผล</span></button>` : ''}
+        ${MP[s.id] ? `<button class="${st.tab === 'prompt' ? 'act' : ''}" onclick="setTab('prompt')"><span class="ti">🤖</span><span>Master Prompt</span></button>` : ''}
       </div>
       <div id="body">${tabBody(s)}</div>
     </main>
   </div>
-  ${st.tab === 'board' && canEdit() ? addBar(s, sel) : ''}`;
+  ${st.tab === 'board' && canEdit() ? addBar(s, sel) + `<button class="fab ${st.compose ? 'on' : ''}" onclick="toggleCompose()" aria-label="เพิ่มการ์ด">${st.compose ? '✕' : '＋'}</button>` : ''}`;
   renderDot();
   if ($('#addText')) { $('#addText').value = keepVal; if (keepFocus === 'addText') $('#addText').focus(); }
 }
+function headerActions() {
+  const a = [{ icon: '📱', label: 'QR เข้าร่วม', fn: 'openQR()' }, { icon: '📊', label: 'สร้าง PPT', fn: 'openPPT()' }, { icon: '🖥', label: 'นำเสนอ', fn: 'togglePresent()' }];
+  if (!IS_DEMO) a.push({ icon: '🧪', label: 'โหมดซ้อม', fn: `location.href='?s=${DEMO_SID}'` });
+  if (canEdit()) { a.push({ icon: '⚙️', label: 'ตั้งค่า', fn: 'openSettings()' }); if (!IS_DEMO) a.push({ icon: '🔓', label: 'ล็อก', fn: 'lock()' }); }
+  else a.push({ icon: '🔒', label: 'ผู้ดำเนินการ', fn: 'unlock()', pri: true });
+  return a;
+}
+function openMenu() {
+  modal(`<div class="sheet-grip"></div><h3>เมนู</h3><div class="menugrid">${headerActions().map(a => `<button onclick="closeModal();${a.fn.replace(/"/g, '&quot;')}"><span>${a.icon}</span>${a.label}</button>`).join('')}</div>`, 'sheet');
+}
+function openSteps() {
+  modal(`<div class="sheet-grip"></div><h3>เลือกขั้นตอน</h3><div class="steplist">${STEPS.map(x => `<button class="${x.id === st.step ? 'act' : ''}" onclick="closeModal();go('${x.id}')"><span class="no">${x.no}</span><span class="grow"><b>${esc(x.title)}</b><small>${x.time} น.${settings().current_step === x.id ? ' · <span class="lv">มือถือ</span>' : ''}</small></span><span class="pill">${stepItems(x.id).length || ''}</span></button>`).join('')}</div>`, 'sheet');
+}
+function stepNav(d) { const i = STEPS.findIndex(x => x.id === st.step) + d; if (i >= 0 && i < STEPS.length) go(STEPS[i].id); }
+function toggleCompose() { st.compose = !st.compose; render.force = true; render(); if (st.compose) setTimeout(() => $('#addText') && $('#addText').focus(), 60); }
+const isMobile = () => window.innerWidth <= 760;
+function viewMode() { return st.view || localStorage.getItem('de_view') || (isMobile() ? 'list' : 'slide'); }
+function setView(v) { st.view = v; localStorage.setItem('de_view', v); render.force = true; render(); }
+function viewToggle() { const v = viewMode(); return `<div class="seg noprint"><button class="${v === 'slide' ? 'act' : ''}" onclick="setView('slide')">🖼 แบบสไลด์</button><button class="${v === 'list' ? 'act' : ''}" onclick="setView('list')">📋 แบบรายการ</button></div>`; }
+document.addEventListener('click', e => {
+  const sl = e.target.closest('.slide');
+  if (!sl || !isMobile() || e.target.closest('.zoombox') || e.target.closest('.gt.edit')) return;
+  modal(`<div class="zoomtop"><span class="small">เลื่อนซ้าย-ขวาเพื่ออ่าน · หมุนจอแนวนอนจะเห็นเต็มจอ</span><button class="sm" onclick="closeModal()">ปิด ✕</button></div><div class="zoombox">${sl.outerHTML}</div>`, 'zoom');
+});
 function partialFac(s) {
   // ระหว่างแก้ไขฟอร์ม/prompt ไม่วาดทับทั้งหน้า อัปเดตเฉพาะตัวนับ
   document.querySelectorAll('.stepbtn').forEach((b, i) => { const c = b.querySelector('.cnt'); if (c) c.textContent = stepItems(STEPS[i].id).length || ''; });
   renderDot();
 }
 function stepHead(s) {
-  return `<div class="stephead"><div class="row"><h2 class="grow">Step ${s.no} : ${esc(s.title)}</h2><span class="pill">⏰ ${s.time} น.</span>
+  return `<div class="stephead"><div class="row"><h2 class="grow"><span class="sno">Step ${s.no}</span> ${esc(s.title)}</h2><span class="pill tm">⏰ ${s.time} น.</span>
     ${canEdit() ? `<button class="sm ${settings().current_step === s.id ? 'pri' : ''}" onclick="pushStep('${s.id}')">${settings().current_step === s.id ? '✅ ส่งขึ้นมือถือแล้ว' : '📲 ส่งโจทย์นี้ขึ้นมือถือ'}</button>` : ''}</div>
     <ol class="qs">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>`;
 }
@@ -571,12 +724,12 @@ function editNote(id) {
 }
 function addBar(s, sel) {
   const cat = s.cats.find(c => c.k === sel.cat) || s.cats[0];
-  return `<div class="addbar noprint"><div class="row">
-    <select id="addCat" style="width:auto;max-width:260px" onchange="render.force=true;render()">${s.cats.map(c => `<option value="${c.k}" ${c.k === cat.k ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
-    <select id="addG" style="width:auto">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${String(g.no) === String(sel.g) ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
-    ${cat.rz ? `<select id="addRz" style="width:auto;max-width:260px"><option value="">— Red Zone —</option>${rzList(cat.rz).map(r => `<option ${r === sel.rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
+  return `<div class="addbar noprint ${st.compose ? 'open' : ''}"><div class="sheethd">เพิ่มการ์ด · Step ${s.no}</div><div class="row">
+    <select id="addCat" class="selcat" onchange="render.force=true;render()">${s.cats.map(c => `<option value="${c.k}" ${c.k === cat.k ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
+    <select id="addG" class="selg">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${String(g.no) === String(sel.g) ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    ${cat.rz ? `<select id="addRz" class="selrz"><option value="">— Red Zone —</option>${rzList(cat.rz).map(r => `<option ${r === sel.rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
     <textarea id="addText" class="grow" rows="1" placeholder="พิมพ์ความคิด (Enter = เพิ่ม · Shift+Enter = ขึ้นบรรทัด · วางหลายบรรทัดจะแยกเป็นหลายการ์ด)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitAdd()}"></textarea>
-    <button class="pri" onclick="submitAdd()">➕ เพิ่ม</button></div></div>`;
+    <button class="pri addgo" onclick="submitAdd()">➕ เพิ่ม</button></div></div>`;
 }
 async function submitAdd() {
   const t = $('#addText').value; if (!t.trim()) return;
@@ -591,10 +744,14 @@ async function submitAdd() {
 const ul = a => L(a).length ? `<ul>${L(a).map(x => `<li>${esc(T(x))}</li>`).join('')}</ul>` : '<div class="mute small">—</div>';
 function reviewY1(s) {
   const y = y1();
+  const lm = viewMode() === 'list';
   if (s.review === 'rz') {
-    return rzOldSlide(y) + reviewSlide(y.changes) + `<div class="rzgrid">${L(y.kra_other).map(k => `<div class="panel"><h4>KRA ${esc(k.kra)}</h4><ul>${L(k.kpis).map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+    if (lm) return viewToggle() + `<div class="lview">${L(y.redzones_revised).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, `<div class="small mute">ปรับจาก: ${esc(r.from || '')}</div>` + lst(r.kpis), 'c-rz')).join('')}<h4 class="lsub">ผลการเปลี่ยนแปลง (DE ปลายน้ำ)</h4>${listView('redzone_review', { items: y.changes })}<h4 class="lsub">KRA อื่น</h4>${L(y.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('')}</div>`;
+    return viewToggle() + rzOldSlide(y) + reviewSlide(y.changes) + `<div class="rzgrid">${L(y.kra_other).map(k => `<div class="panel"><h4>KRA ${esc(k.kra)}</h4><ul>${L(k.kpis).map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   }
-  return `<h3 class="k" style="color:var(--pri);margin:4px 0 8px">Vision และภูเขาน้ำแข็งปีที่ 1</h3>${visionSlide(y.vision_revised || y.vision, y.iceberg)}${iceSlide(y.iceberg || {})}${rzOldSlide(y)}
+  const top = lm ? `<div class="lview">${lcard('🎯 Vision ปีที่ 1 (ปรับหลัง DE ปลายน้ำ)', `<div class="lquote">${rich(y.vision_revised || y.vision || '', { who: true })}</div>`)}<h4 class="lsub">🧊 ภูเขาน้ำแข็งปีที่ 1</h4>${iceList(y.iceberg || {})}<h4 class="lsub">🔴 Red Zone ปีที่ 1</h4>${L(y.redzones_revised).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, lst(r.kpis), 'c-rz')).join('')}</div>`
+    : `${visionSlide(y.vision_revised || y.vision, y.iceberg)}${iceSlide(y.iceberg || {})}${rzOldSlide(y)}`;
+  return `<div class="row" style="margin-bottom:8px"><h3 class="k grow" style="color:var(--pri);margin:4px 0">ข้อมูลปีที่ 1</h3>${viewToggle()}</div>${top}
   <div class="y1grid">
     <div class="panel"><h4>📋 แผนกิจกรรมหลักปีที่ 1</h4>${L(y.plan).map(g => `<b>${esc(g.group)}</b>${ul(g.activities)}`).join('')}</div>
     <div class="panel"><h4>✅ ทำได้ตามแผน</h4>${ul(y.done)}<h4 style="margin-top:8px">⏸ ยังไม่ได้ทำ</h4>${ul(y.not_done)}<h4 style="margin-top:8px">➕ ทำเพิ่มนอกแผน</h4>${ul(y.extra)}</div>
@@ -614,11 +771,11 @@ function resultView(s) {
   const data = st.editing ? st.draft : st.results[key];
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
-      : `<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
-    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : '';
-  if (st.editing) return tools + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${visual(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
+      : `${viewToggle()}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
+    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}</div>` : '');
+  if (st.editing) return tools + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${show(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
-  return tools + `<div class="vis">${visual(key, data)}</div>`;
+  return tools + `<div class="vis">${show(key, data)}</div>`;
 }
 /* ---- ภาพผลลัพธ์บนพื้นหลังสไลด์ต้นแบบ (ตำแหน่งเดียวกับไฟล์ PPT) ---- */
 const DL = DEPPTX.LAYOUT, SW = 12192000, SH = 6858000;
@@ -738,9 +895,38 @@ function visual(key, d) {
   }
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
 }
+/* ---- มุมมองแบบรายการ (อ่านง่ายบนมือถือ) ---- */
+const lst = (a, o = {}) => L(a).length ? `<ul class="ll">${L(a).map(x => `<li>${x && x.existing ? `<span class="hlx">${rich(x, o)}</span>` : rich(x, o)}</li>`).join('')}</ul>` : '<div class="mute small">—</div>';
+const lcard = (title, body, cls = '') => `<section class="lcard ${cls}">${title ? `<h4>${title}</h4>` : ''}${body}</section>`;
+function iceList(d, onlyTobe) {
+  return `<div class="lice">${LAYERS.map(([k, l], i) => `<div class="lyr l${i + 1}"><div class="lyrh">${l}</div><div class="lyrb">${onlyTobe ? '' : `<div class="asis"><small>สิ่งที่เป็นอยู่</small>${lst((d[k] || {}).asis)}</div>`}<div class="tobe"><small>สิ่งที่อยากให้เกิด</small>${lst((d[k] || {}).tobe)}</div></div></div>`).join('')}</div>`;
+}
+const stBadge = t => t ? `<span class="badge ${/ยังไม่/.test(t) ? 'st-no' : /บางส่วน/.test(t) ? 'st-part' : 'st-ok'}">${esc(t)}</span>` : '';
+const tyBadge = t => t ? `<span class="badge ${t === 'ใหม่' ? 'b-new' : t === 'ต่อยอด' ? 'b-ext' : 'b-keep'}">${esc(t)}</span>` : '';
+function listView(key, d) {
+  d = d || {};
+  switch (key) {
+    case 'dream_y2': return `<div class="ldream"><div class="kid">🧒</div>${lcard('📘 มีความรู้/ความเข้าใจ', lst(d.knowledge), 'c-blue')}${lcard('💗 มีคุณลักษณะ/ทัศนคติ/เจตคติ', lst(d.attribute), 'c-pink')}${lcard('🛠 มีความสามารถ (ทำอะไรได้)', lst(d.ability), 'c-green')}</div>`;
+    case 'iceberg_y2': return iceList(d);
+    case 'vision_y2': return lcard('🎯 Vision 1 ปี', `<div class="lquote">${rich(d.text || '', { who: true })}</div>`) + `<h4 class="lsub">ภาพที่อยากให้เกิด (จากภูเขาน้ำแข็ง)</h4>` + iceList(R('iceberg_y2'), true);
+    case 'redzone_review': return L(d.items).map(r => lcard(`${esc(r.redzone)} ${stBadge(r.status)}`, `<p><b>เชิงปริมาณ</b> ${rich(r.quant)}</p><p><b>เชิงคุณภาพ</b> ${rich(r.qual)}</p><p class="gap"><b>ยังไปไม่ถึง</b> ${rich(r.gap)}</p>`, 'c-rz')).join('');
+    case 'redzones_y2': return L(d.items).map((r, i) => lcard(`${i + 1}. ${esc(r.name)} ${tyBadge(r.type)}`, lst(r.kpis), 'c-rz')).join('') + (L(d.kra_other).length ? `<h4 class="lsub">KRA ผู้เกี่ยวข้อง</h4>` + L(d.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('') : '');
+    case 'plan_y2': return `<p class="small"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว</p>` + L(d.items).map(p => lcard('KRA นักเรียน : ' + esc(p.redzone), `<div class="lgrid"><div><small>KPI</small>${lst(p.kpis)}</div><div><small>กิจกรรม</small>${lst(p.activities)}</div><div><small>คุณภาพกิจกรรมเดิม</small>${lst(p.quality)}</div><div><small>การวัดประเมินผล</small>${lst(p.measure)}</div></div>`, 'c-rz')).join('');
+    case 'roles_y2': return L(d.items).map(r => lcard(esc(r.redzone), `<div class="lgrid"><div><small>ความสามารถครู</small>${lst(r.teacher_ability)}</div><div><small>Gap ครู</small>${lst(r.teacher_gap)}</div><div><small>ผู้บริหาร/วิชาการ</small>${lst(r.admin)}</div><div><small>ผู้ปกครอง/ชุมชน</small>${lst(r.parent)}</div></div>`, 'c-rz')).join('')
+      + (d.summary && (L(d.summary.teacher).length + L(d.summary.admin).length + L(d.summary.parent).length) ? lcard('สรุปบทบาทรวม', `<div class="lgrid"><div><small>ครู</small>${lst(d.summary.teacher)}</div><div><small>ผอ.และฝ่ายวิชาการ</small>${lst(d.summary.admin)}</div><div><small>ผู้ปกครอง</small>${lst(d.summary.parent)}</div></div>`) : '');
+    case 'timeline_y2': { const ed = st.editing && st.draftKey === 'timeline_y2'; let prev = null;
+      return `<div class="ltl">${L(d.rows).map((r, ri) => { const show = r.redzone !== prev; prev = r.redzone; const ms = L(r.months).map(Number);
+        return `${show ? `<div class="ltlrz">${esc(r.redzone)}</div>` : ''}<div class="ltlrow"><div class="act">${esc(r.activity)}</div><div class="mons">${MONTHS.map(m => `<span class="${ms.includes(m[0]) ? 'on' : ''}" ${ed ? `onclick="toggleMonth(${ri},${m[0]})"` : ''}>${m[1]}</span>`).join('')}</div></div>`; }).join('') || '<p class="mute">ยังไม่มีกิจกรรม</p>'}</div>`; }
+    case 'alignment': { const rf = st.results.__rf || R('reflection');
+      return ALIGN_ROWS.map((t, i) => { const r = L(d.rows)[i] || {}; return lcard(`${i + 1}. ${t}`, `<div class="score-big">${r.score ? `${r.score}<small>/3</small> ${'●'.repeat(+r.score)}${'○'.repeat(3 - r.score)}` : '<span class="mute">ยังไม่ให้คะแนน</span>'}</div><div>${rich(r.reason || '')}</div>`); }).join('')
+        + (L(rf.learned).length + L(rf.apply).length ? lcard('🪞 Reflection', `<div class="lgrid"><div><small>สิ่งที่ได้เรียนรู้</small>${lst(rf.learned)}</div><div><small>สิ่งที่จะนำไปใช้</small>${lst(rf.apply)}</div></div>`) : ''); }
+  }
+  return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
+}
+function show(key, d) { return viewMode() === 'list' ? `<div class="lview">${listView(key, d)}</div>` : visual(key, d); }
 function summaryView() {
   const ks = ['dream_y2', 'iceberg_y2', 'vision_y2', 'redzone_review', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2'];
-  return ks.map(k => st.results[k] ? visual(k, st.results[k]) : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>';
+  return viewToggle() + (ks.map(k => st.results[k] ? show(k, st.results[k]) : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>');
 }
 
 /* ---- editor ---- */
@@ -798,14 +984,14 @@ function readEditor(key, ed) {
   if (key === 'timeline_y2') d.rows = L(d.rows);
   st.draft = d;
 }
-function refreshEditor() { const key = RESULT_OF[st.step]; $('#editor').innerHTML = editorHtml(key, st.draft); $('#preview').innerHTML = visual(key, st.draft); }
+function refreshEditor() { const key = RESULT_OF[st.step]; $('#editor').innerHTML = editorHtml(key, st.draft); $('#preview').innerHTML = show(key, st.draft); }
 function livePreview() {
   clearTimeout(livePreview.h);
   livePreview.h = setTimeout(() => {
     const key = RESULT_OF[st.step]; const ed = $('#editor'); if (!ed) return;
     readEditor(key, ed);
     if (key === 'alignment') st.results.__rf = { learned: toList($('#rfL') && $('#rfL').value), apply: toList($('#rfA') && $('#rfA').value) };
-    $('#preview').innerHTML = key === 'alignment' ? alignSlide(st.draft, st.results.__rf) : visual(key, st.draft);
+    $('#preview').innerHTML = key === 'alignment' && viewMode() === 'slide' ? alignSlide(st.draft, st.results.__rf) : show(key, st.draft);
   }, 250);
 }
 function toggleMonth(ri, m) { const r = st.draft.rows[ri]; r.months = L(r.months).map(Number); r.months = r.months.includes(m) ? r.months.filter(x => x !== m) : [...r.months, m]; refreshEditor(); }
@@ -840,7 +1026,7 @@ function importAI(key) {
 }
 
 /* ---- modal / settings / qr / ppt ---- */
-function modal(html) { closeModal(); const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.innerHTML = `<div class="box">${html}</div>`; m.onclick = e => { if (e.target === m) closeModal(); }; document.body.appendChild(m); }
+function modal(html, cls) { closeModal(); const m = document.createElement('div'); m.className = 'modal ' + (cls || ''); m.id = 'modal'; m.innerHTML = `<div class="box">${html}</div>`; m.onclick = e => { if (e.target === m) closeModal(); }; document.body.appendChild(m); }
 function closeModal() { const m = $('#modal'); if (m) m.remove(); }
 async function unlock() {
   modal(`<h3>🔒 เข้าสู่โหมดผู้ดำเนินการ</h3><input id="pin" type="password" inputmode="numeric" placeholder="รหัส PIN" autofocus><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="pinok">ยืนยัน</button></div>`);
@@ -924,9 +1110,11 @@ function renderJoin() {
   const app = $('#app');
   const keep = $('#jText') ? $('#jText').value : '';
   if (!st.me) {
-    app.innerHTML = `<div class="join"><h2 class="k" style="color:var(--pri);margin:10px 0">DE ต้นน้ำ ปีที่ 2</h2><p>${esc(settings().school || '')}</p>
-      <div class="panel">${fld('ชื่อเล่น (ไม่บังคับ)', `<input id="jName" placeholder="เช่น ครูนนท์">`)}<label class="k" style="display:block;margin:8px 0 4px">เลือกกลุ่มของคุณ</label>
-      <div class="chips">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button onclick="setMe(${g.no})">${esc(g.name)}</button>`).join('')}</div></div></div>`;
+    app.innerHTML = `<div class="jbar"><div class="t"><b>${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ ปีที่ 2</b><small>${esc(settings().school || '')}</small></div><span class="dot" id="live"></span></div>
+      <div class="join"><div class="jwelcome"><div class="logo">💡</div><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">ส่งความคิดจากมือถือ ขึ้นจอทันที</p></div>
+      <div class="panel">${fld('ชื่อเล่น (ไม่บังคับ)', `<input id="jName" placeholder="เช่น ครูนนท์">`)}<label class="k" style="display:block;margin:12px 0 4px">เลือกกลุ่มของคุณ</label>
+      <div class="jgroups">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button onclick="setMe(${g.no})"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px"></span> ${esc(g.name)}</button>`).join('')}</div></div></div>`;
+    renderDot();
     return;
   }
   const mine = stepItems(s.id).filter(i => i.group_no == st.me.g);
@@ -935,9 +1123,9 @@ function renderJoin() {
   const sig = s.id + '|' + cat.k + '|' + st.me.g;
   if (app.dataset.jsig === sig && $('#jList') && !render.force) { $('#jList').innerHTML = listHtml; $('#jCount').textContent = mine.length; renderDot(); return; }
   render.force = false; app.dataset.jsig = sig;
-  app.innerHTML = `<div class="join">
-    <div class="row" style="margin:6px 0 10px"><span class="dot" id="live"></span><b class="k grow">Step ${s.no} ${esc(s.title)}</b><button class="sm ghost" onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()">${esc(gname(st.me.g))} ✎</button></div>
-    <div class="q"><ol class="qs" style="margin:0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>
+  app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div><button onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button></div>
+  <div class="join">
+    <div class="q"><div class="qn">โจทย์</div><ol class="qs" style="margin:0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>
     ${s.id === 's1' || s.id === 's3a' ? `<details style="margin:10px 0"><summary class="k">ดูข้อมูลปีที่ 1</summary><div style="margin-top:8px">${reviewY1(s)}</div></details>` : ''}
     <h4 class="k" style="margin:14px 0 6px">ความคิดของ${esc(gname(st.me.g))} (<span id="jCount">${mine.length}</span>)</h4>
     <div id="jList">${listHtml}</div>
@@ -945,7 +1133,7 @@ function renderJoin() {
   <div class="sendbar"><div class="in">
     <div class="chips" style="margin-bottom:6px">${s.cats.map(c => `<button class="${c.k === cat.k ? 'act' : ''}" onclick="st.jcat='${c.k}';st.jrz=$('#jRz')?$('#jRz').value:st.jrz;render()">${esc(c.label)}</button>`).join('')}</div>
     ${cat.rz ? `<select id="jRz" style="margin-bottom:6px"><option value="">— เลือก Red Zone —</option>${rzList(cat.rz).map(r => `<option ${r === st.jrz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
-    <div class="row"><textarea id="jText" class="grow" rows="2" placeholder="พิมพ์ความคิด 1 ข้อต่อ 1 การ์ด"></textarea><button class="pri" onclick="jSend()">ส่ง</button></div></div></div>`;
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="jText" class="grow" rows="2" placeholder="พิมพ์ความคิด 1 ข้อ ต่อ 1 การ์ด"></textarea><button class="pri go" onclick="jSend()" aria-label="ส่ง">➤</button></div></div></div>`;
   $('#jText').value = keep; renderDot();
 }
 function setMe(g) { st.me = { g, name: ($('#jName') && $('#jName').value.trim()) || '' }; localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); render.force = true; render(); }
