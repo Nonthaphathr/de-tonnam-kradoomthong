@@ -128,6 +128,9 @@ header.top.demo{background:linear-gradient(90deg,#b45309,#d97706)}
 .k-who{color:#0f766e;font-weight:600;text-decoration:underline;text-decoration-color:#99f6e4;text-underline-offset:3px}
 .hlx{background:#92d050;border-radius:2px;padding:0 2px}
 .prevwrap{border:2px dashed #14b8a6;border-radius:14px;padding:10px;margin-bottom:12px;background:#f0fdfa}
+.rawtag{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fef9c3;border:1px solid #facc15;border-left:6px solid #eab308;color:#713f12;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+.rawtag b{font-family:'Kanit';font-weight:500}
+.rawtag button{background:#fff;border:1px solid #eab308;color:#713f12;font-size:13px;padding:4px 10px}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -773,9 +776,9 @@ function resultView(s) {
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
       : `${viewToggle()}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}</div>` : '');
-  if (st.editing) return tools + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${show(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
+  if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${show(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
-  return tools + `<div class="vis">${show(key, data)}</div>`;
+  return tools + rawTag(key, data) + `<div class="vis">${show(key, data)}</div>`;
 }
 /* ---- ภาพผลลัพธ์บนพื้นหลังสไลด์ต้นแบบ (ตำแหน่งเดียวกับไฟล์ PPT) ---- */
 const DL = DEPPTX.LAYOUT, SW = 12192000, SH = 6858000;
@@ -923,17 +926,26 @@ function listView(key, d) {
   }
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
 }
+// ป้าย "ร่างดิบจากการ์ด" — เฉพาะขั้นที่ต้องเรียบเรียง (มี Master Prompt)
+function rawTag(key, d, inEditor) {
+  if (!d || d._src !== 'cards') return '';
+  const sid = Object.keys(RESULT_OF).find(k => RESULT_OF[k] === key);
+  if (!MP[sid]) return '';
+  return `<div class="rawtag noprint">🟡 <b>ร่างดิบจากการ์ด — ยังไม่ได้เรียบเรียง</b><span class="grow">ข้อความยังเป็นภาษาจากการ์ดของผู้เข้าร่วม ใช้ Master Prompt หรือแก้ไขเอง แล้วค่อยทำเครื่องหมายว่าเรียบเรียงแล้ว</span>
+    ${canEdit() ? (inEditor ? `<label class="row small" style="gap:4px"><input type="checkbox" style="width:auto" onchange="st.draft._src=this.checked?'edited':'cards';livePreview()"> ทำเครื่องหมายว่าเรียบเรียงแล้ว</label>` : `<button onclick="markRefined('${key}')">✅ เรียบเรียงแล้ว</button>`) : ''}</div>`;
+}
+async function markRefined(key) { const d = Object.assign({}, st.results[key], { _src: 'edited' }); await saveResult(key, d); render.force = true; render(); }
 function show(key, d) { return viewMode() === 'list' ? `<div class="lview">${listView(key, d)}</div>` : visual(key, d); }
 function summaryView() {
   const ks = ['dream_y2', 'iceberg_y2', 'vision_y2', 'redzone_review', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2'];
-  return viewToggle() + (ks.map(k => st.results[k] ? show(k, st.results[k]) : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>');
+  return viewToggle() + (ks.map(k => st.results[k] ? rawTag(k, st.results[k]) + show(k, st.results[k]) : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>');
 }
 
 /* ---- editor ---- */
 const lines = a => L(a).map(T).join('\n');
 const toList = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 function startEdit() { const key = RESULT_OF[st.step]; st.draft = JSON.parse(JSON.stringify(st.results[key] || compose(st.step) || {})); st.draftKey = key; if (key === 'alignment') st.draft = compose('s9'); st.editing = true; render.force = true; render(); }
-function fromCards() { const key = RESULT_OF[st.step]; st.draft = compose(st.step); st.draftKey = key; st.editing = true; render.force = true; render(); toast('สร้างร่างจากการ์ดแล้ว ตรวจและแก้ไขก่อนบันทึก'); }
+function fromCards() { const key = RESULT_OF[st.step]; st.draft = Object.assign(compose(st.step) || {}, { _src: 'cards' }); st.draftKey = key; st.editing = true; render.force = true; render(); toast('สร้างร่างจากการ์ดแล้ว ตรวจและแก้ไขก่อนบันทึก'); }
 async function saveDraft() {
   const key = RESULT_OF[st.step]; const ed = $('#editor');
   if (ed) readEditor(key, ed);
@@ -1019,7 +1031,7 @@ function importAI(key) {
     let o = parseAI($('#aiPaste').value);
     if (key === 'alignment' && o.reflection) { saveResult('reflection', o.reflection); delete o.reflection; }
     if (o[key]) o = o[key];
-    o = normalize(key, o);
+    o = normalize(key, o); o._src = 'ai';
     st.draft = o; st.draftKey = key; st.editing = true; st.tab = 'result'; render.force = true; render();
     toast('นำเข้าแล้ว ตรวจทานแล้วกด "บันทึกผลสรุป"');
   } catch (e) { toast(e.message); }
