@@ -107,6 +107,22 @@ table.t ul{margin:0;padding-left:18px}
 .gantt.edit td.m:hover{outline:2px solid #fb923c}
 .score button{min-width:42px}
 .score button.act{background:var(--pri);color:#fff}
+/* ---------- slide views (พื้นหลังจากไฟล์ต้นแบบ) ---------- */
+.slide{position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;background-size:100% 100%;background-repeat:no-repeat;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);margin:0 auto 14px;max-width:1280px;background-color:#fff}
+.ov{position:absolute;overflow:hidden;font-family:'Kanit',sans-serif;font-weight:300;font-size:calc(var(--pt) * 100cqw / 960);line-height:1.3;padding:.45cqw .75cqw;color:#1f2937}
+.ov ul{margin:0;padding-left:1.1em}.ov li{margin:.15em 0}
+.ov.tbl{padding:0}.ov.tbl table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+.ov.tbl td{border:1px solid #a6a6a6;vertical-align:top;padding:.35cqw .55cqw;overflow:hidden}
+.ov.gt td{vertical-align:middle;font-size:calc(var(--pt) * 100cqw / 960)}
+.ov.gt td.rzc{color:#b91c1c;font-weight:500}
+.ov.gt td.m.on{background:#f4b183}
+.ov.gt.edit td.m{cursor:pointer}.ov.gt.edit td.m:hover{outline:2px solid #fb923c}
+.k-mark{color:#b91c1c;font-weight:600;background:#fef2f2;border-radius:3px;padding:0 2px}
+.k-num{color:#1d4ed8;font-weight:600}
+.k-code{color:#7c3aed;font-weight:600}
+.k-who{color:#0f766e;font-weight:600;text-decoration:underline;text-decoration-color:#99f6e4;text-underline-offset:3px}
+.hlx{background:#92d050;border-radius:2px;padding:0 2px}
+.prevwrap{border:2px dashed #14b8a6;border-radius:14px;padding:10px;margin-bottom:12px;background:#f0fdfa}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -205,7 +221,7 @@ const ALIGN_ROWS = ['เป้าหมายการพัฒนานัก�
 
 /* ================= state ================= */
 const st = { session: null, items: new Map(), results: {}, step: localStorage.getItem('de_step') || 's1', tab: 'board', gfilter: 'all',
-  unlocked: sessionStorage.getItem('de_unlock_' + SID) === '1', live: 'wait', editing: false, draft: null, promptMode: 'synth',
+  unlocked: sessionStorage.getItem('de_unlock_' + SID) === '1', live: 'wait', editing: false, draft: null, 
   me: JSON.parse(localStorage.getItem('de_me_' + SID) || 'null') };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -334,26 +350,50 @@ const SCHEMA = {
   iceberg_y2: '{"phenomenon":{"asis":["..."],"tobe":["..."]},"pattern":{"asis":[],"tobe":[]},"structure":{"asis":[],"tobe":[]},"values":{"asis":[],"tobe":[]}}',
   vision_y2: '{"text":"..."}',
   redzone_review: '{"items":[{"redzone":"...","status":"บรรลุ|บรรลุบางส่วน|ยังไม่บรรลุ","quant":"...","qual":"...","gap":"..."}]}',
-  redzones_y2: '{"items":[{"name":"...","type":"คงเดิม|ต่อยอด|ใหม่","kpis":["KPI 1.1 ร้อยละ .. ของนักเรียน ..."]}]}',
+  redzones_y2: '{"items":[{"name":"...","type":"คงเดิม|ต่อยอด|ใหม่","kpis":["KPI 1.1 นักเรียน...","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}]}',
   plan_y2: '{"items":[{"redzone":"...","kpis":["..."],"activities":[{"text":"...","existing":true}],"quality":["กิจกรรม...: ระดับ 3 ..."],"measure":["..."]}]}',
   roles_y2: '{"items":[{"redzone":"...","teacher_ability":["..."],"teacher_gap":["..."],"admin":["..."],"parent":["..."]}],"summary":{"teacher":["..."],"admin":["..."],"parent":["..."]}}',
   timeline_y2: '{"rows":[{"redzone":"...","activity":"...","months":[11,12,1]}]}  (เดือนใช้เลข 11=พ.ย. 12=ธ.ค. 1=ม.ค. … 7=ก.ค.)',
   alignment: '{"rows":[{"score":3,"reason":"..."},{"score":2,"reason":"..."},{"score":2,"reason":"..."}]}',
   reflection: '{"learned":["..."],"apply":["..."]}'
 };
-const TASK = {
-  s1: 'สรุปภาพรวมผลการดำเนินงาน DE ปีที่ 1 ให้กระชับ ชี้ประเด็นที่ควรต่อยอดในปีที่ 2 จากข้อสังเกตของผู้เข้าร่วม',
-  s2a: 'จัดกลุ่มและสังเคราะห์ "ภาพเด็กที่อยากเห็นฉบับปรับปรุงปีที่ 2" แยก 3 มิติ (ความรู้ / คุณลักษณะ / ความสามารถ) รวมข้อความที่ซ้ำหรือใกล้เคียงกัน เรียบเรียงเป็นวลีสั้นภาษาทางการ มิติละไม่เกิน 8 ข้อ เรียงตามความสำคัญ (การ์ดที่มีดาว/คะแนนโหวตสูงสำคัญกว่า)',
-  s2b: 'จัดกลุ่มและเรียบเรียงภูเขาน้ำแข็ง 4 ชั้น ทั้งด้าน "สิ่งที่เป็นอยู่" และ "สิ่งที่อยากให้เกิด" ให้แต่ละข้อด้านอยากให้เกิดตอบโจทย์ข้อที่เป็นอยู่ ชั้นละไม่เกิน 5 ข้อ ระบุผู้กระทำ (ครู/ผอ./ผู้ปกครอง) ในชั้นแบบแผนพฤติกรรมและค่านิยม',
-  s2c: 'เขียน Vision 1 ปีเป็นย่อหน้าเดียว ครอบคลุมนักเรียน ครู ผู้บริหาร ผู้ปกครองและชุมชน ตามโครงสร้างเดียวกับ Vision ปีที่ 1 ยาวไม่เกิน 120 คำ ใช้ด้าน "อยากให้เกิด" ของภูเขาน้ำแข็งเป็นฐาน',
-  s3a: 'สรุปข้อสังเกตต่อ Red Zone และ KPI เดิม ว่า KPI ใดวัดได้ชัด KPI ใดควรปรับ',
-  s3b: 'สรุปผลการเปลี่ยนแปลงของนักเรียนในแต่ละ Red Zone (เชิงปริมาณ เชิงคุณภาพ สิ่งที่ยังไปไม่ถึง) และประเมินสถานะว่าบรรลุ / บรรลุบางส่วน / ยังไม่บรรลุ โดยอิงตัวเลขจริงเท่านั้น',
-  s4: 'สังเคราะห์ Red Zone ปีที่ 2 (ไม่เกิน 3–4 ประเด็น) ระบุว่าคงเดิม ต่อยอด หรือใหม่ และเขียน KPI นักเรียนแบบวัดได้ (SMART: ร้อยละ/จำนวน กลุ่มเป้าหมาย พฤติกรรมที่วัดได้ ช่วงเวลา) Red Zone ละ 2–4 ข้อ ใช้เลขกำกับ KPI 1.1, 1.2 ...',
-  s5: 'จัดแผนกิจกรรมแยกตาม Red Zone ปีที่ 2 ระบุว่ากิจกรรมใดทำอยู่แล้ว (existing:true) หรือทำใหม่ วิเคราะห์ระดับคุณภาพกิจกรรมเดิม (ระดับ 1–5 พร้อมสิ่งที่ต้องปรับ) และเสนอเครื่องมือวัดผลที่สอดคล้องกับ KPI',
-  s6: 'สรุปบทบาทและความสามารถของครู Gap ของครู บทบาทผู้บริหาร/ฝ่ายวิชาการ และบทบาทผู้ปกครอง แยกตาม Red Zone และทำสรุปรวม (summary) แต่ละฝ่ายไม่เกิน 6 ข้อ',
-  s7: 'กำหนดช่วงเดือนดำเนินกิจกรรม (พ.ย. 2569 – ก.ค. 2570) ให้สมเหตุสมผลกับปฏิทินโรงเรียน (ปิดภาคเรียน เม.ย. เปิดภาคเรียน พ.ค.) สำหรับทุกกิจกรรมในแผน',
-  s8: 'เขียนสคริปต์ให้ตัวแทนโรงเรียนนำเสนอผลลัพธ์ DE ต้นน้ำปีที่ 2 ความยาวประมาณ 5 นาที ครอบคลุมภาพเด็กที่อยากเห็น Red Zone KPI บทบาทผู้เกี่ยวข้อง แผนกิจกรรม Timeline และการเก็บข้อมูลการเปลี่ยนแปลงของนักเรียน',
-  s9: 'ประเมินความสอดคล้องระหว่างแผน DE กับแผนปฏิบัติการปี 2570 ใน 3 ประเด็น ให้คะแนน 1–3 พร้อมเหตุผล (สิ่งที่สอดคล้อง / สิ่งที่แตกต่าง) และสรุป Reflection ของผู้เข้าร่วม'
+// Master Prompt ใช้เฉพาะขั้นที่ต้องคิดเรียบเรียงจริง
+const MP = {
+  s2a: { title: 'เรียบเรียงภาพเด็กที่อยากเห็นปีที่ 2', why: 'รวมการ์ดหลายสิบใบที่ซ้ำ/ใกล้เคียงกันให้เหลือข้อความที่คม แยก 3 มิติ',
+    task: `1) จัดกลุ่มการ์ดที่มีความหมายเดียวกัน แล้วเขียนใหม่เป็นวลีสั้น กระชับ ขึ้นต้นด้วยคำกริยา/คุณลักษณะ (เช่น "วางแผนการเรียนและทำตามแผนได้")
+2) แยก 3 มิติ: ความรู้/ความเข้าใจ · คุณลักษณะ/ทัศนคติ/เจตคติ · ความสามารถ (ทำอะไรได้) ถ้าการ์ดอยู่ผิดมิติให้ย้ายให้ถูก
+3) มิติละ 4–8 ข้อ เรียงตามความสำคัญ (การ์ด ★ และโหวตสูงมาก่อน) และให้สอดคล้องกับ Red Zone เดิมของโรงเรียน
+4) ห้ามเพิ่มแนวคิดที่ไม่มีในการ์ด` },
+  s2b: { title: 'เรียบเรียงภูเขาน้ำแข็ง 4 ชั้น', why: 'จัดการ์ดเข้าชั้นที่ถูกต้อง และจับคู่ "เป็นอยู่ → อยากให้เกิด" ให้ตอบกัน',
+    task: `1) ตรวจว่าการ์ดอยู่ถูกชั้น: ปรากฏการณ์ (พฤติกรรม/ผลการเรียนของนักเรียน) · แบบแผนพฤติกรรม (สิ่งที่ครู ผอ. ผู้ปกครองทำซ้ำ ๆ) · โครงสร้าง (กฎ ระบบ หลักสูตร เวลา ทรัพยากร) · ค่านิยม (ความเชื่อว่าเด็กเก่ง/ครูดี/โรงเรียนดีคืออะไร)
+2) รวมข้อซ้ำ เขียนกระชับ ชั้นละไม่เกิน 5 ข้อ ในชั้นแบบแผนพฤติกรรมและค่านิยมให้ขึ้นต้นด้วยผู้กระทำ "ครู: / ผอ.: / ผู้ปกครอง:"
+3) ด้าน "อยากให้เกิด" ต้องตอบโจทย์ข้อ "เป็นอยู่" ในชั้นเดียวกัน และเขียนเป็นภาพที่สังเกตได้` },
+  s2c: { title: 'เขียน Vision 1 ปี', why: 'งานเขียนที่ต้องกลั่นทั้งภาพเด็ก ภูเขาน้ำแข็ง และ Red Zone ให้เป็นย่อหน้าเดียว',
+    task: `เขียน Vision ระยะ 1 ปี เป็นย่อหน้าเดียว ตามโครงสร้างเดียวกับ Vision ปีที่ 1 คือ
+"นักเรียน … ครู … ผู้บริหาร … ชุมชนและผู้ปกครอง …"
+- ส่วนนักเรียนต้องสะท้อน Red Zone/ภาพเด็กที่อยากเห็น (สิ่งที่วัดได้ภายใน 1 ปี)
+- ส่วนครู ผู้บริหาร ชุมชนและผู้ปกครอง มาจากด้าน "อยากให้เกิด" ของภูเขาน้ำแข็ง (แบบแผนพฤติกรรม/โครงสร้าง/ค่านิยม)
+- ยาว 80–130 คำ ภาษาทางการ อ่านแล้วเห็นภาพ ไม่ใช้คำฟุ่มเฟือย
+- นำการ์ดในหมวดนักเรียน/ครู/ผู้บริหาร/ผู้ปกครองที่ผู้เข้าร่วมเขียนมาเป็นฐาน
+- เสนอ Vision สำรองอีก 1 แบบไว้ในส่วนสรุป (ไม่ต้องใส่ใน JSON)` },
+  s4: { title: 'กำหนด Red Zone, KRA และ KPI ปีที่ 2', why: 'ต้องตัดสินใจว่า Red Zone ใดคงเดิม/ต่อยอด/เพิ่มใหม่ และเขียน KPI ให้วัดได้จริง',
+    task: `1) พิจารณาผลการเปลี่ยนแปลงจาก DE ปลายน้ำ: Red Zone ที่บรรลุแล้วให้ "ต่อยอด" (ยกระดับพฤติกรรม/เพิ่มค่าเป้าหมาย) ที่ยังไม่บรรลุให้ "คงเดิม" พร้อมปรับวิธีวัด และพิจารณาข้อเสนอ Red Zone ใหม่ (รวมทั้งหมดไม่เกิน 4 ประเด็น)
+2) KPI นักเรียนใช้รูปแบบเดียวกับปีที่ 1: KPI หลัก "KPI 1.1 นักเรียน…" และ KPI ย่อย "KPI 1.1.1 ร้อยละ … ของนักเรียน (กลุ่มเป้าหมาย) … (พฤติกรรมที่วัดได้) … (ช่วงเวลา/ความถี่)" Red Zone ละ 2–4 KPI ย่อย
+3) ตรวจทุก KPI ตามหลัก SMART ค่าเป้าหมายต้องสมเหตุสมผลกับตัวเลขฐานเดิม (เช่น เดิมได้ร้อยละ 94 ไม่ควรตั้ง 80)
+4) เขียน KRA ผู้เกี่ยวข้อง: ครู (KPI 2.x) ผู้บริหาร (KPI 3.x) ผู้ปกครองและชุมชน (KPI 4.x) ที่สนับสนุน Red Zone โดยตรง กลุ่มละ 1–3 KPI
+5) ในส่วนสรุป ให้อธิบายเหตุผลการเลือก Red Zone แต่ละข้อสั้น ๆ` },
+  s5: { title: 'ออกแบบแผนกิจกรรมและเครื่องมือวัด', why: 'ต้องจับคู่กิจกรรมกับ KPI วิเคราะห์คุณภาพกิจกรรมเดิม และหาเครื่องมือวัดที่ใช้ได้จริง',
+    task: `แยกตาม Red Zone ปีที่ 2:
+1) กิจกรรม: ระบุว่าทำอยู่แล้ว (existing:true) หรือใหม่ รวมกิจกรรมที่ซ้ำ ตัดกิจกรรมที่ไม่ส่งผลต่อ KPI และเขียนชื่อกิจกรรมให้เห็นวิธีทำ (ใคร ทำอะไร บ่อยแค่ไหน)
+2) วิเคราะห์คุณภาพกิจกรรมเดิมตามระดับ 1–5 (1 ยังไม่เห็นการเปลี่ยนแปลง … 5 เด็กบรรลุและยั่งยืน) รูปแบบ "ชื่อกิจกรรม: ระดับ X — จุดที่ต้องปรับ …"
+3) การวัดประเมินผล: เครื่องมือที่ตรงกับ KPI แต่ละข้อ (แบบบันทึก แบบสังเกต ผลการเรียน ฯลฯ) และใช้ระบบที่โรงเรียนมีอยู่ให้มากที่สุด` },
+  s6: { title: 'สรุปบทบาทและ Gap ของผู้เกี่ยวข้อง', why: 'ต้องสังเคราะห์สิ่งที่ครูต้องทำได้ ช่องว่างที่ต้องพัฒนา และบทบาทสนับสนุนของ ผอ./ผู้ปกครอง',
+    task: `แยกตาม Red Zone:
+1) ความรู้ความสามารถของครูที่จำเป็นต่อการจัดกิจกรรมในแผน (เขียนเป็นสมรรถนะที่สังเกตได้)
+2) Gap ของครู: สิ่งที่ยังทำไม่ได้/ต้องพัฒนา พร้อมแนวทางพัฒนาสั้น ๆ
+3) บทบาทผู้บริหารและฝ่ายวิชาการในการสนับสนุนครู (เวลา ระบบ งบ การนิเทศ PLC)
+4) บทบาทผู้ปกครองและชุมชนที่ทำได้จริงในบริบทผู้ปกครองของโรงเรียน
+แล้วทำ "summary" รวมทุก Red Zone ฝ่ายละไม่เกิน 6 ข้อ สำหรับสไลด์สรุปบทบาท` }
 };
 function rawBlock(sid) {
   const s = STEP[sid]; const its = stepItems(sid);
@@ -365,49 +405,43 @@ function rawBlock(sid) {
   }).filter(Boolean).join('\n\n');
 }
 function ctxBlock(sid) {
-  const y = y1(), out = [];
-  const j = o => JSON.stringify(o, null, 1);
-  const idx = STEPS.findIndex(s => s.id === sid);
-  out.push('## ข้อมูลปีที่ 1 (DE ต้นน้ำ 2567–2568 และ DE ปลายน้ำ)');
-  if (['s1', 's2a', 's2b', 's2c'].includes(sid)) out.push('ภูเขาน้ำแข็งปีที่ 1: ' + j(y.iceberg), 'Vision ปีที่ 1 (ปรับแล้ว): ' + (y.vision_revised || y.vision));
-  if (idx >= STEPS.findIndex(s => s.id === 's3a')) out.push('Red Zone/KPI ปีที่ 1 (ปรับหลัง DE ปลายน้ำ): ' + j(y.redzones_revised), 'ผลการเปลี่ยนแปลงจาก DE ปลายน้ำ: ' + j(y.changes));
-  if (['s1', 's5', 's8'].includes(sid)) out.push('แผนกิจกรรมปีที่ 1: ' + j(y.plan), 'ทำได้ตามแผน: ' + j(y.done), 'ยังไม่ได้ทำ: ' + j(y.not_done), 'ทำเพิ่มนอกแผน: ' + j(y.extra));
-  if (['s4', 's5', 's6'].includes(sid)) out.push('ปัจจัยสำเร็จ: ' + j(y.success_factors), 'ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
-  out.push('\n## ผลลัพธ์ของขั้นก่อนหน้าในวันนี้');
-  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['vision_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s7: ['plan_y2'], s8: ['dream_y2', 'vision_y2', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2'], s9: ['vision_y2', 'redzones_y2', 'plan_y2'] }[sid] || [];
-  prior.forEach(k => { if (st.results[k]) out.push(`${k}: ` + j(st.results[k])); });
+  const y = y1(), out = [], j = o => JSON.stringify(o);
+  out.push('## ข้อมูลปีที่ 1 ของโรงเรียน');
+  if (['s2a', 's2b', 's2c'].includes(sid)) out.push('- ภูเขาน้ำแข็งปีที่ 1: ' + j(y.iceberg), '- Vision ปีที่ 1 (ปรับแล้ว): ' + (y.vision_revised || y.vision));
+  out.push('- Red Zone/KPI ปีที่ 1 (ปรับหลัง DE ปลายน้ำ): ' + j(y.redzones_revised));
+  if (['s4', 's5'].includes(sid)) out.push('- ผลการเปลี่ยนแปลงของนักเรียน (DE ปลายน้ำ): ' + j(y.changes), '- KRA อื่นปีที่ 1: ' + j(y.kra_other));
+  if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
+  if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
+  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'vision_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'] }[sid] || [];
+  const got = prior.filter(k => st.results[k]);
+  if (got.length) { out.push('\n## ผลที่ทีมยืนยันแล้วในขั้นก่อนหน้า'); got.forEach(k => out.push(`- ${k}: ` + j(st.results[k]))); }
   return out.join('\n');
 }
-function buildPrompt(sid, mode) {
-  const s = STEP[sid], key = RESULT_OF[sid];
-  const head = `คุณคือผู้เชี่ยวชาญการประเมินเชิงพัฒนา (Developmental Evaluation: DE) และนักวางแผนพัฒนาสถานศึกษา ทำหน้าที่ Note taker/ผู้สังเคราะห์ข้อมูลให้ทีม${settings().school || 'โรงเรียนกระดุมทองวิทยา'} (สังกัด อบจ.ศรีสะเกษ) ในการอบรมเชิงปฏิบัติการ "จัดทำแผนพัฒนาโรงเรียนด้วยกระบวนการ DE ช่วงต้นน้ำ ปีที่ 2" โครงการขับเคลื่อนโรงเรียนพัฒนาตนเองเชิงพื้นที่ จังหวัดศรีสะเกษ (${settings().date || ''})
+function buildPrompt(sid) {
+  const m = MP[sid], key = RESULT_OF[sid], s = STEP[sid];
+  return `# บทบาท
+คุณคือผู้เชี่ยวชาญการประเมินเชิงพัฒนา (Developmental Evaluation: DE) และการวางแผนพัฒนาสถานศึกษา ช่วยทีม${settings().school || 'โรงเรียนกระดุมทองวิทยา'} (สังกัด อบจ.ศรีสะเกษ) ในการอบรม "จัดทำแผนพัฒนาโรงเรียนด้วยกระบวนการ DE ช่วงต้นน้ำ ปีที่ 2" (${settings().date || ''})
 
-หลักคิด DE: เน้นการมีส่วนร่วม เรียนรู้จากข้อมูล ไม่ตัดสินถูกผิด และเสริมพลังให้ทีมใช้ข้อมูลตัดสินใจ ใช้ภาษาที่ผู้เข้าร่วมพูดเป็นฐาน ห้ามแต่งตัวเลขหรือข้อเท็จจริงที่ไม่มีในข้อมูล ถ้าเสนอสิ่งใหม่ให้ทำเครื่องหมาย (ข้อเสนอ AI)
+# หลักการ
+- ใช้ถ้อยคำและความคิดของผู้เข้าร่วมเป็นฐาน ห้ามแต่งตัวเลข/ข้อเท็จจริงที่ไม่มีในข้อมูล ถ้าจำเป็นต้องเสนอเพิ่มให้ต่อท้ายว่า (ข้อเสนอ AI)
+- ภาษาไทยทางการ กระชับ ไม่ใช้คำฟุ่มเฟือย
+- ครอบคำ/วลีสำคัญด้วย **…** ข้อละ 1–2 จุด (เช่น ค่าเป้าหมาย กลุ่มเป้าหมาย พฤติกรรมหลัก) เพื่อให้เว็บและสไลด์เน้นสีให้
 
-# ขั้นตอนปัจจุบัน: Step ${s.no} ${s.title}
-โจทย์: ${s.qs.join(' / ')}
-`;
-  const data = `\n${ctxBlock(sid)}\n\n## ข้อมูลดิบจากการระดมความคิด (การ์ด)\n${rawBlock(sid)}\n`;
-  if (mode === 'synth' && key) {
-    return head + data + `\n# งานของคุณ\n${TASK[sid]}\n\n# รูปแบบคำตอบ\n1) สรุปสั้น ๆ ไม่เกิน 5 บรรทัดว่าจัดกลุ่ม/ตัดสินใจอย่างไร\n2) ตามด้วย JSON ใน code block \`\`\`json เพียงบล็อกเดียว ใช้โครงสร้างนี้เท่านั้น (ภาษาไทย ทางการ กระชับ):\n${SCHEMA[key]}${sid === 's9' ? '\n\nและอีกบล็อก ```json สำหรับ reflection: ' + SCHEMA.reflection + ' (ใส่เป็น key "reflection" ใน JSON เดียวกันได้)' : ''}`;
-  }
-  if (mode === 'write') return head + data + `\n# งานของคุณ\nเรียบเรียงผลของขั้นนี้เป็นความเรียงภาษาไทยแบบทางการ สำหรับใส่ในรายงานสรุปการจัดทำแผนพัฒนาโรงเรียน ใช้บุรุษที่หนึ่งพหูพจน์ ("ทีมโรงเรียนได้ร่วมกัน...") แบ่งย่อหน้าตามประเด็น ยกตัวอย่างข้อความจริงของผู้เข้าร่วมประกอบ ความยาว 1–2 หน้า A4\n${key && st.results[key] ? '\nผลสรุปที่ทีมยืนยันแล้ว: ' + JSON.stringify(st.results[key]) : ''}`;
-  if (mode === 'smart') return head + data + `\n# งานของคุณ\nตรวจ KPI ทุกข้อตามหลัก SMART (เจาะจง วัดได้ ทำได้จริง สอดคล้องกับ Red Zone มีกรอบเวลา) ชี้จุดที่ควรปรับ แล้วเสนอ KPI ฉบับปรับ\nตอบเป็นตารางเปรียบเทียบ ตามด้วย \`\`\`json ใช้โครงสร้าง ${SCHEMA.redzones_y2}\n\nKPI ปัจจุบัน: ${JSON.stringify(R('redzones_y2'))}`;
-  if (mode === 'present') return head + `\n${ctxBlock('s8')}\n\n# งานของคุณ\n${TASK.s8}\nแบ่งเป็นช่วงพร้อมเวลาโดยประมาณ ใช้ภาษาพูดที่สุภาพ เป็นกันเอง`;
-  if (mode === 'full') return fullPrompt();
-  return head + data + `\n# งานของคุณ\n${TASK[sid] || 'สรุปประเด็นสำคัญจากการ์ดทั้งหมด จัดกลุ่มและเรียงตามความสำคัญ'}`;
-}
-function fullPrompt() {
-  const keys = ['dream_y2', 'iceberg_y2', 'vision_y2', 'redzone_review', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2', 'alignment', 'reflection'];
-  return `คุณคือผู้เชี่ยวชาญ DE และการเขียนรายงานราชการ ช่วยเขียน "รายงานสรุปผลการจัดทำแผนพัฒนาโรงเรียนด้วยกระบวนการ DE ช่วงต้นน้ำ ปีที่ 2" ของ${settings().school || 'โรงเรียนกระดุมทองวิทยา'} วันที่ ${settings().date || ''} ณ ${settings().venue || ''}
+# ขั้นตอน: Step ${s.no} ${s.title}
+โจทย์ในห้อง: ${s.qs.join(' / ')}
 
-โครงรายงาน: 1) ความเป็นมา 2) วัตถุประสงค์ 3) ผลการดำเนินงานปีที่ 1 โดยสรุป 4) ภาพเด็กที่อยากเห็นและการวิเคราะห์ภูเขาน้ำแข็ง 5) Vision 1 ปี 6) Red Zone และ KPI ปีที่ 2 7) แผนกิจกรรมและบทบาทผู้เกี่ยวข้อง 8) Timeline 9) ความเชื่อมโยงกับแผนปฏิบัติการ 2570 10) ข้อสะท้อนและข้อเสนอแนะ
-ใช้ภาษาทางการ บุรุษที่หนึ่งพหูพจน์ ใช้ตารางเมื่อเหมาะสม ห้ามแต่งตัวเลขที่ไม่มีในข้อมูล
+# งานที่ต้องทำ — ${m.title}
+${m.task}
 
-ข้อมูลปีที่ 1: ${JSON.stringify(y1())}
+${ctxBlock(sid)}
 
-ผลลัพธ์ปีที่ 2:
-${keys.map(k => `${k}: ${JSON.stringify(st.results[k] || {})}`).join('\n')}`;
+## ข้อมูลดิบจากการระดมความคิด (การ์ดของผู้เข้าร่วม)
+${rawBlock(sid)}
+
+# รูปแบบคำตอบ (สำคัญ)
+1) สรุปสั้นไม่เกิน 6 บรรทัด: จัดกลุ่ม/ตัดสินใจอย่างไร
+2) ตามด้วย JSON ใน code block \`\`\`json เพียงบล็อกเดียว ใช้โครงสร้างนี้เท่านั้น:
+${SCHEMA[key]}`;
 }
 function parseAI(text) {
   const blocks = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m => m[1]);
@@ -458,7 +492,7 @@ function renderFac() {
         ${s.review ? `<button class="${st.tab === 'review' ? 'act' : ''}" onclick="setTab('review')">📂 ข้อมูลปีที่ 1</button>` : ''}
         <button class="${st.tab === 'board' ? 'act' : ''}" onclick="setTab('board')">🗂 ระดมความคิด</button>
         ${RESULT_OF[s.id] || s.summary ? `<button class="${st.tab === 'result' ? 'act' : ''}" onclick="setTab('result')">📈 สรุปผล</button>` : ''}
-        <button class="${st.tab === 'prompt' ? 'act' : ''}" onclick="setTab('prompt')">🤖 Master Prompt</button>
+        ${MP[s.id] ? `<button class="${st.tab === 'prompt' ? 'act' : ''}" onclick="setTab('prompt')">🤖 Master Prompt</button>` : ''}
       </div>
       <div id="body">${tabBody(s)}</div>
     </main>
@@ -480,7 +514,7 @@ function stepHead(s) {
 function tabBody(s) {
   if (st.tab === 'review' && s.review) return reviewY1(s);
   if (st.tab === 'result') return resultView(s);
-  if (st.tab === 'prompt') return promptView(s);
+  if (st.tab === 'prompt' && MP[s.id]) return promptView(s);
   return boardView(s);
 }
 function setTab(t) { st.tab = t; st.editing = false; render.force = true; render(); }
@@ -544,13 +578,10 @@ const ul = a => L(a).length ? `<ul>${L(a).map(x => `<li>${esc(T(x))}</li>`).join
 function reviewY1(s) {
   const y = y1();
   if (s.review === 'rz') {
-    return `<div class="vis"><h3>Red Zone และ KPI ปีที่ 1</h3><div class="rzgrid">${L(y.redzones_revised).map((r, i) => `<div class="rz"><h4>${i + 1}. ${esc(r.name)}</h4><div class="small mute">ปรับจาก: ${esc(r.from || '')}</div>${ul(r.kpis)}</div>`).join('')}</div>
-    <h3 style="margin-top:16px">KRA อื่น ๆ</h3><div class="rzgrid">${L(y.kra_other).map(k => `<div class="panel"><h4>${esc(k.kra)}</h4>${ul(k.kpis)}</div>`).join('')}</div></div>`;
+    return rzOldSlide(y) + reviewSlide(y.changes) + `<div class="rzgrid">${L(y.kra_other).map(k => `<div class="panel"><h4>KRA ${esc(k.kra)}</h4><ul>${L(k.kpis).map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   }
-  return `<div class="y1grid">
-    <div class="panel"><h4>🎯 Vision ปีที่ 1 (ปรับหลัง DE ปลายน้ำ)</h4><div>${esc(y.vision_revised || y.vision)}</div></div>
-    <div class="panel"><h4>🔴 Red Zone ปีที่ 1 → ที่ปรับ</h4><ul>${L(y.redzones).map((r, i) => `<li>${esc(r.name)} → <b>${esc((L(y.redzones_revised)[i] || {}).name || '')}</b></li>`).join('')}</ul></div>
-    <div class="panel"><h4>🧒 ภาพเด็กที่อยากเห็น (ปรากฏการณ์ที่อยากให้เกิด)</h4>${ul(L(y.dream).length ? y.dream : (y.iceberg || {}).phenomenon?.tobe)}</div>
+  return `<h3 class="k" style="color:var(--pri);margin:4px 0 8px">Vision และภูเขาน้ำแข็งปีที่ 1</h3>${visionSlide(y.vision_revised || y.vision, y.iceberg)}${iceSlide(y.iceberg || {})}${rzOldSlide(y)}
+  <div class="y1grid">
     <div class="panel"><h4>📋 แผนกิจกรรมหลักปีที่ 1</h4>${L(y.plan).map(g => `<b>${esc(g.group)}</b>${ul(g.activities)}`).join('')}</div>
     <div class="panel"><h4>✅ ทำได้ตามแผน</h4>${ul(y.done)}<h4 style="margin-top:8px">⏸ ยังไม่ได้ทำ</h4>${ul(y.not_done)}<h4 style="margin-top:8px">➕ ทำเพิ่มนอกแผน</h4>${ul(y.extra)}</div>
     <div class="panel"><h4>🌱 ปัจจัยสำเร็จ</h4>${ul(y.success_factors)}<h4 style="margin-top:8px">⚠️ ปัจจัยไม่สำเร็จ</h4>${ul(y.fail_factors)}</div>
@@ -569,62 +600,133 @@ function resultView(s) {
   const data = st.editing ? st.draft : st.results[key];
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
-      : `<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button><button onclick="setTab('prompt')">🤖 ให้ AI ช่วยสังเคราะห์</button>`}
+      : `<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : '';
-  if (st.editing) return tools + `<div class="panel" id="editor">${editorHtml(key, st.draft)}</div>`;
+  if (st.editing) return tools + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${visual(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
-  return tools + `<div class="panel vis">${visual(key, data)}</div>`;
+  return tools + `<div class="vis">${visual(key, data)}</div>`;
+}
+/* ---- ภาพผลลัพธ์บนพื้นหลังสไลด์ต้นแบบ (ตำแหน่งเดียวกับไฟล์ PPT) ---- */
+const DL = DEPPTX.LAYOUT, SW = 12192000, SH = 6858000;
+const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
+function rich(t, o = {}) { return DEPPTX.tokens(T(t), o).map(g => g.k ? `<span class="k-${g.k}">${esc(g.t)}</span>` : esc(g.t)).join(''); }
+const P = (list, o = {}) => L(list).map(t => ({ text: T(t), bullet: o.bullet !== false, existing: !!(t && t.existing), who: o.who }));
+function parasHtml(ps) {
+  let h = '', open = false;
+  for (const p of ps) {
+    if (p.bullet && !open) { h += '<ul>'; open = true; }
+    if (!p.bullet && open) { h += '</ul>'; open = false; }
+    const inner = `<span style="${p.color ? 'color:#' + p.color + ';' : ''}${p.b ? 'font-weight:600;' : ''}${p.sz ? 'font-size:calc(' + p.sz + '*100cqw/960);' : ''}">${p.existing ? `<span class="hlx">${rich(p.text, p)}</span>` : rich(p.text, p)}</span>`;
+    h += p.bullet ? `<li>${inner}</li>` : `<div style="${p.align === 'ctr' ? 'text-align:center;' : ''}">${inner}</div>`;
+  }
+  return h + (open ? '</ul>' : '');
+}
+function slide(bg, inner, cls = '') { return `<div class="slide ${cls}" style="background-image:url(bg/${bg}.jpg)">${inner}</div>`; }
+function ov(a, ps, o = {}) {
+  if (!ps.length && !o.always) return '';
+  const sz = o.sz || DEPPTX.fit(ps, a[2] - 180000, a[3] - 90000, o.max || 18, o.min || 9);
+  return `<div class="ov" style="left:${pc(a[0], SW)};top:${pc(a[1], SH)};width:${pc(a[2], SW)};height:${pc(a[3], SH)};--pt:${sz};${o.style || ''}">${parasHtml(ps)}</div>`;
+}
+// ตารางทับพื้นที่ body ของตารางต้นแบบ
+function ovTable(a, colW, rows, o = {}) {
+  const L2 = DEPPTX.layoutTable(rows.map(r => ({ header: r.header, cells: r.cells })), colW, a[2], a[3], o.max || 14, o.min || 8);
+  const tot = colW.reduce((x, y) => x + y, 0);
+  return `<div class="ov tbl" style="left:${pc(a[0], SW)};top:${pc(a[1], SH)};width:${pc(a[2], SW)};height:${pc(a[3], SH)};--pt:${L2.sz};${o.opaque === false ? '' : 'background:#fff'}">
+    <table><colgroup>${colW.map(c => `<col style="width:${c / tot * 100}%">`).join('')}</colgroup>${rows.map((r, ri) => `<tr${r.header ? ' class="hd"' : ''} style="height:${(L2.hs[ri] / a[3] * 100).toFixed(2)}%">${r.cells.map((ps, ci) => `<td style="${r.fills && r.fills[ci] ? 'background:#' + r.fills[ci] : ''}">${parasHtml(ps)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+const H = (t, color = 'B91C1C') => ({ text: t, b: true, color });
+function dreamSlide(d) {
+  const two = (list, a) => { const l = P(list); if (l.length <= 3) return ov(a, l, { max: 16 }); const h = Math.ceil(l.length / 2); return ov([a[0], a[1], a[2] / 2, a[3]], l.slice(0, h), { max: 16 }) + ov([a[0] + a[2] / 2, a[1], a[2] / 2, a[3]], l.slice(h), { max: 16 }); };
+  return slide('s21', two(d.knowledge, DL.dream.knowledge) + two(d.attribute, DL.dream.attribute) + two(d.ability, DL.dream.ability));
+}
+function iceSlide(d, onlyTobe) {
+  return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis), { max: 13, min: 7.5 })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe), { max: 13, min: 7.5 })).join(''));
+}
+function visionSlide(text, ice) {
+  ice = ice || {};
+  const ps = [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${settings().school || ''})`, b: true, align: 'ctr', sz: 16 }, { text: text || '', who: true }];
+  return slide('s26', ov(DL.vision.box, ps, { max: 17 }) + LAYERS.map(([k]) => ov(DL.vision.right[k], P((ice[k] || {}).tobe), { max: 13, min: 7.5 })).join(''));
+}
+function rzSlides(d) {
+  const items = L(d.items), kra = L(d.kra_other);
+  const list = [H('Red Zone ปีที่ 2'), ...items.map((r, i) => ({ text: `${i + 1}. ${r.name}${r.type ? `  (${r.type})` : ''}`, b: true, color: '1F2937' }))];
+  const rows = items.map(r => ({ cells: [[H(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], P(r.kpis, { bullet: false })] }));
+  let h = slide('s32', items.length ? ov(DL.rzlist.box, list, { max: 22 }) : '');
+  if (rows.length) h += slide('s33', ovTable(DL.rztable.body, DL.rztable.colW, rows, { max: 14, min: 9 }));
+  if (kra.length) {
+    const f = DL.rztable.frame, b = DL.rztable.body;
+    h += slide('s33', ovTable([f[0], f[1], f[2], b[1] - f[1]], DL.rztable.colW, [{ header: true, cells: [[{ text: 'KRA (ผู้เกี่ยวข้อง)', b: true, align: 'ctr' }], [{ text: 'KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน', b: true, align: 'ctr' }]], fills: ['FBE5D6', 'DEEBF7'] }], { max: 12 })
+      + ovTable(b, DL.rztable.colW, kra.map(k => ({ cells: [[H('KRA ' + (k.kra || ''), '7C3AED')], P(k.kpis, { bullet: false })] })), { max: 14, min: 9 }));
+  }
+  return h;
+}
+const redHdr = (labels) => ({ header: true, cells: labels.map(t => [{ text: t, b: true, color: 'FFFFFF', align: 'ctr' }]), fills: labels.map(() => 'C00000') });
+function reviewSlide(items) {
+  const a = DL.review.box;
+  return slide('s30', ovTable(a, DL.review.colW, [redHdr(['Red Zone', 'การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)']),
+    ...L(items).map(r => ({ cells: [[H(r.redzone || ''), ...(r.status ? [{ text: r.status, b: true, color: /ยังไม่/.test(r.status) ? 'DC2626' : /บางส่วน/.test(r.status) ? 'D97706' : '15803D' }] : [])], [{ text: r.quant || '' }], [{ text: r.qual || '' }], [{ text: r.gap || '' }]] }))], { max: 13, opaque: false }));
+}
+function rzOldSlide(y) {
+  const rz = L(y.redzones_revised).length ? L(y.redzones_revised) : L(y.redzones);
+  return slide('s29', ovTable(DL.rzold.box, DL.rzold.colW, [redHdr(['Red Zone (เดิม)', 'KPI เดิม']), ...rz.map((r, i) => ({ cells: [[H(`${i + 1}. ${r.name}`), ...(r.from ? [{ text: `(เดิม: ${r.from})`, color: '6B7280' }] : [])], P(r.kpis, { bullet: false })] }))], { max: 15, opaque: false }));
+}
+function planSlides(d) {
+  return L(d.items).map(p => slide('s36',
+    ov(DL.plan.kra, [{ text: 'KRA นักเรียน : ' + (p.redzone || ''), b: true, color: 'B91C1C' }], { sz: 20 }) +
+    ov(DL.plan.hdr0, [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (p.redzone || ''), b: true, align: 'ctr' }], { sz: 13 }) +
+    ovTable(DL.plan.body, DL.plan.colW, [{ cells: [P(p.kpis, { bullet: false }), P(p.activities), P(p.quality), P(p.measure)] }], { max: 14, min: 8 }))).join('');
+}
+function rolesSlides(d) {
+  const plan = L(R('plan_y2').items), rz2 = L(R('redzones_y2').items);
+  return L(d.items).map(it => {
+    const pl = plan.find(p => p.redzone === it.redzone) || {}, rz = rz2.find(r => r.name === it.redzone) || {};
+    return slide('s39', ov(DL.roles.hdr0, [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (it.redzone || ''), b: true, align: 'ctr' }], { sz: 12 }) +
+      ovTable(DL.roles.body, DL.roles.colW, [{ cells: [P(L(it.kpis).length ? it.kpis : (L(pl.kpis).length ? pl.kpis : rz.kpis), { bullet: false }), P(L(it.activities).length ? it.activities : pl.activities), P(it.teacher_ability), P(it.teacher_gap), P(it.admin), P(it.parent)] }], { max: 12, min: 7.5 }));
+  }).join('');
+}
+function rolesSummarySlide(d) {
+  const ri = L(d.items), sm = d.summary || {}, u = l => Array.from(new Set(l.map(T)));
+  const t = L(sm.teacher).length ? sm.teacher : u(ri.flatMap(r => L(r.teacher_ability)));
+  const a = L(sm.admin).length ? sm.admin : u(ri.flatMap(r => L(r.admin)));
+  const p = L(sm.parent).length ? sm.parent : u(ri.flatMap(r => L(r.parent)));
+  return slide('s44', ovTable(DL.summary.body, DL.summary.colW, [{ cells: [P(t), P(a), P(p)] }], { max: 13, min: 8 }));
+}
+function timelineSlides(d, edit) {
+  const rows = L(d.rows), per = DL.timeline.perSlide, out = [];
+  const b = DL.timeline.body;
+  for (let i = 0; i < Math.max(rows.length, 1); i += per) {
+    const ch = rows.slice(i, i + per);
+    const tot = DL.timeline.colW.reduce((x, y) => x + y, 0);
+    let prev = i > 0 ? rows[i - 1].redzone : null;
+    const tr = ch.map((r, k) => { const show = r.redzone !== prev; prev = r.redzone; const ri = i + k; const ms = L(r.months).map(Number);
+      return `<tr style="height:${(100 / Math.max(ch.length, 1)).toFixed(2)}%"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}</td>${MONTHS.map(m => `<td class="m ${ms.includes(m[0]) ? 'on' : ''}" ${edit ? `onclick="toggleMonth(${ri},${m[0]})"` : ''}></td>`).join('')}</tr>`; }).join('');
+    out.push(slide('s43', `<div class="ov tbl gt ${edit ? 'edit' : ''}" style="left:${pc(b[0], SW)};top:${pc(b[1], SH)};width:${pc(b[2], SW)};height:${pc(Math.max(ch.length, 1) * DL.timeline.rowH, SH)};--pt:11;background:#fff"><table><colgroup>${DL.timeline.colW.map(c => `<col style="width:${c / tot * 100}%">`).join('')}</colgroup>${tr}</table></div>`));
+  }
+  return out.join('') + (!rows.length ? '<p class="mute">ยังไม่มีกิจกรรม — ทำแผนใน Step 5 ก่อน แล้วกด "สร้างร่างจากการ์ด"</p>' : '');
+}
+function alignSlide(d, rf) {
+  const rows = ALIGN_ROWS.map((t, i) => (L(d.rows)[i]) || { score: 0, reason: '' });
+  rf = rf || {};
+  return slide('s49', ovTable(DL.align.body, DL.align.colW, rows.map((r, i) => ({ cells: [[{ text: String(i + 1), b: true }], [{ text: ALIGN_ROWS[i], b: true }], [{ text: r.score ? r.score + ' คะแนน' : '', b: true, color: 'B91C1C', align: 'ctr' }], [{ text: r.reason || '' }]] })), { max: 12, min: 8 })) +
+    (L(rf.learned).length + L(rf.apply).length ? slide('s50', ov(DL.reflect.learned, [H('สิ่งสำคัญที่ได้เรียนรู้', '1D4ED8'), ...P(rf.learned)], { max: 15, style: 'background:#EFF6FF;border:1px solid #93C5FD' }) + ov(DL.reflect.apply, [H('สิ่งที่จะนำไปปรับใช้', '15803D'), ...P(rf.apply)], { max: 15, style: 'background:#F0FDF4;border:1px solid #86EFAC' })) : '');
 }
 function visual(key, d) {
   switch (key) {
-    case 'dream_y2': return `<h3>🧒 ภาพเด็กที่อยากเห็น ฉบับปรับปรุงปีที่ 2</h3>
-      <div class="band" style="background:#dbeafe"><h4>📘 มีความรู้/ความเข้าใจ</h4>${ul(d.knowledge)}</div>
-      <div class="band" style="background:#fce7f3"><h4>💗 มีคุณลักษณะ/ทัศนคติ/เจตคติ</h4>${ul(d.attribute)}</div>
-      <div class="band" style="background:#dcfce7"><h4>🛠 มีความสามารถ (ทำอะไรได้)</h4>${ul(d.ability)}</div>`;
-    case 'iceberg_y2': return `<h3>🧊 ภูเขาน้ำแข็ง ปีที่ 2</h3>${iceHtml(d)}`;
-    case 'vision_y2': return `<h3>🎯 Vision 1 ปี ${esc(settings().school || '')}</h3><div class="quote">${esc(d.text || '')}</div>
-      <details style="margin-top:10px"><summary class="mute">เทียบกับ Vision ปีที่ 1</summary><p>${esc(y1().vision_revised || y1().vision || '')}</p></details>`;
-    case 'redzone_review': return `<h3>📊 การเปลี่ยนแปลงของนักเรียนในแต่ละ Red Zone</h3><div class="rzgrid">${L(d.items).map(r => `<div class="rz" style="background:#fff;border-color:#e5e7eb">
-      <h4>${esc(r.redzone)} ${r.status ? `<span class="badge ${/ยังไม่/.test(r.status) ? 'st-no' : /บางส่วน/.test(r.status) ? 'st-part' : 'st-ok'}">${esc(r.status)}</span>` : ''}</h4>
-      <p><b>เชิงปริมาณ:</b> ${esc(r.quant)}</p><p><b>เชิงคุณภาพ:</b> ${esc(r.qual)}</p><p style="color:#b91c1c"><b>ยังไปไม่ถึง:</b> ${esc(r.gap)}</p></div>`).join('')}</div>`;
-    case 'redzones_y2': return `<h3>🔴 Red Zone และ KPI นักเรียน ปีที่ 2</h3><div class="rzgrid">${L(d.items).map((r, i) => `<div class="rz">
-      <h4>${i + 1}. ${esc(r.name)}<span class="badge ${r.type === 'ใหม่' ? 'b-new' : r.type === 'ต่อยอด' ? 'b-ext' : 'b-keep'}">${esc(r.type || '')}</span></h4>${ul(r.kpis)}${r.note ? `<div class="small mute">${esc(r.note)}</div>` : ''}</div>`).join('')}</div>`;
-    case 'plan_y2': return `<h3>🗓 แผนกิจกรรมพัฒนานักเรียน</h3><p class="small"><span class="hl">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว/ทำต่อ</p>
-      <table class="t"><tr><th style="width:18%">Red Zone / KPI</th><th style="width:32%">กิจกรรม</th><th>วิเคราะห์คุณภาพกิจกรรมเดิม</th><th style="width:18%">การวัดประเมินผล</th></tr>
-      ${L(d.items).map(p => `<tr><td><b style="color:#b91c1c">${esc(p.redzone)}</b>${ul(p.kpis)}</td><td><ul>${L(p.activities).map(a => `<li>${a.existing ? `<span class="hl">${esc(T(a))}</span>` : esc(T(a))}</li>`).join('')}</ul></td><td>${ul(p.quality)}</td><td>${ul(p.measure)}</td></tr>`).join('')}</table>`;
-    case 'roles_y2': return `<h3>👥 บทบาทและความสามารถของผู้เกี่ยวข้อง</h3>
-      <table class="t"><tr><th>Red Zone</th><th>ความรู้ความสามารถของครู</th><th>Gap ครู</th><th>ผู้บริหาร/ฝ่ายวิชาการ</th><th>ผู้ปกครอง/ชุมชน</th></tr>
-      ${L(d.items).map(r => `<tr><td><b style="color:#b91c1c">${esc(r.redzone)}</b></td><td>${ul(r.teacher_ability)}</td><td>${ul(r.teacher_gap)}</td><td>${ul(r.admin)}</td><td>${ul(r.parent)}</td></tr>`).join('')}</table>
-      ${d.summary && (L(d.summary.teacher).length + L(d.summary.admin).length) ? `<h3 style="margin-top:14px">สรุปบทบาทรวม</h3><div class="rzgrid"><div class="band" style="background:#dbeafe"><h4>ครู</h4>${ul(d.summary.teacher)}</div><div class="band" style="background:#ede9fe"><h4>ผู้อำนวยการและฝ่ายวิชาการ</h4>${ul(d.summary.admin)}</div><div class="band" style="background:#dcfce7"><h4>ผู้ปกครอง</h4>${ul(d.summary.parent)}</div></div>` : ''}`;
-    case 'timeline_y2': return `<h3>📅 Timeline การดำเนินงาน (พ.ย. 2569 – ก.ค. 2570)</h3>${ganttHtml(d, false)}`;
-    case 'alignment': return `<h3>🔗 ความเชื่อมโยงกับแผนปฏิบัติการปี 2570</h3>${alignHtml(d, false)}${reflHtml()}`;
+    case 'dream_y2': return dreamSlide(d);
+    case 'iceberg_y2': return iceSlide(d);
+    case 'vision_y2': return visionSlide(d.text, R('iceberg_y2'));
+    case 'redzone_review': return reviewSlide(d.items);
+    case 'redzones_y2': return rzSlides(d);
+    case 'plan_y2': return `<p class="small noprint"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว/ทำต่อ · <span class="k-mark">แดง</span> = คำสำคัญ · <span class="k-num">น้ำเงิน</span> = ค่าเป้าหมาย</p>` + planSlides(d);
+    case 'roles_y2': return rolesSlides(d) + rolesSummarySlide(d);
+    case 'timeline_y2': return timelineSlides(d, st.editing && st.draftKey === 'timeline_y2');
+    case 'alignment': return alignSlide(d, R('reflection'));
   }
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
 }
-function iceHtml(d) {
-  return `<div class="ice"><div class="hd">ระดับ</div><div class="hd">สิ่งที่เป็นอยู่</div><div class="hd" style="background:#7f1d1d">สิ่งที่อยากให้เกิด</div>
-    ${LAYERS.map(([k, l], i) => `${i === 1 ? '<div class="water"></div>' : ''}<div class="lab l${i + 1}">${l}</div><div class="l${i + 1}">${ul((d[k] || {}).asis)}</div><div class="l${i + 1} tobe">${ul((d[k] || {}).tobe)}</div>`).join('')}</div>`;
-}
-function ganttHtml(d, edit) {
-  const rows = L(d.rows); let prev = null;
-  return `<table class="t gantt ${edit ? 'edit' : ''}"><tr><th style="width:16%">Red Zone</th><th>กิจกรรม</th>${MONTHS.map(m => `<th style="text-align:center">${m[1]}</th>`).join('')}</tr>
-    ${rows.map((r, ri) => { const show = r.redzone !== prev; prev = r.redzone; return `<tr><td>${show ? `<b style="color:#b91c1c">${esc(r.redzone)}</b>` : ''}</td><td>${esc(r.activity)}</td>${MONTHS.map(m => `<td class="m ${L(r.months).map(Number).includes(m[0]) ? 'on' : ''}" ${edit ? `onclick="toggleMonth(${ri},${m[0]})"` : ''}></td>`).join('')}</tr>`; }).join('')}</table>
-    ${!rows.length ? '<p class="mute">ยังไม่มีกิจกรรม — สร้างแผนใน Step 5 ก่อน แล้วกด "สร้างร่างจากการ์ด"</p>' : ''}`;
-}
-function toggleMonth(ri, m) { const r = st.draft.rows[ri]; r.months = L(r.months).map(Number); r.months = r.months.includes(m) ? r.months.filter(x => x !== m) : [...r.months, m]; $('#editor').innerHTML = editorHtml('timeline_y2', st.draft); }
-function alignHtml(d, edit) {
-  const rows = ALIGN_ROWS.map((t, i) => (L(d.rows)[i]) || { score: 0, reason: '' });
-  return `<table class="t"><tr><th style="width:5%">ที่</th><th style="width:28%">ประเด็น</th><th style="width:20%">ความสอดคล้อง (1–3)</th><th>เหตุผล (สิ่งที่สอดคล้อง / สิ่งที่แตกต่าง)</th></tr>
-    ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${ALIGN_ROWS[i]}</td><td class="score">${edit ? [1, 2, 3].map(n => `<button class="sm ${+r.score === n ? 'act' : ''}" onclick="st.draft.rows[${i}].score=${n};$('#editor').innerHTML=editorHtml('alignment',st.draft)">${n}</button>`).join(' ') : `<b style="font-size:22px;color:#b91c1c">${r.score || '-'}</b> ${'●'.repeat(+r.score || 0)}`}</td>
-    <td>${edit ? `<textarea rows="3" oninput="st.draft.rows[${i}].reason=this.value">${esc(r.reason)}</textarea>` : esc(r.reason)}</td></tr>`).join('')}</table>`;
-}
-function reflHtml() {
-  const r = R('reflection'); if (!(L(r.learned).length + L(r.apply).length)) return '';
-  return `<h3 style="margin-top:14px">🪞 Reflection</h3><div class="rzgrid"><div class="band" style="background:#dbeafe"><h4>สิ่งสำคัญที่ได้เรียนรู้</h4>${ul(r.learned)}</div><div class="band" style="background:#dcfce7"><h4>สิ่งที่จะนำไปปรับใช้</h4>${ul(r.apply)}</div></div>`;
-}
 function summaryView() {
-  const parts = [['dream_y2'], ['iceberg_y2'], ['vision_y2'], ['redzone_review'], ['redzones_y2'], ['plan_y2'], ['roles_y2'], ['timeline_y2']];
-  return parts.map(([k]) => st.results[k] ? `<div class="panel vis" style="margin-bottom:12px">${visual(k, st.results[k])}</div>` : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>';
+  const ks = ['dream_y2', 'iceberg_y2', 'vision_y2', 'redzone_review', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2'];
+  return ks.map(k => st.results[k] ? visual(k, st.results[k]) : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>';
 }
 
 /* ---- editor ---- */
@@ -635,6 +737,7 @@ function fromCards() { const key = RESULT_OF[st.step]; st.draft = compose(st.ste
 async function saveDraft() {
   const key = RESULT_OF[st.step]; const ed = $('#editor');
   if (ed) readEditor(key, ed);
+  delete st.results.__rf;
   if (st.step === 's9') { const rf = { learned: toList($('#rfL') && $('#rfL').value), apply: toList($('#rfA') && $('#rfA').value) }; await saveResult('reflection', rf); }
   if (await saveResult(key, st.draft)) { st.editing = false; render.force = true; render(); }
 }
@@ -650,17 +753,19 @@ function editorHtml(key, d) {
     case 'iceberg_y2': return `<p class="small mute">หนึ่งบรรทัด = หนึ่งข้อ</p>` + LAYERS.map(([k, l]) => `<fieldset class="fset"><legend>${l}</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('สิ่งที่เป็นอยู่', ta(k + '.asis', lines((d[k] || {}).asis)))}</div><div class="grow">${fld('สิ่งที่อยากให้เกิด', ta(k + '.tobe', lines((d[k] || {}).tobe)))}</div></div></fieldset>`).join('');
     case 'vision_y2': return fld('Vision 1 ปี', ta('text', d.text || '', 8));
     case 'redzone_review': return items(r => `<div class="row"><div class="grow">${fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`)}</div><div>${fld('สถานะ', `<select data-f="status">${['', 'บรรลุ', 'บรรลุบางส่วน', 'ยังไม่บรรลุ'].map(o => `<option ${o === r.status ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('เชิงปริมาณ', ta('quant', r.quant, 2)) + fld('เชิงคุณภาพ', ta('qual', r.qual, 2)) + fld('สิ่งที่ยังไปไม่ถึง', ta('gap', r.gap, 2)), { redzone: '', status: '', quant: '', qual: '', gap: '' });
-    case 'redzones_y2': return items(r => `<div class="row"><div class="grow">${fld('ชื่อ Red Zone', `<input data-f="name" value="${esc(r.name)}">`)}</div><div>${fld('ประเภท', `<select data-f="type">${['คงเดิม', 'ต่อยอด', 'ใหม่'].map(o => `<option ${o === r.type ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('KPI (บรรทัดละข้อ)', ta('kpis', lines(r.kpis), 4)) + fld('หมายเหตุ/แนวทางต่อยอด', ta('note', r.note || '', 2)), { name: '', type: 'ใหม่', kpis: [] });
+    case 'redzones_y2': return items(r => `<div class="row"><div class="grow">${fld('ชื่อ Red Zone', `<input data-f="name" value="${esc(r.name)}">`)}</div><div>${fld('ประเภท', `<select data-f="type">${['คงเดิม', 'ต่อยอด', 'ใหม่'].map(o => `<option ${o === r.type ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('KPI (บรรทัดละข้อ)', ta('kpis', lines(r.kpis), 4)) + fld('หมายเหตุ/แนวทางต่อยอด', ta('note', r.note || '', 2)), { name: '', type: 'ใหม่', kpis: [] })
+      + `<fieldset class="fset"><legend>KRA ผู้เกี่ยวข้อง (KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน) — บรรทัดละ 1 KPI</legend>${['ครู', 'ผู้บริหาร', 'ผู้ปกครองและชุมชน'].map(k => fld('KRA ' + k, ta('kra.' + k, lines((L(d.kra_other).find(x => x.kra === k) || {}).kpis), 3))).join('')}</fieldset>`;
     case 'plan_y2': return `<p class="small mute">กิจกรรม: ขึ้นต้นบรรทัดด้วย * = กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</p>` + items(p => fld('Red Zone', `<input data-f="redzone" value="${esc(p.redzone)}">`) + fld('KPI', ta('kpis', lines(p.kpis), 3)) + fld('กิจกรรม', ta('activities', L(p.activities).map(a => (a.existing ? '* ' : '') + T(a)).join('\n'), 5)) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('วิเคราะห์คุณภาพกิจกรรมเดิม', ta('quality', lines(p.quality), 4))}</div><div class="grow">${fld('การวัดประเมินผล/เครื่องมือ', ta('measure', lines(p.measure), 4))}</div></div>`, { redzone: '', kpis: [], activities: [], quality: [], measure: [] });
     case 'roles_y2': return items(r => fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('ความรู้ความสามารถของครู', ta('teacher_ability', lines(r.teacher_ability), 4))}</div><div class="grow">${fld('Gap ครู', ta('teacher_gap', lines(r.teacher_gap), 4))}</div></div><div class="row" style="align-items:flex-start"><div class="grow">${fld('ผู้บริหาร/ฝ่ายวิชาการ', ta('admin', lines(r.admin), 4))}</div><div class="grow">${fld('ผู้ปกครอง/ชุมชน', ta('parent', lines(r.parent), 4))}</div></div>`, { redzone: '', teacher_ability: [], teacher_gap: [], admin: [], parent: [] })
       + `<fieldset class="fset" data-sum="1"><legend>สรุปบทบาทรวม (สไลด์ "บทบาทครู/ผอ./ผู้ปกครอง") — เว้นว่างได้ ระบบจะรวมจากด้านบนให้</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('ครู', ta('s.teacher', lines((d.summary || {}).teacher)))}</div><div class="grow">${fld('ผอ.และฝ่ายวิชาการ', ta('s.admin', lines((d.summary || {}).admin)))}</div><div class="grow">${fld('ผู้ปกครอง', ta('s.parent', lines((d.summary || {}).parent)))}</div></div></fieldset>`;
-    case 'timeline_y2': return `<p class="small mute">คลิกช่องเดือนเพื่อเปิด/ปิด · แก้ชื่อกิจกรรมได้ในตารางด้านล่าง</p>${ganttHtml(d, true)}
-      <details style="margin-top:10px"><summary>แก้ไขรายการกิจกรรม</summary>${L(d.rows).map((r, i) => `<div class="row" style="margin:4px 0"><input style="width:30%" value="${esc(r.redzone)}" oninput="st.draft.rows[${i}].redzone=this.value"><input class="grow" style="width:auto" value="${esc(r.activity)}" oninput="st.draft.rows[${i}].activity=this.value"><button class="sm danger" onclick="st.draft.rows.splice(${i},1);$('#editor').innerHTML=editorHtml('timeline_y2',st.draft)">✕</button></div>`).join('')}
-      <button class="sm" onclick="(st.draft.rows=st.draft.rows||[]).push({redzone:'',activity:'กิจกรรมใหม่',months:[]});$('#editor').innerHTML=editorHtml('timeline_y2',st.draft)">➕ เพิ่มแถว</button></details>`;
+    case 'timeline_y2': return `<p class="small mute">คลิกช่องเดือนบนสไลด์ด้านบนเพื่อเปิด/ปิด · แก้ชื่อกิจกรรมได้ด้านล่าง</p>
+      <details style="margin-top:10px"><summary>แก้ไขรายการกิจกรรม</summary>${L(d.rows).map((r, i) => `<div class="row" style="margin:4px 0"><input style="width:30%" value="${esc(r.redzone)}" oninput="st.draft.rows[${i}].redzone=this.value"><input class="grow" style="width:auto" value="${esc(r.activity)}" oninput="st.draft.rows[${i}].activity=this.value"><button class="sm danger" onclick="st.draft.rows.splice(${i},1);refreshEditor()">✕</button></div>`).join('')}
+      <button class="sm" onclick="(st.draft.rows=st.draft.rows||[]).push({redzone:'',activity:'กิจกรรมใหม่',months:[]});refreshEditor()">➕ เพิ่มแถว</button></details>`;
     case 'alignment': {
       const rf = R('reflection'), its = stepItems('s9');
       const pick = (k, c) => L(rf[k]).length ? lines(rf[k]) : its.filter(i => i.cat === c).map(i => i.content).join('\n');
-      return alignHtml(d, true) + `<h3 style="margin-top:12px">🪞 Reflection</h3><div class="row" style="align-items:flex-start"><div class="grow">${fld('สิ่งสำคัญที่ได้เรียนรู้', `<textarea id="rfL" rows="5">${esc(pick('learned', 'learned'))}</textarea>`)}</div><div class="grow">${fld('สิ่งที่จะนำไปปรับใช้', `<textarea id="rfA" rows="5">${esc(pick('apply', 'apply'))}</textarea>`)}</div></div>`;
+      const rows = ALIGN_ROWS.map((t, i) => (L(d.rows)[i]) || { score: 0, reason: '' }); d.rows = rows;
+      return rows.map((r, i) => `<fieldset class="fset"><legend>${i + 1}. ${ALIGN_ROWS[i]}</legend><div class="row score">${[1, 2, 3].map(n => `<button class="sm ${+r.score === n ? 'act' : ''}" onclick="st.draft.rows[${i}].score=${n};refreshEditor()">${n} คะแนน</button>`).join(' ')}</div>${fld('เหตุผล (สิ่งที่สอดคล้อง / สิ่งที่แตกต่าง)', `<textarea rows="3" oninput="st.draft.rows[${i}].reason=this.value">${esc(r.reason)}</textarea>`)}</fieldset>`).join('') + `<h3 style="margin-top:12px">🪞 Reflection</h3><div class="row" style="align-items:flex-start"><div class="grow">${fld('สิ่งสำคัญที่ได้เรียนรู้', `<textarea id="rfL" rows="5">${esc(pick('learned', 'learned'))}</textarea>`)}</div><div class="grow">${fld('สิ่งที่จะนำไปปรับใช้', `<textarea id="rfA" rows="5">${esc(pick('apply', 'apply'))}</textarea>`)}</div></div>`;
     }
   }
   return '';
@@ -673,30 +778,40 @@ function readEditor(key, ed) {
   if (key === 'vision_y2') d.text = get(ed, 'text').trim();
   const fs = Array.from(ed.querySelectorAll('fieldset[data-i]'));
   if (key === 'redzone_review') d.items = fs.map(f => ({ redzone: get(f, 'redzone'), status: get(f, 'status'), quant: get(f, 'quant'), qual: get(f, 'qual'), gap: get(f, 'gap') }));
-  if (key === 'redzones_y2') d.items = fs.map(f => ({ name: get(f, 'name'), type: get(f, 'type'), kpis: toList(get(f, 'kpis')), note: get(f, 'note') }));
+  if (key === 'redzones_y2') { d.items = fs.map(f => ({ name: get(f, 'name'), type: get(f, 'type'), kpis: toList(get(f, 'kpis')), note: get(f, 'note') })); d.kra_other = ['ครู', 'ผู้บริหาร', 'ผู้ปกครองและชุมชน'].map(k => ({ kra: k, kpis: toList(get(ed, 'kra.' + k)) })).filter(k => k.kpis.length); }
   if (key === 'plan_y2') d.items = fs.map(f => ({ redzone: get(f, 'redzone'), kpis: toList(get(f, 'kpis')), activities: toList(get(f, 'activities')).map(t => ({ text: t.replace(/^\*\s*/, ''), existing: /^\*/.test(t) })), quality: toList(get(f, 'quality')), measure: toList(get(f, 'measure')) }));
   if (key === 'roles_y2') { d.items = fs.map(f => ({ redzone: get(f, 'redzone'), teacher_ability: toList(get(f, 'teacher_ability')), teacher_gap: toList(get(f, 'teacher_gap')), admin: toList(get(f, 'admin')), parent: toList(get(f, 'parent')) })); d.summary = { teacher: toList(get(ed, 's.teacher')), admin: toList(get(ed, 's.admin')), parent: toList(get(ed, 's.parent')) }; }
   if (key === 'timeline_y2') d.rows = L(d.rows);
   st.draft = d;
 }
-function moveItem(i, dir) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); const a = st.draft.items, j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; $('#editor').innerHTML = editorHtml(key, st.draft); }
-function delItem(i) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); st.draft.items.splice(i, 1); $('#editor').innerHTML = editorHtml(key, st.draft); }
-function addDraftItem(tpl) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); (st.draft.items = st.draft.items || []).push(JSON.parse(JSON.stringify(tpl))); $('#editor').innerHTML = editorHtml(key, st.draft); }
+function refreshEditor() { const key = RESULT_OF[st.step]; $('#editor').innerHTML = editorHtml(key, st.draft); $('#preview').innerHTML = visual(key, st.draft); }
+function livePreview() {
+  clearTimeout(livePreview.h);
+  livePreview.h = setTimeout(() => {
+    const key = RESULT_OF[st.step]; const ed = $('#editor'); if (!ed) return;
+    readEditor(key, ed);
+    if (key === 'alignment') st.results.__rf = { learned: toList($('#rfL') && $('#rfL').value), apply: toList($('#rfA') && $('#rfA').value) };
+    $('#preview').innerHTML = key === 'alignment' ? alignSlide(st.draft, st.results.__rf) : visual(key, st.draft);
+  }, 250);
+}
+function toggleMonth(ri, m) { const r = st.draft.rows[ri]; r.months = L(r.months).map(Number); r.months = r.months.includes(m) ? r.months.filter(x => x !== m) : [...r.months, m]; refreshEditor(); }
+function moveItem(i, dir) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); const a = st.draft.items, j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; refreshEditor(); }
+function delItem(i) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); st.draft.items.splice(i, 1); refreshEditor(); }
+function addDraftItem(tpl) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); (st.draft.items = st.draft.items || []).push(JSON.parse(JSON.stringify(tpl))); refreshEditor(); }
 
 /* ---- prompt tab ---- */
 function promptView(s) {
-  const key = RESULT_OF[s.id];
-  const modes = [['synth', '🧩 จัดกลุ่ม/สังเคราะห์ (นำผลกลับเข้าแอปได้)', !!key], ['write', '✍️ เรียบเรียงเป็นความเรียงรายงาน', true], ['smart', '🎯 ตรวจ KPI แบบ SMART', s.id === 's4' || s.id === 's5'], ['present', '🎤 สคริปต์นำเสนอ (Step 8)', true], ['full', '📄 รายงานสรุปทั้งวัน', true], ['plain', '💬 สรุปประเด็นทั่วไป', true]].filter(m => m[2]);
-  if (!modes.find(m => m[0] === st.promptMode)) st.promptMode = modes[0][0];
-  const p = buildPrompt(s.id, st.promptMode);
-  return `<div class="panel"><div class="row" style="margin-bottom:8px">${modes.map(m => `<button class="sm ${st.promptMode === m[0] ? 'pri' : 'ghost'}" onclick="st.promptMode='${m[0]}';render.force=true;render()">${m[1]}</button>`).join('')}</div>
-    <textarea id="promptBox" class="prompt" rows="16">${esc(p)}</textarea>
+  const m = MP[s.id], key = RESULT_OF[s.id];
+  if (!m) return '<div class="panel mute">ขั้นนี้ไม่ต้องใช้ Master Prompt</div>';
+  const p = buildPrompt(s.id);
+  return `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
+    <textarea id="promptBox" class="prompt" rows="14">${esc(p)}</textarea>
     <div class="row" style="margin-top:8px"><button class="pri" onclick="copyPrompt()">📋 คัดลอก Prompt</button>
       <a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a>
-      <span class="small mute">${p.length.toLocaleString()} ตัวอักษร</span></div></div>
-    ${(st.promptMode === 'synth' || st.promptMode === 'smart') && key && canEdit() ? `<div class="panel" style="margin-top:12px"><h4>📥 วางคำตอบจาก AI แล้วนำเข้าแอป</h4>
-      <textarea id="aiPaste" rows="8" placeholder="วางคำตอบทั้งหมดจาก AI ที่นี่ (ระบบจะหา JSON ในคำตอบให้)"></textarea>
-      <div class="row" style="margin-top:8px"><button class="pri" onclick="importAI('${st.promptMode === 'smart' ? 'redzones_y2' : key}')">⬇️ นำผลเข้า "สรุปผล"</button><span class="small mute">ระบบจะแสดงให้ตรวจก่อนบันทึก</span></div></div>` : ''}`;
+      <button class="ghost sm" onclick="render.force=true;render()">🔄 รวมการ์ดล่าสุด</button><span class="small mute">${p.length.toLocaleString()} ตัวอักษร</span></div></div>
+    ${canEdit() ? `<div class="panel" style="margin-top:12px"><h4>📥 วางคำตอบจาก AI แล้วนำเข้า</h4>
+      <textarea id="aiPaste" rows="8" placeholder="วางคำตอบทั้งหมดจาก AI ที่นี่ (ระบบจะหา JSON ในคำตอบเอง)"></textarea>
+      <div class="row" style="margin-top:8px"><button class="pri" onclick="importAI('${key}')">⬇️ นำผลเข้า "สรุปผล" (ดูตัวอย่างบนสไลด์ก่อนบันทึก)</button></div></div>` : ''}`;
 }
 function copyPrompt() { const t = $('#promptBox'); t.select(); navigator.clipboard.writeText(t.value).then(() => toast('คัดลอกแล้ว นำไปวางใน AI ได้เลย'), () => { document.execCommand('copy'); toast('คัดลอกแล้ว'); }); }
 function importAI(key) {

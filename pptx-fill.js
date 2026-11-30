@@ -10,6 +10,46 @@
   const FONT = 'Kanit';
   const EMU = 12700; // ต่อ 1 pt
 
+  // ---------- คำสำคัญ: **เน้น**, ร้อยละ/ตัวเลข, รหัส KPI/KRA, ผู้เกี่ยวข้อง (ใน Vision) ----------
+  const KCOL = { mark: 'B91C1C', num: '1D4ED8', code: '7C3AED', who: '0F766E' };
+  function tokens(text, o = {}) {
+    const src = String(text == null ? '' : text);
+    const parts = [];
+    const re = o.who
+      ? /\*\*([^*]+)\*\*|((?:KPI|KRA)\s*\d+(?:\.\d+)*)|(ร้อยละ\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*%)|((?<=^|\s)(?:นักเรียน|ครู|ผู้บริหาร|ผู้อำนวยการ|ชุมชนและผู้ปกครอง|ผู้ปกครองและชุมชน))/g
+      : /\*\*([^*]+)\*\*|((?:KPI|KRA)\s*\d+(?:\.\d+)*)|(ร้อยละ\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*%)/g;
+    let last = 0, m;
+    while ((m = re.exec(src))) {
+      if (m.index > last) parts.push({ t: src.slice(last, m.index) });
+      if (m[1] != null) parts.push({ t: m[1], k: 'mark' });
+      else if (m[2] != null) parts.push({ t: m[2], k: 'code' });
+      else if (m[3] != null) parts.push({ t: m[3], k: 'num' });
+      else parts.push({ t: m[4], k: 'who' });
+      last = re.lastIndex;
+    }
+    if (last < src.length) parts.push({ t: src.slice(last) });
+    return parts.length ? parts : [{ t: '' }];
+  }
+  const plain = s => String(s == null ? '' : s).replace(/\*\*/g, '');
+  // ตำแหน่งกล่องข้อมูล (EMU) — ใช้ร่วมกันทั้งไฟล์ PPT และหน้าเว็บ
+  const LAYOUT = {
+    dream: { slide: 21, bg: 's21', knowledge: [650000, 1200000, 11300000, 1290000], attribute: [2750000, 3010000, 9200000, 1500000], ability: [300000, 5040000, 11650000, 1720000] },
+    iceberg: { slide: 23, bg: 's23',
+      left: { phenomenon: [3150000, 1470000, 2400000, 880000], pattern: [1950000, 2420000, 3600000, 1720000], structure: [1300000, 4220000, 4250000, 1300000], values: [800000, 5590000, 4750000, 1200000] },
+      right: { phenomenon: [5660000, 1470000, 2390000, 880000], pattern: [5660000, 2420000, 3590000, 1720000], structure: [5660000, 4220000, 4240000, 1300000], values: [5660000, 5590000, 4440000, 1200000] } },
+    vision: { slide: 26, bg: 's26', box: [252217, 855332, 5082719, 5801312],
+      right: { phenomenon: [5560000, 1450000, 2390000, 1000000], pattern: [5560000, 2550000, 3890000, 1600000], structure: [5560000, 4240000, 4190000, 1320000], values: [5560000, 5650000, 4190000, 1150000] } },
+    rzold: { slide: 29, bg: 's29', box: [520000, 1420000, 11150000, 4700000], colW: [3, 8] },
+    review: { slide: 30, bg: 's30', box: [520000, 1560000, 11150000, 4600000], colW: [2.2, 3.2, 3.6, 3] },
+    rzlist: { slide: 32, bg: 's32', box: [6200000, 1950000, 5750000, 4150000] },
+    rztable: { slide: 33, bg: 's33', frame: [5301602, 2122428, 6308889, 3969596], body: [5301602, 2644140, 6308889, 3447884], colW: [2576306, 3732583] },
+    plan: { slide: 36, bg: 's36', kra: [177606, 941129, 11814048, 523220], hdr0: [185928, 1572366, 2164984, 744114], body: [185928, 2316480, 11814048, 4093139], colW: [2164984, 3826867, 4154458, 1667739] },
+    roles: { slide: 39, bg: 's39', hdr0: [245362, 1244002, 1888284, 1369658], body: [245362, 2613660, 11701274, 4120346], colW: [1888284, 2331654, 2229428, 1420124, 1915892, 1915892] },
+    timeline: { slide: 43, bg: 's43', body: [261763, 2407920, 11603300, 4273397], rowH: 500825, perSlide: 8, colW: [1022995, 2517499, 839413, 847039, 910272, 946241, 992029, 963686, 878654, 878655, 806817] },
+    summary: { slide: 44, bg: 's44', body: [185928, 1752600, 11814048, 5046692], colW: [3986719, 4153702, 3673627] },
+    align: { slide: 49, bg: 's49', body: [691954, 3657600, 11084408, 1744286], colW: [847845, 2772557, 4580184, 2883822] },
+    reflect: { slide: 50, bg: 's50', learned: [900000, 2850000, 5150000, 3400000], apply: [6200000, 2850000, 5150000, 3400000] }
+  };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const arr = v => Array.isArray(v) ? v.filter(x => x != null && (typeof x === 'object' ? !('text' in x) || String(x.text || '').trim() !== '' : String(x).trim() !== '')) : (v ? [v] : []);
   const txt = v => typeof v === 'object' && v ? (v.text || '') : String(v || '');
@@ -21,7 +61,7 @@
     const cpl = Math.max(4, Math.floor(wpt / (sz * 0.54)));
     let lines = 0;
     for (const p of paras) {
-      const t = (p.bullet ? '•  ' : '') + p.text;
+      const t = (p.bullet ? '•  ' : '') + plain(p.text);
       lines += Math.max(1, Math.ceil(visLen(t) / cpl));
     }
     return (lines * sz * 1.3 + paras.length * sz * 0.15 + 10) * EMU;
@@ -44,7 +84,7 @@
     const algn = p.align ? ` algn="${p.align}"` : '';
     if (p.bullet) ppr = `<a:pPr marL="228600" indent="-228600"${algn}><a:spcBef><a:spcPts val="200"/></a:spcBef><a:buFont typeface="Arial"/><a:buChar char="${p.bullet === true ? '•' : esc(p.bullet)}"/></a:pPr>`;
     else ppr = `<a:pPr marL="0" indent="0"${algn}><a:spcBef><a:spcPts val="200"/></a:spcBef><a:buNone/></a:pPr>`;
-    const runs = (p.runs || [{ text: p.text, b: p.b, color: p.color, hl: p.hl }])
+    const runs = (p.runs || tokens(p.text, { who: p.who }).map(g => ({ text: g.t, b: p.b || !!g.k, color: g.k ? KCOL[g.k] : p.color, hl: p.hl })))
       .map(r => `<a:r>${rPr(r, p.sz || sz)}<a:t>${esc(r.text)}</a:t></a:r>`).join('');
     return `<a:p>${ppr}${runs}<a:endParaRPr lang="th-TH" sz="${Math.round((p.sz || sz) * 100)}" dirty="0"/></a:p>`;
   }
@@ -254,6 +294,7 @@
   const LAYERS = [['phenomenon', 'ปรากฏการณ์ (ของนักเรียน)'], ['pattern', 'แบบแผนพฤติกรรม (ครู ผอ. ผู้ปกครอง)'], ['structure', 'โครงสร้าง (เชิงระบบ)'], ['values', 'ค่านิยมและคุณค่า (ครู ผอ. ผู้ปกครอง)']];
   const MONTHS = [11, 12, 1, 2, 3, 4, 5, 6, 7];
 
+  const B = a => ({ x: a[0], y: a[1], w: a[2], h: a[3] });
   async function build(buf, res, deps) {
     const ctx = { JSZip: deps.JSZip, parser: new deps.DOMParser(), ser: new deps.XMLSerializer() };
     const hideEx = deps.hideExamples !== false;
@@ -327,9 +368,9 @@
           addTextBox(ctx, d, { ...r, w: r.w / 2, paras: bullets(L.slice(0, h)), max: 16 });
           addTextBox(ctx, d, { ...r, x: r.x + r.w / 2, w: r.w / 2, paras: bullets(L.slice(h)), max: 16 });
         };
-        two(dream.knowledge, { x: 650000, y: 1200000, w: 11300000, h: 1290000 });
-        two(dream.attribute, { x: 2750000, y: 3010000, w: 9200000, h: 1500000 });
-        two(dream.ability, { x: 300000, y: 5040000, w: 11650000, h: 1720000 });
+        two(dream.knowledge, B(LAYOUT.dream.knowledge));
+        two(dream.attribute, B(LAYOUT.dream.attribute));
+        two(dream.ability, B(LAYOUT.dream.ability));
         replaceText(d, 'Step 2 : ปรับภาพฝันการพัฒนานักเรียน', 'Step 2 : ภาพเด็กที่อยากเห็น ปีที่ 2');
       } else if (hideEx) hide(d);
     }
@@ -343,11 +384,9 @@
     }
     {
       const d = await S(23);
-      const G = { phenomenon: [3150000, 1470000, 2400000, 880000, 8050000], pattern: [1950000, 2420000, 3600000, 1720000, 9250000], structure: [1300000, 4220000, 4250000, 1300000, 9900000], values: [800000, 5590000, 4750000, 1200000, 10100000] };
       for (const [k] of LAYERS) {
-        const [xl, y, wl, h, xr2] = G[k];
-        addTextBox(ctx, d, { x: xl, y, w: wl, h, paras: bullets(L(k).asis), max: 13, min: 7.5 });
-        addTextBox(ctx, d, { x: 5660000, y, w: xr2 - 5660000, h, paras: bullets(L(k).tobe), max: 13, min: 7.5 });
+        addTextBox(ctx, d, { ...B(LAYOUT.iceberg.left[k]), paras: bullets(L(k).asis), max: 13, min: 7.5 });
+        addTextBox(ctx, d, { ...B(LAYOUT.iceberg.right[k]), paras: bullets(L(k).tobe), max: 13, min: 7.5 });
       }
     }
     if (hideEx) hide(await S(25));
@@ -355,12 +394,8 @@
     {
       const d = await S(26);
       const v = (res.vision_y2 && res.vision_y2.text) || '';
-      if (v) setShapeText(ctx, d, shapeById(d, 14), [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${school})`, b: true, align: 'ctr', sz: 16 }, { text: v }], { max: 17, anchor: 't' });
-      const G = { phenomenon: [1450000, 1000000, 7950000], pattern: [2550000, 1600000, 9450000], structure: [4240000, 1320000, 9750000], values: [5650000, 1150000, 9750000] };
-      for (const [k] of LAYERS) {
-        const [y, h, xr2] = G[k];
-        addTextBox(ctx, d, { x: 5560000, y, w: xr2 - 5560000, h, paras: bullets(L(k).tobe), max: 13, min: 7.5 });
-      }
+      if (v) setShapeText(ctx, d, shapeById(d, 14), [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${school})`, b: true, align: 'ctr', sz: 16 }, { text: v, who: true }], { max: 17, anchor: 't' });
+      for (const [k] of LAYERS) addTextBox(ctx, d, { ...B(LAYOUT.vision.right[k]), paras: bullets(L(k).tobe), max: 13, min: 7.5 });
     }
     if (hideEx) hide(await S(27));
 
@@ -369,7 +404,7 @@
       const d = await S(29);
       const rz = arr(y1.redzones_revised).length ? arr(y1.redzones_revised) : arr(y1.redzones);
       const body = rz.map((r, i) => [[head(`${i + 1}. ${r.name}`), ...(r.from ? [{ text: `(เดิม: ${r.from})`, color: '6B7280' }] : [])], bullets(r.kpis, { bullet: false })]);
-      addTable(ctx, d, { x: 520000, y: 1420000, w: 11150000, h: 4700000, colW: [3, 8], header: ['Red Zone (เดิม)', 'KPI เดิม'], body, max: 15 });
+      addTable(ctx, d, { ...B(LAYOUT.rzold.box), colW: LAYOUT.rzold.colW, header: ['Red Zone (เดิม)', 'KPI เดิม'], body, max: 15 });
     }
     {
       const d = await S(30);
@@ -377,7 +412,7 @@
       if (rv.length) {
         removeNode(shapeById(d, 2)); removeNode(shapeById(d, 8));
         const body = rv.map(r => [[head(r.redzone || '')].concat(r.status ? [{ text: r.status, color: '1D4ED8', b: true }] : []), [{ text: r.quant || '' }], [{ text: r.qual || '' }], [{ text: r.gap || '' }]]);
-        addTable(ctx, d, { x: 520000, y: 1560000, w: 11150000, h: 4600000, colW: [2.2, 3.2, 3.6, 3], header: ['Red Zone', 'การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)'], body, max: 13 });
+        addTable(ctx, d, { ...B(LAYOUT.review.box), colW: LAYOUT.review.colW, header: ['Red Zone', 'การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)'], body, max: 13 });
       }
     }
     // ----- Step 4 -----
@@ -386,21 +421,32 @@
       const d = await S(32);
       if (rz2.length) {
         const sh = shapeById(d, 26);
-        setXfrm(sh, 6200000, 1950000, 5750000, 4150000);
+        setXfrm(sh, ...LAYOUT.rzlist.box);
         setShapeText(ctx, d, sh, [head('Red Zone ปีที่ 2', { color: 'B91C1C' }), ...rz2.map((r, i) => ({ runs: [{ text: `${i + 1}. ${r.name}`, b: true }, { text: r.type ? `  (${r.type})` : '', color: '1D4ED8' }] , text: r.name}))], { max: 22 });
       }
     }
-    if (rz2.length) {
+    const kraO = arr(res.redzones_y2 && res.redzones_y2.kra_other);
+    if (rz2.length || kraO.length) {
       const base = await S(33);
       const fr = shapeById(base, 10); const g = getXfrm(fr);
-      const body = rz2.map(r => ({ cells: [[head(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], bullets(r.kpis, { bullet: false })] }));
       const cw = colWidths(tblOf(fr));
-      const chunks = chunkRows(body, cw, g.w, 6500000 - g.y, ['Red Zone', 'KPI'], 14, 10);
-      await perItem(ctx, pkg, 33, chunks, async (d, chunk) => {
+      const H = 6500000 - g.y;
+      const body = rz2.map(r => ({ cells: [[head(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], bullets(r.kpis, { bullet: false })] }));
+      const chunks = body.length ? chunkRows(body, cw, g.w, H, ['Red Zone', 'KPI'], 14, 10).map(rows => ({ rows })) : [];
+      if (kraO.length) {
+        const kb = kraO.map(k => ({ cells: [[head('KRA ' + (k.kra || ''), { color: '7C3AED' })], bullets(k.kpis, { bullet: false })] }));
+        chunkRows(kb, cw, g.w, H, ['KRA', 'KPI'], 14, 10).forEach(rows => chunks.push({ rows, kra: true }));
+      }
+      await perItem(ctx, pkg, 33, chunks, async (d, ch) => {
         const f = shapeById(d, 10), tbl = tblOf(f), rows = rowsOf(tbl);
         const tpl = rows[1];
-        const Lh = layoutTable([{ header: true, cells: [[{ text: 'h' }], [{ text: 'h' }]] }, ...chunk.map(c => ({ cells: c.cells }))], cw, g.w, 6500000 - g.y, 14, 10);
-        chunk.forEach((c, i) => {
+        if (ch.kra) {
+          const hc = cellsOf(rows[0]);
+          setCell(ctx, d, hc[0], [{ text: 'KRA (ผู้เกี่ยวข้อง)', b: true, align: 'ctr' }], 13);
+          setCell(ctx, d, hc[1], [{ text: 'KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน', b: true, align: 'ctr' }], 13);
+        }
+        const Lh = layoutTable([{ header: true, cells: [[{ text: 'h' }], [{ text: 'h' }]] }, ...ch.rows.map(c => ({ cells: c.cells }))], cw, g.w, H, 14, 10);
+        ch.rows.forEach((c, i) => {
           const tr = tpl.cloneNode(true); cleanRow(tr); tr.setAttribute('h', Math.round(Lh.hs[i + 1]));
           cellsOf(tr).forEach((tc, ci) => setCell(ctx, d, tc, c.cells[ci], Lh.sz));
           tbl.appendChild(tr);
@@ -443,7 +489,7 @@
     // ----- Step 7 Timeline -----
     const tl = arr(res.timeline_y2 && res.timeline_y2.rows);
     if (tl.length) {
-      const per = 9;
+      const per = LAYOUT.timeline.perSlide;
       const chunks = []; for (let i = 0; i < tl.length; i += per) chunks.push(tl.slice(i, i + per));
       await perItem(ctx, pkg, 43, chunks, async (d, chunk) => {
         const fr = shapeById(d, 25); const tbl = tblOf(fr); const rows = rowsOf(tbl);
@@ -495,8 +541,8 @@
       const d = await S(50);
       const rf = res.reflection || {};
       if (arr(rf.learned).length + arr(rf.apply).length) {
-        addTextBox(ctx, d, { x: 900000, y: 2850000, w: 5150000, h: 3400000, paras: [head('สิ่งสำคัญที่ได้เรียนรู้', { color: '1D4ED8' }), ...bullets(rf.learned)], max: 15, fill: 'EFF6FF', line: '93C5FD' });
-        addTextBox(ctx, d, { x: 6200000, y: 2850000, w: 5150000, h: 3400000, paras: [head('สิ่งที่จะนำไปปรับใช้', { color: '15803D' }), ...bullets(rf.apply)], max: 15, fill: 'F0FDF4', line: '86EFAC' });
+        addTextBox(ctx, d, { ...B(LAYOUT.reflect.learned), paras: [head('สิ่งสำคัญที่ได้เรียนรู้', { color: '1D4ED8' }), ...bullets(rf.learned)], max: 15, fill: 'EFF6FF', line: '93C5FD' });
+        addTextBox(ctx, d, { ...B(LAYOUT.reflect.apply), paras: [head('สิ่งที่จะนำไปปรับใช้', { color: '15803D' }), ...bullets(rf.apply)], max: 15, fill: 'F0FDF4', line: '86EFAC' });
       }
     }
 
@@ -508,6 +554,6 @@
     return pkg.zip.generateAsync({ type: deps.outType || 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   }
 
-  const api = { build };
+  const api = { build, fit, needH, layoutTable, LAYOUT, tokens, plain, KCOL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DEPPTX = api;
 })(typeof window !== 'undefined' ? window : globalThis);
