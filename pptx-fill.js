@@ -1,0 +1,513 @@
+/* pptx-fill.js — เติมข้อมูล DE ต้นน้ำลงไฟล์ต้นแบบ .pptx (ทำงานได้ทั้งเบราว์เซอร์และ Node)
+ * ใช้: DEPPTX.build(arrayBuffer, results, {JSZip, DOMParser, XMLSerializer, hideExamples:true})
+ */
+(function (root) {
+  const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const P = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const PR = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const CT = 'http://schemas.openxmlformats.org/package/2006/content-types';
+  const FONT = 'Kanit';
+  const EMU = 12700; // ต่อ 1 pt
+
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const arr = v => Array.isArray(v) ? v.filter(x => x != null && (typeof x === 'object' ? !('text' in x) || String(x.text || '').trim() !== '' : String(x).trim() !== '')) : (v ? [v] : []);
+  const txt = v => typeof v === 'object' && v ? (v.text || '') : String(v || '');
+
+  // ---------- ประมาณขนาดตัวอักษรให้พอดีกล่อง ----------
+  const visLen = s => String(s).replace(/[ัิ-ฺ็-๎]/g, '').length;
+  function needH(paras, wEmu, sz) {
+    const wpt = wEmu / EMU - 14;
+    const cpl = Math.max(4, Math.floor(wpt / (sz * 0.54)));
+    let lines = 0;
+    for (const p of paras) {
+      const t = (p.bullet ? '•  ' : '') + p.text;
+      lines += Math.max(1, Math.ceil(visLen(t) / cpl));
+    }
+    return (lines * sz * 1.3 + paras.length * sz * 0.15 + 10) * EMU;
+  }
+  function fit(paras, w, h, max = 18, min = 9) {
+    for (let sz = max; sz >= min; sz -= 0.5) if (needH(paras, w, sz) <= h) return sz;
+    return min;
+  }
+
+  // ---------- XML builders ----------
+  function rPr(o, sz) {
+    let x = `<a:rPr lang="th-TH" sz="${Math.round(sz * 100)}"${o.b ? ' b="1"' : ' b="0"'} dirty="0">`;
+    x += `<a:solidFill><a:srgbClr val="${o.color || '1F2937'}"/></a:solidFill>`;
+    if (o.hl) x += `<a:highlight><a:srgbClr val="${o.hl}"/></a:highlight>`;
+    x += `<a:latin typeface="${FONT}" pitchFamily="2" charset="-34"/><a:cs typeface="${FONT}" pitchFamily="2" charset="-34"/></a:rPr>`;
+    return x;
+  }
+  function paraXml(p, sz) {
+    let ppr = '';
+    const algn = p.align ? ` algn="${p.align}"` : '';
+    if (p.bullet) ppr = `<a:pPr marL="228600" indent="-228600"${algn}><a:spcBef><a:spcPts val="200"/></a:spcBef><a:buFont typeface="Arial"/><a:buChar char="${p.bullet === true ? '•' : esc(p.bullet)}"/></a:pPr>`;
+    else ppr = `<a:pPr marL="0" indent="0"${algn}><a:spcBef><a:spcPts val="200"/></a:spcBef><a:buNone/></a:pPr>`;
+    const runs = (p.runs || [{ text: p.text, b: p.b, color: p.color, hl: p.hl }])
+      .map(r => `<a:r>${rPr(r, p.sz || sz)}<a:t>${esc(r.text)}</a:t></a:r>`).join('');
+    return `<a:p>${ppr}${runs}<a:endParaRPr lang="th-TH" sz="${Math.round((p.sz || sz) * 100)}" dirty="0"/></a:p>`;
+  }
+  const parasXml = (paras, sz) => paras.length ? paras.map(p => paraXml(p, sz)).join('') : `<a:p><a:endParaRPr lang="th-TH" dirty="0"/></a:p>`;
+
+  // รายการ -> paragraphs
+  const bullets = (list, o = {}) => arr(list).map(t => ({ text: txt(t), bullet: o.bullet === undefined ? true : o.bullet, b: o.b, color: o.color, hl: (typeof t === 'object' && t && t.existing && o.hlExisting) ? '92D050' : undefined }));
+  const head = (t, o = {}) => ({ text: t, b: true, color: o.color || 'B91C1C', sz: o.sz });
+
+  // ---------- DOM helpers ----------
+  const elsNS = (node, ns, tag) => Array.from(node.getElementsByTagNameNS(ns, tag));
+  function shapeById(doc, id) {
+    const c = elsNS(doc, P, 'cNvPr').find(e => e.getAttribute('id') === String(id));
+    if (!c) return null;
+    let n = c.parentNode;
+    while (n && !['sp', 'graphicFrame', 'pic', 'grpSp', 'cxnSp'].includes(n.localName)) n = n.parentNode;
+    return n;
+  }
+  function nextId(doc) {
+    return Math.max(1, ...elsNS(doc, P, 'cNvPr').map(e => +e.getAttribute('id') || 0)) + 1;
+  }
+  function spTree(doc) { return elsNS(doc, P, 'spTree')[0]; }
+  function frag(ctx, xml) {
+    const d = ctx.parser.parseFromString(`<root xmlns:a="${A}" xmlns:p="${P}" xmlns:r="${R}">${xml}</root>`, 'application/xml');
+    return Array.from(d.documentElement.childNodes).filter(n => n.nodeType === 1);
+  }
+  function append(ctx, doc, parent, xml) {
+    for (const n of frag(ctx, xml)) parent.appendChild(doc.importNode(n, true));
+  }
+  function removeNode(n) { if (n && n.parentNode) n.parentNode.removeChild(n); }
+  function setXfrm(sh, x, y, w, h) {
+    const xf = elsNS(sh, A, 'xfrm')[0]; if (!xf) return;
+    const off = elsNS(xf, A, 'off')[0], ext = elsNS(xf, A, 'ext')[0];
+    off.setAttribute('x', Math.round(x)); off.setAttribute('y', Math.round(y));
+    ext.setAttribute('cx', Math.round(w)); ext.setAttribute('cy', Math.round(h));
+  }
+  function getXfrm(sh) {
+    const xf = elsNS(sh, A, 'xfrm')[0] || elsNS(sh, P, 'xfrm')[0];
+    const off = elsNS(xf, A, 'off')[0], ext = elsNS(xf, A, 'ext')[0];
+    return { x: +off.getAttribute('x'), y: +off.getAttribute('y'), w: +ext.getAttribute('cx'), h: +ext.getAttribute('cy') };
+  }
+  function setShapeText(ctx, doc, sh, paras, o = {}) {
+    if (!sh) return;
+    const tb = elsNS(sh, P, 'txBody')[0]; if (!tb) return;
+    const g = getXfrm(sh);
+    const sz = o.sz || fit(paras, g.w - 180000, g.h - 90000, o.max || 18, o.min || 9);
+    Array.from(tb.childNodes).filter(n => n.localName === 'p').forEach(removeNode);
+    const bp = elsNS(tb, A, 'bodyPr')[0];
+    if (bp) {
+      Array.from(bp.childNodes).filter(n => ['spAutoFit', 'normAutofit', 'noAutofit'].includes(n.localName)).forEach(removeNode);
+      bp.setAttribute('wrap', 'square');
+      if (o.anchor) bp.setAttribute('anchor', o.anchor);
+    }
+    append(ctx, doc, tb, parasXml(paras, sz));
+  }
+  function replaceText(doc, from, to) {
+    for (const t of elsNS(doc, A, 't')) if (t.textContent.includes(from)) t.textContent = t.textContent.split(from).join(to);
+  }
+  function replacePara(doc, contains, newText) {
+    for (const p of elsNS(doc, A, 'p')) {
+      const ts = elsNS(p, A, 't');
+      if (!ts.map(t => t.textContent).join('').includes(contains)) continue;
+      ts[0].textContent = newText;
+      ts.slice(1).forEach(t => removeNode(t.parentNode));
+      return true;
+    }
+    return false;
+  }
+  function addTextBox(ctx, doc, { x, y, w, h, paras, max = 18, min = 9, fill, line, anchor = 't', sz }) {
+    if (!paras.length) return;
+    const id = nextId(doc);
+    const s = sz || fit(paras, w - 180000, h - 90000, max, min);
+    const fillX = fill ? `<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>` : '<a:noFill/>';
+    const lnX = line ? `<a:ln w="12700"><a:solidFill><a:srgbClr val="${line}"/></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>';
+    append(ctx, doc, spTree(doc), `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="DE Fill ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
+      `<p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${fillX}${lnX}</p:spPr>` +
+      `<p:txBody><a:bodyPr wrap="square" lIns="72000" tIns="36000" rIns="72000" bIns="36000" anchor="${anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${parasXml(paras, s)}</p:txBody></p:sp>`);
+  }
+
+  // ---------- ตาราง ----------
+  function tblOf(frame) { return elsNS(frame, A, 'tbl')[0]; }
+  function rowsOf(tbl) { return Array.from(tbl.childNodes).filter(n => n.localName === 'tr'); }
+  function cellsOf(tr) { return Array.from(tr.childNodes).filter(n => n.localName === 'tc'); }
+  function colWidths(tbl) { return elsNS(tbl, A, 'gridCol').map(g => +g.getAttribute('w')); }
+  function setCell(ctx, doc, tc, paras, sz) {
+    const old = Array.from(tc.childNodes).find(n => n.localName === 'txBody');
+    const nodes = frag(ctx, `<a:txBody><a:bodyPr/><a:lstStyle/>${parasXml(paras, sz)}</a:txBody>`);
+    const nn = doc.importNode(nodes[0], true);
+    if (old) tc.replaceChild(nn, old); else tc.insertBefore(nn, tc.firstChild);
+  }
+  function setCellFill(ctx, doc, tc, color) {
+    let pr = Array.from(tc.childNodes).find(n => n.localName === 'tcPr');
+    if (!pr) { pr = doc.createElementNS(A, 'a:tcPr'); tc.appendChild(pr); }
+    Array.from(pr.childNodes).filter(n => ['solidFill', 'noFill', 'gradFill', 'pattFill', 'blipFill', 'grpFill'].includes(n.localName)).forEach(removeNode);
+    const f = doc.importNode(frag(ctx, `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>`)[0], true);
+    const before = Array.from(pr.childNodes).find(n => ['cell3D', 'headers', 'extLst'].includes(n.localName));
+    if (before) pr.insertBefore(f, before); else pr.appendChild(f);
+  }
+  function cleanRow(tr) {
+    for (const tc of cellsOf(tr)) ['rowSpan', 'vMerge', 'gridSpan', 'hMerge'].forEach(a => tc.removeAttribute(a));
+  }
+  // ตารางใหม่ทั้งตาราง
+  function tableXml(id, { x, y, w, colW, rows, hdrFill = 'C00000', hdrColor = 'FFFFFF', border = 'A6A6A6' }) {
+    const tot = colW.reduce((a, b) => a + b, 0);
+    const cw = colW.map(c => Math.round(c / tot * w));
+    const ln = t => `<a:${t} w="9525"><a:solidFill><a:srgbClr val="${border}"/></a:solidFill></a:${t}>`;
+    const rowsX = rows.map((r, ri) => `<a:tr h="${Math.round(r.h || 370840)}">` + r.cells.map(c => {
+      const fill = c.fill || (ri === 0 && r.header !== false && rows[0].header ? hdrFill : (c.fill || 'FFFFFF'));
+      return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${parasXml(c.paras, c.sz)}</a:txBody><a:tcPr marL="72000" marR="72000" marT="36000" marB="36000">${ln('lnL')}${ln('lnR')}${ln('lnT')}${ln('lnB')}<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill></a:tcPr></a:tc>`;
+    }).join('') + '</a:tr>').join('');
+    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="DE Table ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>` +
+      `<p:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(rows.reduce((a, r) => a + (r.h || 370840), 0))}"/></p:xfrm>` +
+      `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="0"/><a:tblGrid>${cw.map(c => `<a:gridCol w="${c}"/>`).join('')}</a:tblGrid>${rowsX}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+  }
+  // จัดขนาดตาราง: rows = [{header?, cells:[paras...]}], คืน rows พร้อม sz/h
+  function layoutTable(rows, colW, w, availH, max = 14, min = 8.5) {
+    const tot = colW.reduce((a, b) => a + b, 0);
+    const cw = colW.map(c => c / tot * w - 144000);
+    for (let sz = max; sz >= min; sz -= 0.5) {
+      const hs = rows.map(r => Math.max(...r.cells.map((ps, i) => needH(ps, cw[i], r.header ? Math.min(sz + 1, 16) : sz))) + 72000);
+      if (hs.reduce((a, b) => a + b, 0) <= availH || sz <= min) return { sz, hs, ok: hs.reduce((a, b) => a + b, 0) <= availH };
+    }
+  }
+  function addTable(ctx, doc, { x, y, w, h, colW, header, body, max, min, hdrFill }) {
+    const rows = [{ header: true, cells: header.map(t => [{ text: t, b: true, color: 'FFFFFF', align: 'ctr' }]) }, ...body.map(r => ({ cells: r.cells || r, fills: r.fills }))];
+    const L = layoutTable(rows, colW, w, h, max, min);
+    const id = nextId(doc);
+    const xr = rows.map((r, ri) => ({ h: L.hs[ri], header: r.header, cells: r.cells.map((ps, ci) => ({ paras: ps, sz: r.header ? Math.min(L.sz + 1, 16) : L.sz, fill: r.header ? (hdrFill || 'C00000') : (r.fills && r.fills[ci]) || 'FFFFFF' })) }));
+    append(ctx, doc, spTree(doc), tableXml(id, { x, y, w, colW, rows: xr, hdrFill }));
+    return L;
+  }
+  // แบ่งข้อมูลเป็นหลายสไลด์ตามความสูงที่ประมาณได้
+  function chunkRows(body, colW, w, h, headerCells, max, min) {
+    const out = []; let cur = [];
+    for (const r of body) {
+      const test = [...cur, r];
+      const L = layoutTable([{ header: true, cells: headerCells.map(t => [{ text: t }]) }, ...test.map(x => ({ cells: x.cells || x }))], colW, w, h, max, min);
+      if (!L.ok && cur.length) { out.push(cur); cur = [r]; } else cur = test;
+    }
+    if (cur.length) out.push(cur);
+    return out.length ? out : [[]];
+  }
+
+  // ---------- โครงไฟล์ ----------
+  async function openPkg(ctx, buf) {
+    const zip = await ctx.JSZip.loadAsync(buf);
+    const read = async p => ctx.parser.parseFromString(await zip.file(p).async('string'), 'application/xml');
+    const pres = await read('ppt/presentation.xml');
+    const presRels = await read('ppt/_rels/presentation.xml.rels');
+    const types = await read('[Content_Types].xml');
+    const relMap = {};
+    for (const r of elsNS(presRels, PR, 'Relationship')) relMap[r.getAttribute('Id')] = r.getAttribute('Target');
+    const sldIds = elsNS(pres, P, 'sldId');
+    const order = sldIds.map(s => ({ el: s, path: 'ppt/' + relMap[s.getAttributeNS(R, 'id') || s.getAttribute('r:id')].replace(/^\/?ppt\//, '') }));
+    return { zip, pres, presRels, types, order, docs: {}, read };
+  }
+  async function slideDoc(pkg, path) {
+    if (!pkg.docs[path]) pkg.docs[path] = await pkg.read(path);
+    return pkg.docs[path];
+  }
+  // ทำสำเนาสไลด์ ต่อท้ายหลัง afterEl คืน {path, el}
+  async function dupSlide(ctx, pkg, srcPath, afterEl, srcXml) {
+    const files = Object.keys(pkg.zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f));
+    const n = Math.max(...files.map(f => +f.match(/slide(\d+)\.xml/)[1])) + 1;
+    const path = `ppt/slides/slide${n}.xml`;
+    pkg.zip.file(path, srcXml);
+    const relSrc = srcPath.replace('slides/', 'slides/_rels/') + '.rels';
+    if (pkg.zip.file(relSrc)) {
+      const rd = ctx.parser.parseFromString(await pkg.zip.file(relSrc).async('string'), 'application/xml');
+      elsNS(rd, PR, 'Relationship').filter(r => /notesSlide/.test(r.getAttribute('Type'))).forEach(removeNode);
+      pkg.zip.file(path.replace('slides/', 'slides/_rels/') + '.rels', ctx.ser.serializeToString(rd));
+    }
+    const ov = pkg.types.createElementNS(CT, 'Override');
+    ov.setAttribute('PartName', '/' + path);
+    ov.setAttribute('ContentType', 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml');
+    pkg.types.documentElement.appendChild(ov);
+    const rels = elsNS(pkg.presRels, PR, 'Relationship');
+    const rid = 'rId' + (Math.max(...rels.map(r => +(r.getAttribute('Id').replace(/\D/g, '')) || 0)) + 1);
+    const rel = pkg.presRels.createElementNS(PR, 'Relationship');
+    rel.setAttribute('Id', rid);
+    rel.setAttribute('Type', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide');
+    rel.setAttribute('Target', `slides/slide${n}.xml`);
+    pkg.presRels.documentElement.appendChild(rel);
+    const ids = elsNS(pkg.pres, P, 'sldId').map(s => +s.getAttribute('id'));
+    const el = pkg.pres.createElementNS(P, 'p:sldId');
+    el.setAttribute('id', Math.max(...ids) + 1);
+    el.setAttributeNS(R, 'r:id', rid);
+    afterEl.parentNode.insertBefore(el, afterEl.nextSibling);
+    pkg.docs[path] = ctx.parser.parseFromString(srcXml, 'application/xml');
+    return { path, el };
+  }
+  // ทำสไลด์ต่อชุดข้อมูล: fn(doc, item, index)
+  async function perItem(ctx, pkg, num, items, fn) {
+    const base = pkg.order[num - 1];
+    const srcXml = ctx.ser.serializeToString(await slideDoc(pkg, base.path));
+    let after = base.el;
+    const targets = [base.path];
+    for (let i = 1; i < items.length; i++) {
+      const d = await dupSlide(ctx, pkg, base.path, after, srcXml);
+      targets.push(d.path); after = d.el;
+    }
+    for (let i = 0; i < items.length; i++) await fn(pkg.docs[targets[i]], items[i], i);
+  }
+  function hide(doc) { doc.documentElement.setAttribute('show', '0'); }
+
+  // ---------- ข้อมูล ----------
+  const LAYERS = [['phenomenon', 'ปรากฏการณ์ (ของนักเรียน)'], ['pattern', 'แบบแผนพฤติกรรม (ครู ผอ. ผู้ปกครอง)'], ['structure', 'โครงสร้าง (เชิงระบบ)'], ['values', 'ค่านิยมและคุณค่า (ครู ผอ. ผู้ปกครอง)']];
+  const MONTHS = [11, 12, 1, 2, 3, 4, 5, 6, 7];
+
+  async function build(buf, res, deps) {
+    const ctx = { JSZip: deps.JSZip, parser: new deps.DOMParser(), ser: new deps.XMLSerializer() };
+    const hideEx = deps.hideExamples !== false;
+    const pkg = await openPkg(ctx, buf);
+    const S = async n => slideDoc(pkg, pkg.order[n - 1].path);
+    const y1 = res.y1 || {};
+    const school = (res._settings && res._settings.school) || 'โรงเรียนกระดุมทองวิทยา';
+    const log = [];
+
+    // หน้าแรก
+    replacePara(await S(1), 'กลุ่ม 40', school);
+
+    // ----- 13-17 ข้อมูลปีที่ 1 -----
+    const box = { x: 600000, y: 1560000, w: 10990000, h: 4950000 };
+    {
+      const d = await S(13); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
+      const list = arr(y1.dream).length ? arr(y1.dream) : arr(y1.iceberg && y1.iceberg.phenomenon && y1.iceberg.phenomenon.tobe);
+      const half = Math.ceil(list.length / 2);
+      addTextBox(ctx, d, { ...box, w: box.w / 2 - 60000, paras: bullets(list.slice(0, half)), max: 20, fill: 'FFF8E1', line: 'F59E0B' });
+      if (list.length > 1) addTextBox(ctx, d, { ...box, x: box.x + box.w / 2 + 60000, w: box.w / 2 - 60000, paras: bullets(list.slice(half)), max: 20, fill: 'FFF8E1', line: 'F59E0B' });
+    }
+    {
+      const d = await S(14); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
+      const ib = y1.iceberg || {};
+      addTable(ctx, d, { ...box, colW: [2, 5, 5], header: ['ระดับ', 'สิ่งที่เป็นอยู่', 'สิ่งที่อยากให้เกิด'],
+        body: LAYERS.map(([k, l]) => [[{ text: l, b: true }], bullets((ib[k] || {}).asis), bullets((ib[k] || {}).tobe)]), max: 13 });
+    }
+    {
+      const d = await S(15); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
+      const rz = arr(y1.redzones), rv = arr(y1.redzones_revised);
+      const n = Math.max(rz.length, rv.length);
+      const body = [];
+      for (let i = 0; i < n; i++) {
+        const a = rz[i] || {}, b = rv[i] || {};
+        body.push([[head(`${i + 1}. ${a.name || ''}`)], bullets(a.kpis, { bullet: false }), [head(b.name || '', { color: '1D4ED8' })], bullets(b.kpis, { bullet: false })]);
+      }
+      addTable(ctx, d, { ...box, colW: [2.2, 4, 2.2, 4], header: ['Red Zone (ต้นน้ำปีที่ 1)', 'KPI', 'Red Zone ที่ปรับ (DE ปลายน้ำ)', 'KPI ที่ปรับ'], body, max: 12 });
+    }
+    {
+      const d = await S(16); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
+      const paras = [head('Vision ปีที่ 1 (ปรับปรุงหลัง DE ปลายน้ำ)', { color: '7C2D12' }), { text: y1.vision_revised || y1.vision || '' }];
+      addTextBox(ctx, d, { ...box, h: 2300000, paras, max: 18, fill: 'FEF2F2', line: 'DC2626' });
+      const body = arr(y1.kra_other).map(k => [[{ text: k.kra, b: true }], bullets(k.kpis, { bullet: false })]);
+      if (body.length) addTable(ctx, d, { x: box.x, y: box.y + 2420000, w: box.w, h: box.h - 2420000, colW: [1.6, 8], header: ['KRA', 'KPI (ครู ผู้บริหาร ผู้ปกครองและชุมชน)'], body, max: 12 });
+    }
+    {
+      const d = await S(17); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
+      const body = arr(y1.plan).map(g => [[{ text: g.group, b: true }], bullets(g.activities)]);
+      addTable(ctx, d, { ...box, w: box.w * 0.55, colW: [1.4, 4.6], header: ['ประเด็น', 'แผนกิจกรรมหลัก ปีที่ 1'], body, max: 13 });
+      const right = [head('ทำได้ตามแผน', { color: '15803D' }), ...bullets(y1.done), head('ยังไม่ได้ทำ / ทำไม่สม่ำเสมอ', { color: 'B91C1C' }), ...bullets(y1.not_done), head('ทำเพิ่มนอกแผน', { color: '1D4ED8' }), ...bullets(y1.extra)];
+      addTextBox(ctx, d, { x: box.x + box.w * 0.57, y: box.y, w: box.w * 0.43, h: box.h, paras: right, max: 13, fill: 'F8FAFC', line: '94A3B8' });
+    }
+
+    // ----- Step 2 ภาพเด็ก -----
+    const dream = res.dream_y2 || {};
+    {
+      const d = await S(19);
+      const p = [head('ภาพเด็กที่อยากเห็น ปีที่ 2', { color: '7C2D12' }),
+        ...arr(dream.knowledge).slice(0, 2).map(t => ({ text: 'รู้: ' + txt(t), bullet: true })),
+        ...arr(dream.attribute).slice(0, 2).map(t => ({ text: 'เป็น: ' + txt(t), bullet: true })),
+        ...arr(dream.ability).slice(0, 2).map(t => ({ text: 'ทำได้: ' + txt(t), bullet: true }))];
+      if (p.length > 1) setShapeText(ctx, d, shapeById(d, 8), p, { max: 18 });
+    }
+    {
+      const d = await S(21);
+      if (arr(dream.knowledge).length + arr(dream.attribute).length + arr(dream.ability).length) {
+        [33, 34, 40, 41, 42, 43, 44].forEach(id => removeNode(shapeById(d, id)));
+        const two = (list, r) => {
+          const L = arr(list), h = Math.ceil(L.length / 2);
+          if (L.length <= 3) return addTextBox(ctx, d, { ...r, paras: bullets(L), max: 16 });
+          addTextBox(ctx, d, { ...r, w: r.w / 2, paras: bullets(L.slice(0, h)), max: 16 });
+          addTextBox(ctx, d, { ...r, x: r.x + r.w / 2, w: r.w / 2, paras: bullets(L.slice(h)), max: 16 });
+        };
+        two(dream.knowledge, { x: 650000, y: 1200000, w: 11300000, h: 1290000 });
+        two(dream.attribute, { x: 2750000, y: 3010000, w: 9200000, h: 1500000 });
+        two(dream.ability, { x: 300000, y: 5040000, w: 11650000, h: 1720000 });
+        replaceText(d, 'Step 2 : ปรับภาพฝันการพัฒนานักเรียน', 'Step 2 : ภาพเด็กที่อยากเห็น ปีที่ 2');
+      } else if (hideEx) hide(d);
+    }
+    // ----- ภูเขาน้ำแข็ง -----
+    const ice = res.iceberg_y2 || {};
+    const L = k => ice[k] || {};
+    {
+      const d = await S(22);
+      const p = [head('ภาพภูเขาน้ำแข็ง ปีที่ 2 (สิ่งที่อยากให้เกิด)', { color: '1E3A8A' }), ...arr(L('phenomenon').tobe).slice(0, 3).map(t => ({ text: txt(t), bullet: true })), ...arr(L('pattern').tobe).slice(0, 2).map(t => ({ text: txt(t), bullet: true }))];
+      if (p.length > 1) setShapeText(ctx, d, shapeById(d, 8), p, { max: 18 });
+    }
+    {
+      const d = await S(23);
+      const G = { phenomenon: [3150000, 1470000, 2400000, 880000, 8050000], pattern: [1950000, 2420000, 3600000, 1720000, 9250000], structure: [1300000, 4220000, 4250000, 1300000, 9900000], values: [800000, 5590000, 4750000, 1200000, 10100000] };
+      for (const [k] of LAYERS) {
+        const [xl, y, wl, h, xr2] = G[k];
+        addTextBox(ctx, d, { x: xl, y, w: wl, h, paras: bullets(L(k).asis), max: 13, min: 7.5 });
+        addTextBox(ctx, d, { x: 5660000, y, w: xr2 - 5660000, h, paras: bullets(L(k).tobe), max: 13, min: 7.5 });
+      }
+    }
+    if (hideEx) hide(await S(25));
+    // ----- Vision -----
+    {
+      const d = await S(26);
+      const v = (res.vision_y2 && res.vision_y2.text) || '';
+      if (v) setShapeText(ctx, d, shapeById(d, 14), [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${school})`, b: true, align: 'ctr', sz: 16 }, { text: v }], { max: 17, anchor: 't' });
+      const G = { phenomenon: [1450000, 1000000, 7950000], pattern: [2550000, 1600000, 9450000], structure: [4240000, 1320000, 9750000], values: [5650000, 1150000, 9750000] };
+      for (const [k] of LAYERS) {
+        const [y, h, xr2] = G[k];
+        addTextBox(ctx, d, { x: 5560000, y, w: xr2 - 5560000, h, paras: bullets(L(k).tobe), max: 13, min: 7.5 });
+      }
+    }
+    if (hideEx) hide(await S(27));
+
+    // ----- Step 3 -----
+    {
+      const d = await S(29);
+      const rz = arr(y1.redzones_revised).length ? arr(y1.redzones_revised) : arr(y1.redzones);
+      const body = rz.map((r, i) => [[head(`${i + 1}. ${r.name}`), ...(r.from ? [{ text: `(เดิม: ${r.from})`, color: '6B7280' }] : [])], bullets(r.kpis, { bullet: false })]);
+      addTable(ctx, d, { x: 520000, y: 1420000, w: 11150000, h: 4700000, colW: [3, 8], header: ['Red Zone (เดิม)', 'KPI เดิม'], body, max: 15 });
+    }
+    {
+      const d = await S(30);
+      const rv = res.redzone_review && arr(res.redzone_review.items).length ? res.redzone_review.items : arr(y1.changes);
+      if (rv.length) {
+        removeNode(shapeById(d, 2)); removeNode(shapeById(d, 8));
+        const body = rv.map(r => [[head(r.redzone || '')].concat(r.status ? [{ text: r.status, color: '1D4ED8', b: true }] : []), [{ text: r.quant || '' }], [{ text: r.qual || '' }], [{ text: r.gap || '' }]]);
+        addTable(ctx, d, { x: 520000, y: 1560000, w: 11150000, h: 4600000, colW: [2.2, 3.2, 3.6, 3], header: ['Red Zone', 'การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)'], body, max: 13 });
+      }
+    }
+    // ----- Step 4 -----
+    const rz2 = arr(res.redzones_y2 && res.redzones_y2.items);
+    {
+      const d = await S(32);
+      if (rz2.length) {
+        const sh = shapeById(d, 26);
+        setXfrm(sh, 6200000, 1950000, 5750000, 4150000);
+        setShapeText(ctx, d, sh, [head('Red Zone ปีที่ 2', { color: 'B91C1C' }), ...rz2.map((r, i) => ({ runs: [{ text: `${i + 1}. ${r.name}`, b: true }, { text: r.type ? `  (${r.type})` : '', color: '1D4ED8' }] , text: r.name}))], { max: 22 });
+      }
+    }
+    if (rz2.length) {
+      const base = await S(33);
+      const fr = shapeById(base, 10); const g = getXfrm(fr);
+      const body = rz2.map(r => ({ cells: [[head(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], bullets(r.kpis, { bullet: false })] }));
+      const cw = colWidths(tblOf(fr));
+      const chunks = chunkRows(body, cw, g.w, 6500000 - g.y, ['Red Zone', 'KPI'], 14, 10);
+      await perItem(ctx, pkg, 33, chunks, async (d, chunk) => {
+        const f = shapeById(d, 10), tbl = tblOf(f), rows = rowsOf(tbl);
+        const tpl = rows[1];
+        const Lh = layoutTable([{ header: true, cells: [[{ text: 'h' }], [{ text: 'h' }]] }, ...chunk.map(c => ({ cells: c.cells }))], cw, g.w, 6500000 - g.y, 14, 10);
+        chunk.forEach((c, i) => {
+          const tr = tpl.cloneNode(true); cleanRow(tr); tr.setAttribute('h', Math.round(Lh.hs[i + 1]));
+          cellsOf(tr).forEach((tc, ci) => setCell(ctx, d, tc, c.cells[ci], Lh.sz));
+          tbl.appendChild(tr);
+        });
+        removeNode(tpl);
+      });
+    }
+    // ----- Step 5 แผนกิจกรรม -----
+    const plan = arr(res.plan_y2 && res.plan_y2.items);
+    if (plan.length) {
+      await perItem(ctx, pkg, 36, plan, async (d, it) => {
+        setShapeText(ctx, d, shapeById(d, 27), [{ text: 'KRA นักเรียน : ' + (it.redzone || ''), b: true, color: 'B91C1C' }], { sz: 20 });
+        const tbl = tblOf(shapeById(d, 23)); const rows = rowsOf(tbl); const g = getXfrm(shapeById(d, 23));
+        const cw = colWidths(tbl);
+        setCell(ctx, d, cellsOf(rows[0])[0], [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (it.redzone || ''), b: true, align: 'ctr' }], 13);
+        const cells = [bullets(it.kpis, { bullet: false }), bullets(it.activities, { hlExisting: true }), bullets(it.quality), bullets(it.measure)];
+        if (!arr(it.quality).length) cells[2] = null;
+        const Ly = layoutTable([{ cells: cells.map(c => c || [{ text: 'x' }]) }], cw, g.w, 6750000 - g.y - rowsOf(tbl)[0].getAttribute('h') * 1, 14, 8);
+        cells.forEach((c, ci) => { if (c) setCell(ctx, d, cellsOf(rows[1])[ci], c, Ly.sz); });
+        if (arr(it.activities).some(a => a && a.existing)) addTextBox(ctx, d, { x: 185928, y: 6440000, w: 6000000, h: 330000, paras: [{ runs: [{ text: 'ไฮไลต์สีเขียว', hl: '92D050', b: true }, { text: ' = กิจกรรมที่ทำอยู่แล้ว/ทำต่อ' }], text: '' }], sz: 11 });
+      });
+    }
+    if (hideEx) hide(await S(37));
+    // ----- Step 6 บทบาท -----
+    const roles = res.roles_y2 || {};
+    const ri = arr(roles.items);
+    if (ri.length) {
+      await perItem(ctx, pkg, 39, ri, async (d, it) => {
+        const tbl = tblOf(shapeById(d, 2)); const rows = rowsOf(tbl); const g = getXfrm(shapeById(d, 2));
+        const cw = colWidths(tbl);
+        setCell(ctx, d, cellsOf(rows[0])[0], [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (it.redzone || ''), b: true, align: 'ctr' }], 12);
+        const pl = plan.find(p => p.redzone === it.redzone) || {};
+        const rz = rz2.find(r => r.name === it.redzone) || {};
+        const cells = [bullets(arr(it.kpis).length ? it.kpis : (arr(pl.kpis).length ? pl.kpis : rz.kpis), { bullet: false }), bullets(arr(it.activities).length ? it.activities : pl.activities), bullets(it.teacher_ability), bullets(it.teacher_gap), bullets(it.admin), bullets(it.parent)];
+        const Ly = layoutTable([{ cells }], cw, g.w, 6800000 - g.y - (+rows[0].getAttribute('h')), 12, 7.5);
+        cells.forEach((c, ci) => setCell(ctx, d, cellsOf(rows[1])[ci], c, Ly.sz));
+      });
+    }
+    if (hideEx) { hide(await S(40)); hide(await S(41)); }
+    // ----- Step 7 Timeline -----
+    const tl = arr(res.timeline_y2 && res.timeline_y2.rows);
+    if (tl.length) {
+      const per = 9;
+      const chunks = []; for (let i = 0; i < tl.length; i += per) chunks.push(tl.slice(i, i + per));
+      await perItem(ctx, pkg, 43, chunks, async (d, chunk) => {
+        const fr = shapeById(d, 25); const tbl = tblOf(fr); const rows = rowsOf(tbl);
+        const tpl = rows[rows.length - 1].cloneNode(true); cleanRow(tpl);
+        rows.slice(2).forEach(removeNode);
+        let prev = null;
+        chunk.forEach(r => {
+          const tr = tpl.cloneNode(true); tr.setAttribute('h', '500825');
+          const cs = cellsOf(tr);
+          const show = r.redzone !== prev; prev = r.redzone;
+          setCell(ctx, d, cs[0], show ? [{ text: r.redzone || '', b: true, color: 'B91C1C' }] : [{ text: '' }], 11);
+          setCell(ctx, d, cs[1], [{ text: r.activity || '' }], visLen(r.activity || '') > 60 ? 9.5 : 11);
+          const ms = (r.months || []).map(Number);
+          MONTHS.forEach((m, mi) => { if (cs[mi + 2]) { setCell(ctx, d, cs[mi + 2], [{ text: '' }], 10); if (ms.includes(m)) setCellFill(ctx, d, cs[mi + 2], 'F4B183'); } });
+          tbl.appendChild(tr);
+        });
+      });
+    }
+    // ----- สรุปบทบาท (44) -----
+    {
+      const d = await S(44);
+      const sm = roles.summary || {};
+      const uniq = l => Array.from(new Set(l.map(txt)));
+      const teacher = arr(sm.teacher).length ? sm.teacher : uniq(ri.flatMap(r => arr(r.teacher_ability)));
+      const admin = arr(sm.admin).length ? sm.admin : uniq(ri.flatMap(r => arr(r.admin)));
+      const parent = arr(sm.parent).length ? sm.parent : uniq(ri.flatMap(r => arr(r.parent)));
+      if (teacher.length + admin.length + parent.length) {
+        const fr = shapeById(d, 8); const tbl = tblOf(fr); const rows = rowsOf(tbl); const g = getXfrm(fr);
+        const cells = [bullets(teacher), bullets(admin), bullets(parent)];
+        const Ly = layoutTable([{ cells }], colWidths(tbl), g.w, 6800000 - g.y - (+rows[0].getAttribute('h')), 13, 8);
+        cells.forEach((c, ci) => setCell(ctx, d, cellsOf(rows[1])[ci], c, Ly.sz));
+      }
+    }
+    if (hideEx) hide(await S(45));
+    // ----- Step 9 -----
+    {
+      const d = await S(49);
+      const al = arr(res.alignment && res.alignment.rows);
+      if (al.length) {
+        const tbl = tblOf(shapeById(d, 14)); const rows = rowsOf(tbl);
+        al.slice(0, 3).forEach((a, i) => {
+          const cs = cellsOf(rows[i + 1]);
+          setCell(ctx, d, cs[2], [{ text: a.score ? `${a.score} คะแนน` : '', b: true, align: 'ctr', color: 'B91C1C' }], 14);
+          setCell(ctx, d, cs[3], [{ text: a.reason || '' }], visLen(a.reason || '') > 120 ? 9 : 11);
+        });
+      }
+    }
+    {
+      const d = await S(50);
+      const rf = res.reflection || {};
+      if (arr(rf.learned).length + arr(rf.apply).length) {
+        addTextBox(ctx, d, { x: 900000, y: 2850000, w: 5150000, h: 3400000, paras: [head('สิ่งสำคัญที่ได้เรียนรู้', { color: '1D4ED8' }), ...bullets(rf.learned)], max: 15, fill: 'EFF6FF', line: '93C5FD' });
+        addTextBox(ctx, d, { x: 6200000, y: 2850000, w: 5150000, h: 3400000, paras: [head('สิ่งที่จะนำไปปรับใช้', { color: '15803D' }), ...bullets(rf.apply)], max: 15, fill: 'F0FDF4', line: '86EFAC' });
+      }
+    }
+
+    // ----- เขียนกลับ -----
+    for (const [p, d] of Object.entries(pkg.docs)) if (!p.startsWith('__')) pkg.zip.file(p, ctx.ser.serializeToString(d));
+    pkg.zip.file('ppt/presentation.xml', ctx.ser.serializeToString(pkg.pres));
+    pkg.zip.file('ppt/_rels/presentation.xml.rels', ctx.ser.serializeToString(pkg.presRels));
+    pkg.zip.file('[Content_Types].xml', ctx.ser.serializeToString(pkg.types));
+    return pkg.zip.generateAsync({ type: deps.outType || 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+  }
+
+  const api = { build };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DEPPTX = api;
+})(typeof window !== 'undefined' ? window : globalThis);
