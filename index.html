@@ -10,6 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="pptx-fill.js"></script>
+<script src="demo.js"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
 --g1:#fde68a;--g2:#bfdbfe;--g3:#bbf7d0;--g4:#fbcfe8;--g5:#ddd6fe;--g6:#fed7aa;--g0:#e5e7eb;--r:14px}
@@ -107,6 +108,10 @@ table.t ul{margin:0;padding-left:18px}
 .gantt.edit td.m:hover{outline:2px solid #fb923c}
 .score button{min-width:42px}
 .score button.act{background:var(--pri);color:#fff}
+header.top.demo{background:linear-gradient(90deg,#b45309,#d97706)}
+.demobar{background:#fef3c7;border-bottom:2px solid #f59e0b;padding:8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:60px;z-index:19}
+.demobar b{font-family:'Kanit';color:#92400e}
+.demobar button{background:#fff;color:#92400e;border:1px solid #f59e0b;font-size:14px;padding:5px 10px}
 /* ---------- slide views (พื้นหลังจากไฟล์ต้นแบบ) ---------- */
 .slide{position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;background-size:100% 100%;background-repeat:no-repeat;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);margin:0 auto 14px;max-width:1280px;background-color:#fff}
 .ov{position:absolute;overflow:hidden;font-family:'Kanit',sans-serif;font-weight:300;font-size:calc(var(--pt) * 100cqw / 960);line-height:1.3;padding:.45cqw .75cqw;color:#1f2937}
@@ -167,6 +172,8 @@ const qs = new URLSearchParams(location.search);
 const SID = qs.get('s') || 'kdt2569';
 const MODE = qs.has('join') ? 'join' : 'fac';
 const sb = supabase.createClient(SB_URL, SB_KEY);
+const REAL_SID = 'kdt2569', DEMO_SID = 'kdt2569-demo';
+const IS_DEMO = SID === DEMO_SID;
 
 /* ================= นิยามขั้นตอน ================= */
 const C = (k, label, color, extra) => Object.assign({ k, label, color }, extra || {});
@@ -221,7 +228,7 @@ const ALIGN_ROWS = ['เป้าหมายการพัฒนานัก�
 
 /* ================= state ================= */
 const st = { session: null, items: new Map(), results: {}, step: localStorage.getItem('de_step') || 's1', tab: 'board', gfilter: 'all',
-  unlocked: sessionStorage.getItem('de_unlock_' + SID) === '1', live: 'wait', editing: false, draft: null, 
+  unlocked: IS_DEMO || sessionStorage.getItem('de_unlock_' + SID) === '1', live: 'wait', editing: false, draft: null, 
   me: JSON.parse(localStorage.getItem('de_me_' + SID) || 'null') };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -254,13 +261,13 @@ async function loadAll() {
   if (!s.data) throw new Error('ไม่พบรอบการทำงาน ' + SID);
   st.session = s.data;
   st.items = new Map(i.data.map(x => [x.id, x]));
-  st.results = Object.fromEntries(r.data.map(x => [x.key, x.data]));
+  st.results = Object.fromEntries(r.data.filter(x => x.data && Object.keys(x.data).length).map(x => [x.key, x.data]));
   if (MODE === 'join') st.step = settings().current_step || 's1';
 }
 function subscribe() {
   sb.channel('de-' + SID)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_items', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.id) st.items.set(p.new.id, p.new); render(); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_results', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.key) { if (!(st.editing && st.draftKey === p.new.key)) st.results[p.new.key] = p.new.data; } render(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_results', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.key) { if (!(st.editing && st.draftKey === p.new.key)) { if (p.new.data && Object.keys(p.new.data).length) st.results[p.new.key] = p.new.data; else delete st.results[p.new.key]; } } render(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_sessions', filter: 'id=eq.' + SID }, p => { if (p.new) { const prev = settings().current_step; st.session = p.new; if (MODE === 'join' && prev !== settings().current_step) { st.step = settings().current_step; render.force = true; toast('ขั้นตอนใหม่: ' + STEP[st.step].title); } } render(); })
     .subscribe(s => { st.live = s === 'SUBSCRIBED' ? 'on' : (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' ? 'off' : 'wait'); renderDot(); if (st.live === 'on') reloadQuiet(); });
 }
@@ -475,14 +482,21 @@ function renderFac() {
   render.force = false;
   app.dataset.step = st.step; app.dataset.tab = st.tab;
   app.innerHTML = `
-  <header class="top">
-    <div class="grow"><h1>เครื่องมือช่วยจัดทำ DE ต้นน้ำ <span class="small">ปีที่ 2</span></h1>
+  <header class="top ${IS_DEMO ? 'demo' : ''}">
+    <div class="grow"><h1>${IS_DEMO ? '🧪 โหมดซ้อม · ' : ''}เครื่องมือช่วยจัดทำ DE ต้นน้ำ <span class="small">ปีที่ 2</span></h1>
       <div class="sub">${esc(settings().school || '')} · ${esc(settings().date || '')} <span class="dot" id="live"></span></div></div>
     <button onclick="openQR()">📱 QR เข้าร่วม</button>
     <button onclick="openPPT()">📊 สร้าง PPT</button>
     <button onclick="togglePresent()">🖥 นำเสนอ</button>
-    ${canEdit() ? `<button onclick="openSettings()">⚙️ ตั้งค่า</button><button onclick="lock()">🔓</button>` : `<button class="pri" onclick="unlock()">🔒 ผู้ดำเนินการ</button>`}
+    ${IS_DEMO ? '' : `<button onclick="location.href='?s=${DEMO_SID}'">🧪 โหมดซ้อม</button>`}
+    ${IS_DEMO ? `<button onclick="openSettings()">⚙️ ตั้งค่า</button>` : canEdit() ? `<button onclick="openSettings()">⚙️ ตั้งค่า</button><button onclick="lock()">🔓</button>` : `<button class="pri" onclick="unlock()">🔒 ผู้ดำเนินการ</button>`}
   </header>
+  ${IS_DEMO ? `<div class="demobar"><b>🧪 โหมดซ้อม Note taker</b><span class="small">ข้อมูลแยกจากรอบจริง ไม่ต้องใช้ PIN</span>
+    <button onclick="demoFillCards()">🗂 เติมการ์ดสมมติทุกขั้น</button>
+    <button onclick="demoSimulate()">📲 จำลองมือถือส่งการ์ด (ขั้นนี้)</button>
+    <button onclick="demoFillResults()">📈 เติมผลสรุปตัวอย่าง</button>
+    <button onclick="demoReset()">🧹 ล้างข้อมูลซ้อม</button>
+    <button onclick="location.href='?s=${REAL_SID}'" style="margin-left:auto">↩ กลับโหมดจริง</button></div>` : ''}
   <div class="wrap">
     <nav class="steps">${STEPS.map(x => `<button class="stepbtn ${x.id === st.step ? 'act' : ''}" onclick="go('${x.id}')">
       ${settings().current_step === x.id ? '<span class="live">มือถือ</span>' : ''}<span class="cnt">${stepItems(x.id).length || ''}</span>
@@ -942,6 +956,42 @@ async function jSend() {
   if (cat.rz && !rz && rzList(cat.rz).length) return toast('กรุณาเลือก Red Zone');
   try { $('#jText').value = ''; await addItem({ step: s.id, cat: cat.k, group_no: st.me.g, author: st.me.name, content: t, meta: rz ? { rz } : {} }); toast('ส่งแล้ว ✓'); }
   catch (e) { $('#jText').value = t; }
+}
+
+/* ================= โหมดซ้อม ================= */
+const DEMO_NAMES = ['ครูสมใจ', 'ครูวิทยา', 'ครูกานต์', 'ผู้ปกครองสายชล', 'นักเรียนธีรศักดิ์', 'ครูยุพา'];
+const demoRow = (c, i) => ({ session_id: SID, step: c[0], cat: c[1], group_no: c[2], author: DEMO_NAMES[i % DEMO_NAMES.length], content: c[3], meta: c[4] ? { rz: c[4] } : {} });
+async function demoFillCards() {
+  if (!IS_DEMO) return;
+  const rows = DEMO.cards.map(demoRow);
+  const { error } = await sb.from('de_items').insert(rows);
+  if (error) return toast('เติมไม่สำเร็จ: ' + error.message);
+  await reloadQuiet(); toast('เติมการ์ดสมมติ ' + rows.length + ' ใบแล้ว');
+}
+async function demoSimulate() {
+  if (!IS_DEMO) return;
+  const list = DEMO.cards.filter(c => c[0] === st.step);
+  if (!list.length) return toast('ขั้นนี้ไม่มีการ์ดสมมติ');
+  if (st.tab !== 'board') setTab('board');
+  toast('กำลังจำลอง ' + list.length + ' ใบ (ทีละใบ)');
+  for (let i = 0; i < list.length; i++) {
+    await new Promise(r => setTimeout(r, 1300));
+    await sb.from('de_items').insert(demoRow(list[i], i + 3));
+  }
+  toast('จำลองครบแล้ว — ลองกดดาว/ย้ายหมวด/สร้างร่างจากการ์ด');
+}
+async function demoFillResults() {
+  if (!IS_DEMO) return;
+  for (const [k, v] of Object.entries(DEMO.results)) await sb.from('de_results').upsert({ session_id: SID, key: k, data: v }, { onConflict: 'session_id,key' });
+  await reloadQuiet(); toast('เติมผลสรุปตัวอย่างแล้ว ลองดูแท็บสรุปผล หรือกดสร้าง PPT');
+}
+async function demoReset() {
+  if (!IS_DEMO) return;
+  if (!confirm('ล้างข้อมูลซ้อมทั้งหมด (การ์ดและผลสรุป) เพื่อเริ่มซ้อมใหม่?')) return;
+  await sb.from('de_items').update({ hidden: true }).eq('session_id', SID).eq('hidden', false);
+  for (const k of Object.keys(st.results)) if (k !== 'y1') await sb.from('de_results').update({ data: {} }).eq('session_id', SID).eq('key', k);
+  st.items.clear(); st.results = { y1: st.results.y1 }; st.editing = false;
+  await reloadQuiet(); render.force = true; render(); toast('ล้างข้อมูลซ้อมแล้ว');
 }
 
 /* ================= start ================= */
