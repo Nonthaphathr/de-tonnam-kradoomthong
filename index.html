@@ -365,6 +365,15 @@ body.present .owntag{font-size:.65em}
 .modal.mini .box{max-width:480px}.ksrc h3{margin:0 0 8px}.ksrc .kq{background:#f8fafc;border-left:4px solid #1d4ed8;padding:8px 10px;border-radius:8px;margin-bottom:10px}
 .ksrc ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.ksrc li{display:flex;gap:10px;align-items:flex-start;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px}
 .ksrc .sic{font-size:20px;line-height:1}.ksrc .slab{font-size:13px;color:#475569}.ksrc .stx{font-size:14px;margin-top:2px}.ksrc .kwhy{margin-top:10px;font-size:14px;background:#fffbeb;border-radius:8px;padding:8px 10px}
+.ptrack{align-items:flex-start}.pslot .pnote textarea{overflow:hidden;flex:none}
+.mini{height:150px;display:flex;flex-direction:column;overflow:hidden}.mini .mtx{flex:1;overflow:auto;scrollbar-width:thin;line-height:1.4;word-break:break-word}
+.rzkind{display:block;font-size:11px;font-weight:600;color:#b91c1c;margin-bottom:2px}
+.rzal{display:grid;grid-template-columns:minmax(150px,200px) 1fr 1fr;gap:8px 10px;align-items:start}
+.ra-h{position:sticky;top:0;z-index:2;background:#fff;font-family:'Kanit';font-weight:500;font-size:15px;padding:8px 10px;border-top:4px solid var(--cc,#64748b);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ra-rz{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:10px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--rc) 10%,#fff);border-left:5px solid var(--rc);font-family:'Kanit';font-weight:500;color:#0f172a}
+.ra-rz .sw{width:10px;height:10px;border-radius:50%;background:var(--rc)}.ra-rz small{font-weight:400;color:#64748b;font-size:12px}
+.ra-who{padding-top:8px;border-top:1px dashed #e2e8f0}.ra-cell{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed #e2e8f0}.ra-cell .note{margin:0}.ra-empty{color:#94a3b8;font-size:13px;padding:6px}
+@media(max-width:760px){.rzal{grid-template-columns:1fr}.ra-h{display:none}}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -743,7 +752,7 @@ function rzList(kind) {
   if (kind === 'y2') { const a = L(R('redzones_y2').items).map(r => r.name); if (a.length) return a; }
   const rv = L(y1().redzones_revised).map(r => r.name);
   if (kind === 'y1') { const o = L(y1().redzones).map(r => r.name); if (o.length) return o; }
-  if (kind === 's4') { const base = rv.length ? rv : L(y1().redzones).map(r => r.name); const nn = stepItems('s4').filter(i => i.cat === 'new').map(i => String(i.content).trim()).filter(Boolean); return Array.from(new Set([...base, ...nn])); }
+  if (kind === 's4') { const base = rv.length ? rv : L(y1().redzones).map(r => r.name); const nn = stepItems('s4').filter(i => i.cat === 'new' && !(i.meta || {}).reason).map(i => String(i.content).trim()).filter(Boolean); return Array.from(new Set([...base, ...nn])); }
   if (kind === 'any') return Array.from(new Set([...rv, ...L(R('redzones_y2').items).map(r => r.name)]));
   return rv.length ? rv : L(y1().redzones).map(r => r.name);
 }
@@ -807,8 +816,12 @@ async function saveSettings(patch) {
 /* ================= สรุปอัตโนมัติจากการ์ด ================= */
 const hasData = d => !!d && typeof d === 'object' && Object.keys(d).some(k => k[0] !== '_' && (Array.isArray(d[k]) ? d[k].length : d[k] && (typeof d[k] !== 'object' || Object.keys(d[k]).length)));
 const uniqBy = (a, f) => { const seen = new Set(); return a.filter(x => { const k = String(f(x)).trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+// Step 4: การ์ดเหตุผลของ Red Zone ใหม่ แสดงในหมวด "เสนอ Red Zone ใหม่" (รวมของเก่าที่บันทึกเป็นหมวดต่อยอด)
+const s4IsNewRz = rz => !!rz && !rzList('rev').includes(rz);
+function boardCat(i) { if (i.step === 's4' && i.cat === 'extend' && s4IsNewRz((i.meta || {}).rz)) return 'new'; return i.cat; }
 function compose(sid) {
-  const its = stepItems(sid);
+  let its = stepItems(sid);
+  if (sid === 's4') its = its.map(i => i.cat === 'new' && (i.meta || {}).reason ? Object.assign({}, i, { cat: 'extend' }) : i);
   const by = c => its.filter(i => i.cat === c).map(i => i.content);
   const byRz = (c, rz) => its.filter(i => i.cat === c && ((i.meta || {}).rz === rz || ((sid === 's3a' || sid === 's3b') && rzOld((i.meta || {}).rz) === rz))).map(i => i.content);
   switch (sid) {
@@ -961,7 +974,7 @@ function rawBlock(sid) {
   const s = STEP[sid]; const its = stepItems(sid);
   if (!its.length) return '(ยังไม่มีการ์ดจากการระดมความคิด)';
   return s.cats.map(c => {
-    const xs = its.filter(i => i.cat === c.k);
+    const xs = its.filter(i => boardCat(i) === c.k);
     if (!xs.length) return '';
     return `### ${c.label}\n` + xs.map(i => `- [${cardCode(i)}] ${i.content}${(i.meta || {}).rz ? ` [Red Zone: ${i.meta.rz}]` : ''} (${gname(i.group_no)}${i.starred ? ', ★ สำคัญ' : ''}${i.votes ? ', โหวต ' + i.votes : ''})`).join('\n');
   }).filter(Boolean).join('\n\n');
@@ -1304,12 +1317,29 @@ function boardView(s) {
   return `<div class="gf noprint">${gs.map(g => `<button class="${String(f) === String(g.no) ? 'act' : ''}" onclick="st.gfilter='${g.no}';render()">${g.no !== 'all' ? `<span class="sw" style="background:${GCOL[g.no] || '#fff'}"></span> ` : ''}${esc(g.name)} <span class="mute small">${g.no === 'all' ? its.length : its.filter(i => i.group_no == g.no).length}</span></button>`).join('')}
     <label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="small row"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
-    ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}</div>
+    ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}
+    ${s.id === 's4' ? `<label class="small row" title="จัดความเห็นกับ KPI ของผู้เสนอคนเดียวกันให้อยู่แถวเดียวกัน แยกตาม Red Zone"><input type="checkbox" style="width:auto" ${st.rzAlign ? 'checked' : ''} onchange="st.rzAlign=this.checked;localStorage.setItem('de_rzalign',this.checked?'1':'0');render.force=true;render()"> จัดเรียง Red Zone ตรงกับ KPI</label>` : ''}</div>
   ${hasRz && rzAll.length ? `<div class="gf rzf noprint"><span class="small mute" style="align-self:center">📍 Red Zone:</span><button class="${rf === 'all' ? 'act' : ''}" onclick="setRzf('all')">ทั้งหมด</button>${rzAll.map((r, k) => `<button class="${rf === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setRzf(${k})"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${its.filter(i => (i.meta || {}).rz === r).length}</span></button>`).join('')}</div>` : ''}
-  <div class="board">${s.cats.map(c => {
-    const xs = sortCards(vis.filter(i => i.cat === c.k));
+  ${s.id === 's4' && st.rzAlign ? rzAlignView(vis, rzAll) : `<div class="board">${s.cats.map(c => {
+    const xs = sortCards(vis.filter(i => boardCat(i) === c.k));
     return `<div class="col" style="--cc:${c.color}"><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
-  }).join('')}</div>`;
+  }).join('')}</div>`}`;
+}
+st.rzAlign = localStorage.getItem('de_rzalign') === '1';
+// Step 4: แถว = Red Zone › ผู้เสนอ · คอลัมน์ = ความเห็น (ต่อยอด/Red Zone ใหม่) | KPI ที่เสนอ
+function rzAlignView(vis, rzAll) {
+  const s = STEP.s4; const cc = k => (s.cats.find(c => c.k === k) || {}).color;
+  const rzs = Array.from(new Set([...rzAll, ...vis.map(i => (i.meta || {}).rz || '')]));
+  const who = i => ((i.meta || {}).cid || '') ? i.group_no + '|' + (i.author || '') + '|' + i.meta.cid : i.group_no + '|' + (i.author || '');
+  const body = rzs.map((rz, k) => {
+    const xs = vis.filter(i => ((i.meta || {}).rz || '') === rz); if (!xs.length) return '';
+    const ws = Array.from(new Set(xs.map(who)));
+    const rows = ws.map(w => { const mine = xs.filter(i => who(i) === w); const left = sortCards(mine.filter(i => boardCat(i) !== 'kpi')), right = sortCards(mine.filter(i => boardCat(i) === 'kpi'));
+      return `<div class="ra-who">${nameTag(mine[0])}</div><div class="ra-cell">${left.map(noteHtml).join('') || '<span class="ra-empty">—</span>'}</div><div class="ra-cell">${right.map(noteHtml).join('') || '<span class="ra-empty">— ยังไม่เสนอ KPI</span>'}</div>`; }).join('');
+    const col = RZC[Math.max(0, rzAll.indexOf(rz)) % RZC.length];
+    return `<div class="ra-rz" style="--rc:${rz ? col : '#94a3b8'}"><span class="sw"></span>${esc(rz || 'ไม่ระบุ Red Zone')} <small>${s4IsNewRz(rz) ? 'Red Zone ใหม่' : 'ต่อยอด/ปรับ'} · ${ws.length} ผู้เสนอ</small></div>${rows}`;
+  }).join('');
+  return `<div class="rzal"><div class="ra-h">Red Zone › ผู้เสนอ</div><div class="ra-h" style="--cc:${cc('extend')}">ความเห็น: ต่อยอด/ปรับ · เสนอ Red Zone ใหม่</div><div class="ra-h" style="--cc:${cc('kpi')}">KPI ที่เสนอ</div>${body || '<div class="mute small" style="grid-column:1/-1">ยังไม่มีการ์ด</div>'}</div>`;
 }
 function nameTag(i) {
   const m = i.meta || {};
@@ -1321,7 +1351,7 @@ function setRzf(k) { const s = STEP[st.step]; const its = stepItems(s.id); const
 function noteHtml(i) {
   const s = STEP[i.step];
   return `<div class="note ${i.starred ? 'star' : ''}" style="--gc:${GCOL[i.group_no] || '#fff'};${i.hidden ? 'opacity:.4' : ''}">
-    ${esc(i.content)}${i.cat === 'tl' ? monChips(i) : ''}${(i.cat === 'measure' || i.cat === 'quality') && (i.meta || {}).act && i.cat === 'measure' ? `<div class="small mute">↳ ${esc(i.meta.act)}</div>` : ''}
+    ${i.step === 's4' && boardCat(i) === 'new' ? `<span class="rzkind">${(i.meta || {}).reason || i.cat === 'extend' ? '💬 เหตุผล/ที่มา' : '🆕 ชื่อ Red Zone ใหม่'}</span>` : ''}${esc(i.content)}${i.cat === 'tl' ? monChips(i) : ''}${(i.cat === 'measure' || i.cat === 'quality') && (i.meta || {}).act && i.cat === 'measure' ? `<div class="small mute">↳ ${esc(i.meta.act)}</div>` : ''}
     <div class="meta">${(i.meta || {}).rz ? `<span class="rzTag">${esc(i.meta.rz)}</span>` : ''}${nameTag(i)}${(i.meta || {}).merged ? '<span class="small">✓ อยู่ใน Timeline</span>' : ''}${i.votes ? `<span>❤️ ${i.votes}</span>` : ''}</div>
     <div class="acts noprint"><button title="เห็นด้วย" onclick="vote('${i.id}')">❤️</button>
     ${canEdit() ? `<button title="สำคัญ" onclick="patchItem('${i.id}',{starred:${!i.starred}})">${i.starred ? '★' : '☆'}</button>
@@ -2595,7 +2625,8 @@ function renderJoin() {
   const pads = joinPads(s); st.jpads = pads;
   const mine = stepItems(s.id).filter(i => i.group_no == st.me.g);
   const ci = c => Math.max(0, s.cats.findIndex(x => x.k === c));
-  const mini = i => `<div class="mini" style="--pc:${PADS[ci(i.cat) % PADS.length]};--rot:${((i.content.length % 5) - 2) * 0.8}deg"><div class="mcat">${esc(s.id === 's7' ? ((i.meta || {}).rz || '') : (s.cats.find(c => c.k === i.cat) || {}).label || '')}</div>${esc(i.content)}${i.cat === 'measure' && (i.meta || {}).act ? `<div class="mrz">↳ ${esc(i.meta.act)}</div>` : ''}${i.cat === 'tl' ? monChips(i) : ''}${(i.meta || {}).rz && s.id !== 's7' && !rzKind ? `<div class="mrz">${esc(i.meta.rz)}</div>` : ''}<div class="mby">${nameTag(i)}</div></div>`;
+  const mfs = t => { const n = String(t || '').length; return n <= 30 ? 16 : n <= 60 ? 14 : n <= 100 ? 12.5 : n <= 160 ? 11 : n <= 240 ? 10 : 9; };
+  const mini = i => `<div class="mini" style="--pc:${PADS[ci(i.cat) % PADS.length]};--rot:${((i.content.length % 5) - 2) * 0.8}deg"><div class="mcat">${esc(s.id === 's7' ? ((i.meta || {}).rz || '') : (s.cats.find(c => c.k === i.cat) || {}).label || '')}</div><div class="mtx" style="font-size:${mfs(i.content)}px">${esc(i.content)}</div>${i.cat === 'measure' && (i.meta || {}).act ? `<div class="mrz">↳ ${esc(i.meta.act)}</div>` : ''}${i.cat === 'tl' ? monChips(i) : ''}${(i.meta || {}).rz && s.id !== 's7' && !rzKind ? `<div class="mrz">${esc(i.meta.rz)}</div>` : ''}<div class="mby">${nameTag(i)}</div></div>`;
   let wall;
   if (rzKind && mine.length) {
     const groupsRz = [...rzs, ...new Set(mine.map(i => (i.meta || {}).rz || '').filter(r => !rzs.includes(r)))];
@@ -2656,7 +2687,7 @@ function renderJoin() {
     <div class="wall" id="jList">${wall}</div>
   </div>`;
   renderDot();
-  requestAnimationFrame(() => { const t = $('#ptrack'); if (t) t.scrollLeft = cur * t.clientWidth * PSTEP(); });
+  requestAnimationFrame(() => { const t = $('#ptrack'); if (t) t.scrollLeft = cur * t.clientWidth * PSTEP(); padGrowAll(); });
 }
 function s4RefKpi(n) {
   const r = L(y1().redzones_revised).find(x => x.name === n);
@@ -2674,6 +2705,10 @@ function padScroll() {
     document.querySelectorAll('.pdots button').forEach((b, k) => b.classList.toggle('act', k === i));
   }
 }
+// โพสต์อิทยืดตามความยาวข้อความที่พิมพ์
+function padGrow(ta) { if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight + 4, 150) + 'px'; }
+document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('.pnote textarea')) padGrow(e.target); });
+function padGrowAll() { document.querySelectorAll('.pnote textarea').forEach(padGrow); }
 function padGo(d, to) {
   const t = $('#ptrack'); if (!t) return;
   const n = t.querySelectorAll('.pslot').length;
@@ -2692,7 +2727,7 @@ async function padSend(key) {
       if (rzList('s4').includes(name)) { st.jsrz.s4 = name; render.force = true; render(); return toast('มี Red Zone นี้แล้ว — เลือกให้แล้ว เพิ่ม KPI ได้เลย'); }
       const ta = document.querySelector('.pnote textarea[data-cat="new"]'); const reason = (ta && ta.value || '').trim();
       try {
-        await addItems([{ step: 's4', cat: 'new', group_no: st.me.g, author: st.me.name, content: name, meta: Object.assign({}, meta, { rz: name }) }, ...(reason ? [{ step: 's4', cat: 'extend', group_no: st.me.g, author: st.me.name, content: reason, meta: Object.assign({}, meta, { rz: name }) }] : [])]);
+        await addItems([{ step: 's4', cat: 'new', group_no: st.me.g, author: st.me.name, content: name, meta: Object.assign({}, meta, { rz: name }) }, ...(reason ? [{ step: 's4', cat: 'new', group_no: st.me.g, author: st.me.name, content: reason, meta: Object.assign({}, meta, { rz: name, reason: true }) }] : [])]);
         st.jdraft.s4new = ''; st.jdraft['s4:new'] = ''; st.jsrz.s4 = name; st.jidx = 1; render.force = true; render();
         toast('➕ เสนอ Red Zone ใหม่แล้ว — ใส่ KPI ต่อได้เลย');
       } catch (e) { }
@@ -2740,7 +2775,8 @@ async function padSend(key) {
   }
   note.classList.add('fly');
   try {
-    await addItem({ step: s.id, cat: cat.k, group_no: st.me.g, author: st.me.name, content, meta });
+    let ck = cat.k; if (s.id === 's4' && ck === 'extend' && s4IsNewRz(meta.rz)) { ck = 'new'; meta.reason = true; }
+    await addItem({ step: s.id, cat: ck, group_no: st.me.g, author: st.me.name, content, meta });
     if (s.id !== 's7') { const ta = document.querySelector(`.pnote textarea[data-cat="${key}"]`); if (ta) ta.value = ''; st.jdraft[s.id + ':' + key] = ''; }
     if (navigator.vibrate) navigator.vibrate(30);
     toast(s.id === 's7' ? '🗓 ส่งช่วงเวลาแล้ว!' : '📌 แปะแล้ว!');
