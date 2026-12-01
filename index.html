@@ -1379,7 +1379,7 @@ function setMe(g) { st.me = { g, name: ($('#jName') && $('#jName').value.trim())
 
 /* ================= Live Cursor: ใครกำลังเขียน (Supabase Presence) ================= */
 const TAGC = ['#475569', '#d97706', '#2563eb', '#16a34a', '#db2777', '#7c3aed', '#ea580c', '#0891b2', '#65a30d', '#be123c', '#4f46e5'];
-const CID = localStorage.getItem('de_cid') || (localStorage.setItem('de_cid', Math.random().toString(36).slice(2, 10)), localStorage.getItem('de_cid'));
+const CID = sessionStorage.getItem('de_cid') || (sessionStorage.setItem('de_cid', Math.random().toString(36).slice(2, 10)), sessionStorage.getItem('de_cid'));
 let LIVE = null;
 st.typers = [];
 function presenceInit() {
