@@ -153,14 +153,29 @@
     }
     return false;
   }
-  function addTextBox(ctx, doc, { x, y, w, h, paras, max = 18, min = 9, fill, line, anchor = 't', sz }) {
+  // รายการแบบมีกล่องรองข้อความทีละข้อ (ภูเขาน้ำแข็ง)
+  function addBoxList(ctx, doc, r, list, o = {}) {
+    const items = arr(list).map(t => ({ text: txt(t) })).filter(p => p.text.trim()); if (!items.length) return;
+    const gap = 45000, pad = 40000, iw = r.w - 144000;
+    let sz = o.max || 13;
+    const tot = z => items.reduce((a, p) => a + needH([p], iw, z) + pad, 0) + gap * (items.length - 1);
+    while (sz > (o.min || 8.5) && tot(sz) > r.h) sz -= 0.5;
+    let y = r.y;
+    items.forEach(p => { const h = needH([p], iw, sz) + pad; addTextBox(ctx, doc, { x: r.x, y, w: r.w, h, paras: [p], sz, fill: 'FFFFFF', line: o.line || '93C5FD', anchor: 'ctr', prst: 'roundRect' }); y += h + gap; });
+  }
+  // ล้างข้อความตัวอย่างในตาราง (ข้อมูลยังไม่มีจากระบบ ให้เว้นว่าง)
+  function clearTable(ctx, doc, frame, fromRow = 1, cols = null, hdrCol0 = false) {
+    if (!frame) return; const tbl = tblOf(frame); if (!tbl) return;
+    rowsOf(tbl).forEach((tr, ri) => cellsOf(tr).forEach((tc, ci) => { if ((ri >= fromRow && (!cols || cols.includes(ci))) || (hdrCol0 && ri === 0 && ci === 0)) setCell(ctx, doc, tc, [{ text: '' }], 12); }));
+  }
+  function addTextBox(ctx, doc, { x, y, w, h, paras, max = 18, min = 9, fill, line, anchor = 't', sz, prst = 'rect' }) {
     if (!paras.length) return;
     const id = nextId(doc);
     const s = sz || fit(paras, w - 180000, h - 90000, max, min);
     const fillX = fill ? `<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>` : '<a:noFill/>';
     const lnX = line ? `<a:ln w="12700"><a:solidFill><a:srgbClr val="${line}"/></a:solidFill></a:ln>` : '<a:ln><a:noFill/></a:ln>';
     append(ctx, doc, spTree(doc), `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="DE Fill ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
-      `<p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${fillX}${lnX}</p:spPr>` +
+      `<p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fillX}${lnX}</p:spPr>` +
       `<p:txBody><a:bodyPr wrap="square" lIns="72000" tIns="36000" rIns="72000" bIns="36000" anchor="${anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${parasXml(paras, s)}</p:txBody></p:sp>`);
   }
 
@@ -381,7 +396,7 @@
         two(dream.attribute, B(LAYOUT.dream.attribute));
         two(dream.ability, B(LAYOUT.dream.ability));
         replaceText(d, 'Step 2 : ปรับภาพฝันการพัฒนานักเรียน', 'Step 2 : ภาพเด็กที่อยากเห็น ปีที่ 2');
-      } else if (hideEx) hide(d);
+      } else [33, 34, 40, 41, 42, 43, 44].forEach(id => removeNode(shapeById(d, id)));
     }
     // ----- ภูเขาน้ำแข็ง -----
     const ice = res.iceberg_y2 || {};
@@ -394,8 +409,8 @@
     {
       const d = await S(23);
       for (const [k] of LAYERS) {
-        addTextBox(ctx, d, { ...B(LAYOUT.iceberg.left[k]), paras: bullets(L(k).asis), max: 13, min: 7.5 });
-        addTextBox(ctx, d, { ...B(LAYOUT.iceberg.right[k]), paras: bullets(L(k).tobe), max: 13, min: 7.5 });
+        addBoxList(ctx, d, B(LAYOUT.iceberg.left[k]), L(k).asis, { line: 'FCA5A5' });
+        addBoxList(ctx, d, B(LAYOUT.iceberg.right[k]), L(k).tobe);
       }
     }
     if (hideEx) hide(await S(25));
@@ -403,8 +418,9 @@
     {
       const d = await S(26);
       const v = (res.vision_y2 && res.vision_y2.text) || '';
-      if (v) setShapeText(ctx, d, shapeById(d, 14), [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${school})`, b: true, align: 'ctr', sz: 16 }, { text: v, who: true }], { max: 17, anchor: 't' });
-      for (const [k] of LAYERS) addTextBox(ctx, d, { ...B(LAYOUT.vision.right[k]), paras: bullets(L(k).tobe), max: 13, min: 7.5 });
+      const vi = res._vision_ice || ice;
+      setShapeText(ctx, d, shapeById(d, 14), [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${school})`, b: true, align: 'ctr', sz: 16 }, { text: v, who: true }], { max: 17, anchor: 't' });
+      for (const [k] of LAYERS) addBoxList(ctx, d, B(LAYOUT.vision.right[k]), (vi[k] || {}).tobe);
     }
     if (hideEx) hide(await S(27));
 
@@ -418,6 +434,7 @@
     {
       const d = await S(30);
       const rv = res.redzone_review && arr(res.redzone_review.items).length ? res.redzone_review.items : arr(y1.changes);
+      if (!rv.length) removeNode(shapeById(d, 2));
       if (rv.length) {
         removeNode(shapeById(d, 2)); removeNode(shapeById(d, 8));
         const body = rv.map(r => [[head(r.redzone || '')].concat(r.status ? [{ text: r.status, color: '1D4ED8', b: true }] : []), [{ text: r.quant || '' }], [{ text: r.qual || '' }], [{ text: r.gap || '' }]]);
@@ -464,6 +481,7 @@
         removeNode(tpl);
       });
     }
+    else { const d = await S(33); clearTable(ctx, d, shapeById(d, 10), 1); }
     // ----- Step 5 แผนกิจกรรม -----
     const plan = arr(res.plan_y2 && res.plan_y2.items);
     if (plan.length) {
@@ -480,6 +498,7 @@
         if (arr(it.activities).some(a => a && a.existing)) addTextBox(ctx, d, { x: 185928, y: 6440000, w: 6000000, h: 330000, paras: [{ runs: [{ text: 'ไฮไลต์สีเขียว', hl: '92D050', b: true }, { text: ' = กิจกรรมที่ทำอยู่แล้ว/ทำต่อ' }], text: '' }], sz: 11 });
       });
     }
+    else { const d = await S(36); clearTable(ctx, d, shapeById(d, 23), 1, null, true); setCell(ctx, d, cellsOf(rowsOf(tblOf(shapeById(d, 23)))[0])[0], [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }], 13); }
     if (hideEx) hide(await S(37));
     // ----- Step 6 บทบาท -----
     const roles = res.roles_y2 || {};
@@ -496,6 +515,7 @@
         cells.forEach((c, ci) => setCell(ctx, d, cellsOf(rows[1])[ci], c, Ly.sz));
       });
     }
+    else { const d = await S(39); clearTable(ctx, d, shapeById(d, 2), 1, null, true); setCell(ctx, d, cellsOf(rowsOf(tblOf(shapeById(d, 2)))[0])[0], [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }], 13); }
     if (hideEx) { hide(await S(40)); hide(await S(41)); }
     // ----- Step 7 Timeline (จำนวนเดือนปรับได้ 1–12 คอลัมน์ ย่อความกว้างให้พอดีตาราง) -----
     const tl = arr(res.timeline_y2 && res.timeline_y2.rows);
@@ -558,13 +578,14 @@
         const cells = [bullets(teacher), bullets(admin), bullets(parent)];
         const Ly = layoutTable([{ cells }], colWidths(tbl), g.w, 6800000 - g.y - (+rows[0].getAttribute('h')), 13, 8);
         cells.forEach((c, ci) => setCell(ctx, d, cellsOf(rows[1])[ci], c, Ly.sz));
-      }
+      } else clearTable(ctx, d, shapeById(d, 8), 1);
     }
     if (hideEx) hide(await S(45));
     // ----- Step 9 -----
     {
       const d = await S(49);
       const al = arr(res.alignment && res.alignment.rows);
+      clearTable(ctx, d, shapeById(d, 14), 1, [2, 3]);
       if (al.length) {
         const tbl = tblOf(shapeById(d, 14)); const rows = rowsOf(tbl);
         rows[0].setAttribute('h', LAYOUT.align.hdrH);

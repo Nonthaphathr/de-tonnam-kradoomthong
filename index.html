@@ -415,9 +415,39 @@ body.present .note{font-size:19px}
 .join .note{border-radius:14px}
 
 @media print{header.top,nav.steps,.addbar,.tabs,.noprint{display:none!important}.wrap{grid-template-columns:1fr}}
+/* ---------- loading ---------- */
+#busybar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:9999;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent 0,#14b8a6 30%,#f59e0b 50%,#14b8a6 70%,transparent 100%);background-size:50% 100%;background-repeat:no-repeat;animation:busy 1.1s linear infinite}
+#busybar.on{opacity:1}
+@keyframes busy{0%{background-position:-50% 0}100%{background-position:150% 0}}
+#busychip{position:fixed;right:14px;bottom:14px;z-index:9998;background:#0f172a;color:#fff;border-radius:999px;padding:6px 12px 6px 8px;font:400 13px 'Kanit',sans-serif;display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#busychip.on{opacity:.92;transform:none}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#2dd4bf;animation:sp .8s linear infinite;flex:none}
+.spin.dark{border-color:rgba(15,118,110,.2);border-top-color:#0f766e}
+.spin.big{width:46px;height:46px;border-width:4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.boot{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:'Kanit',sans-serif;color:#0f766e}
+.boot .ic{font-size:46px;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
+.boot .dots span{display:inline-block;width:9px;height:9px;margin:0 3px;border-radius:50%;background:#14b8a6;animation:dot 1s infinite}
+.boot .dots span:nth-child(2){animation-delay:.15s;background:#f59e0b}.boot .dots span:nth-child(3){animation-delay:.3s;background:#ef4444}
+@keyframes dot{0%,100%{transform:scale(.5);opacity:.4}50%{transform:scale(1);opacity:1}}
+.skel{width:min(720px,90vw);display:grid;gap:10px}.skel i{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:shim 1.2s infinite}
+.skel i:nth-child(2){width:80%}.skel i:nth-child(3){width:60%}
+@keyframes shim{to{background-position:-200% 0}}
+.slide{background-color:#eef2f7}
+.bovl{position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.bovl .card{background:#fff;border-radius:18px;padding:26px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:'Kanit',sans-serif;min-width:260px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.bovl .card b{font-weight:500;color:#0f172a}.bovl .card small{color:#64748b}
+.bovl .prog{width:220px;height:6px;border-radius:9px;background:#e2e8f0;overflow:hidden}.bovl .prog i{display:block;height:100%;width:40%;border-radius:9px;background:#14b8a6;animation:pg 1.2s ease-in-out infinite}
+@keyframes pg{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+/* ---------- iceberg boxed items ---------- */
+.ov.boxed{overflow:visible}.ov.boxed ul{padding-left:0;list-style:none}
+.ov.boxed li{background:rgba(255,255,255,.92);border:1px solid #93c5fd;border-left:4px solid #3b82f6;border-radius:.45em;padding:.12em .45em;margin:0 0 .28em;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ov.boxed.asis li{border-color:#fca5a5;border-left-color:#ef4444}
 </style>
 </head>
 <body>
+<div id="busybar"></div><div id="busychip"><span class="spin"></span><span id="busytxt">กำลังบันทึก…</span></div>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -427,7 +457,29 @@ const SB_KEY = 'sb_publishable_0mExBgK_tn1gEmGdi9bvJg_Hb0bU4T3';
 const qs = new URLSearchParams(location.search);
 const SID = qs.get('s') || 'kdt2569';
 const MODE = qs.has('join') ? 'join' : 'fac';
-const sb = supabase.createClient(SB_URL, SB_KEY);
+const sb0 = supabase.createClient(SB_URL, SB_KEY);
+// แอนิเมชันโหลดทุกครั้งที่ติดต่อฐานข้อมูล
+const BUSY = { n: 0, t: null };
+function busy(d, msg) {
+  BUSY.n = Math.max(0, BUSY.n + d);
+  if (msg) BUSY.msg = msg;
+  clearTimeout(BUSY.t);
+  if (BUSY.n > 0) BUSY.t = setTimeout(() => { const b = document.getElementById('busybar'), c = document.getElementById('busychip'); if (!b) return; b.classList.add('on'); c.classList.toggle('on', !/โหลดข้อมูล/.test(BUSY.msg || '')); document.getElementById('busytxt').textContent = BUSY.msg || 'กำลังทำงาน…'; }, 120);
+  else { const b = document.getElementById('busybar'), c = document.getElementById('busychip'); if (b) { b.classList.remove('on'); c.classList.remove('on'); } BUSY.msg = ''; }
+}
+function wrapQ(q, label) {
+  if (!q || typeof q !== 'object') return q;
+  return new Proxy(q, { get(t, k) {
+    const v = t[k];
+    if (k === 'then') return (res, rej) => { busy(1, label); let done = false; const fin = () => { if (!done) { done = true; busy(-1); } }; return v.call(t, x => { fin(); return res ? res(x) : x; }, e => { fin(); if (rej) return rej(e); throw e; }); };
+    if (typeof v === 'function') return (...a) => { const r = v.apply(t, a); return r && typeof r === 'object' && typeof r.then === 'function' ? wrapQ(r, label || (['insert', 'upsert', 'update'].includes(k) ? 'กำลังบันทึก…' : k === 'select' ? 'กำลังโหลดข้อมูล…' : '')) : r; };
+    return v;
+  } });
+}
+const sb = new Proxy(sb0, { get(t, k) { if (k === 'from') return tb => wrapQ(t.from(tb)); const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+function bOverlay(title, sub) { bClose(); const d = document.createElement('div'); d.className = 'bovl'; d.id = 'bovl'; d.innerHTML = `<div class="card"><span class="spin dark big"></span><b id="bovT">${esc(title)}</b><small id="bovS">${esc(sub || '')}</small><div class="prog"><i></i></div></div>`; document.body.appendChild(d); }
+function bMsg(t, s) { const a = document.getElementById('bovT'); if (a) a.textContent = t; if (s != null) { const b = document.getElementById('bovS'); if (b) b.textContent = s; } }
+function bClose() { const d = document.getElementById('bovl'); if (d) d.remove(); }
 const REAL_SID = 'kdt2569', DEMO_SID = 'kdt2569-demo';
 const IS_DEMO = SID === DEMO_SID;
 
@@ -970,8 +1022,8 @@ function parasHtml(ps) {
 function slide(bg, inner, cls = '') { return `<div class="slide ${cls}" style="background-image:url(bg/${bg}.jpg)">${inner}</div>`; }
 function ov(a, ps, o = {}) {
   if (!ps.length && !o.always) return '';
-  const sz = o.sz || DEPPTX.fit(ps, a[2] - 180000, a[3] - 90000, o.max || 18, o.min || 9);
-  return `<div class="ov" style="left:${pc(a[0], SW)};top:${pc(a[1], SH)};width:${pc(a[2], SW)};height:${pc(a[3], SH)};--pt:${sz};${o.style || ''}">${parasHtml(ps)}</div>`;
+  const sz = o.sz || DEPPTX.fit(ps, a[2] - (o.boxed ? 320000 : 180000), (a[3] - 90000) * (o.boxed ? 1 - Math.min(.45, ps.length * .07) : 1), o.max || 18, o.min || 9);
+  return `<div class="ov${o.boxed ? ' boxed' + (o.boxed === 'asis' ? ' asis' : '') : ''}" style="left:${pc(a[0], SW)};top:${pc(a[1], SH)};width:${pc(a[2], SW)};height:${pc(a[3], SH)};--pt:${sz};${o.style || ''}">${parasHtml(ps)}</div>`;
 }
 // ตารางทับพื้นที่ body ของตารางต้นแบบ
 function ovTable(a, colW, rows, o = {}) {
@@ -986,12 +1038,14 @@ function dreamSlide(d, ed) {
   return slide('s21', two(d.knowledge, DL.dream.knowledge, 'knowledge') + two(d.attribute, DL.dream.attribute, 'attribute') + two(d.ability, DL.dream.ability, 'ability'));
 }
 function iceSlide(d, onlyTobe, ed) {
-  return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null }), { max: 13, min: 7.5 })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7.5 })).join(''));
+  return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null }), { max: 13, min: 8.5, boxed: 'asis' })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 8.5, boxed: true })).join(''));
 }
+// ภูเขาน้ำแข็ง (สิ่งที่อยากให้เกิด) สำหรับหน้า Vision: ใช้ผลสรุป Step 2.2 ถ้าไม่มีใช้ร่างจากการ์ด
+function visionIce() { const r = st.results.iceberg_y2; return hasData(r) ? r : (stepItems('s2b').length ? compose('s2b') : {}); }
 function visionSlide(text, ice, ed) {
   ice = ice || {}; const ip = ed && ice === st.results.iceberg_y2;
   const ps = [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${settings().school || ''})`, b: true, align: 'ctr', sz: 16 }, { text: text || '', who: true, path: ed ? 'vision_y2:text' : null }];
-  return slide('s26', ov(DL.vision.box, ps, { max: 17 }) + LAYERS.map(([k]) => ov(DL.vision.right[k], P((ice[k] || {}).tobe, { path: ip ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7.5 })).join(''));
+  return slide('s26', ov(DL.vision.box, ps, { max: 17 }) + LAYERS.map(([k]) => ov(DL.vision.right[k], P((ice[k] || {}).tobe, { path: ip ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 8.5, boxed: true })).join(''));
 }
 function rzSlides(d, ed) {
   const items = L(d.items), kra = L(d.kra_other);
@@ -1136,7 +1190,7 @@ function visual(key, d) {
   switch (key) {
     case 'dream_y2': return dreamSlide(d, ed);
     case 'iceberg_y2': return iceSlide(d, false, ed);
-    case 'vision_y2': return visionSlide(d.text, R('iceberg_y2'), ed);
+    case 'vision_y2': return visionSlide(d.text, visionIce(), ed);
     case 'redzone_review': return reviewSlide(d.items, ed);
     case 'redzones_y2': return rzSlides(d, ed);
     case 'plan_y2': return `<p class="small noprint"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว/ทำต่อ · <span class="k-mark">แดง</span> = คำสำคัญ · <span class="k-num">น้ำเงิน</span> = ค่าเป้าหมาย${ed ? ' · ชี้ที่ข้อความแล้วกด ✏️ แก้ไข / 🗑 ลบ ได้ทันที' : ''}</p>` + planSlides(d, ed);
@@ -1398,7 +1452,8 @@ function openPPT() {
   $('#pptGo').onclick = makePPT;
 }
 async function makePPT() {
-  const msg = t => $('#pptMsg').textContent = t; $('#pptGo').disabled = true;
+  const msg = t => { $('#pptMsg').textContent = t; bMsg(t); }; $('#pptGo').disabled = true;
+  bOverlay('กำลังสร้างไฟล์ PPT…', 'อาจใช้เวลาสักครู่ ไฟล์ต้นแบบมีขนาดใหญ่');
   try {
     let buf;
     const f = $('#tplFile').files[0];
@@ -1407,12 +1462,14 @@ async function makePPT() {
     else { msg('กำลังโหลดไฟล์ต้นแบบ (~28 MB)…'); const r = await fetch('template.pptx'); if (!r.ok) throw new Error('โหลดไฟล์ต้นแบบไม่ได้ กรุณาเลือกไฟล์จากเครื่อง'); buf = TPL = await r.arrayBuffer(); }
     msg('กำลังเติมข้อมูลลงสไลด์…');
     const res = Object.assign({ _settings: settings() }, st.results);
+    Object.keys(res).forEach(k => { if (k[0] !== '_' && k !== 'y1' && !hasData(res[k])) delete res[k]; });
+    res._vision_ice = visionIce();
     if (res.timeline_y2 || tlActs().length) res.timeline_y2 = tlEffective(res.timeline_y2 || {});
     const blob = await DEPPTX.build(buf, res, { JSZip, DOMParser, XMLSerializer, hideExamples: $('#hideEx').checked });
     dl(`DE ต้นน้ำ ปีที่ 2 ${settings().school || ''}.pptx`, blob);
     msg('เสร็จแล้ว ✓ ไฟล์ถูกดาวน์โหลด'); toast('สร้าง PPT สำเร็จ');
   } catch (e) { console.error(e); msg('ผิดพลาด: ' + e.message); }
-  $('#pptGo').disabled = false;
+  bClose(); $('#pptGo').disabled = false;
 }
 
 /* ================= ผู้เข้าร่วม (มือถือ) ================= */
@@ -1713,7 +1770,7 @@ async function demoReset() {
 
 /* ================= start ================= */
 (async () => {
-  $('#app').innerHTML = '<div style="padding:40px;text-align:center" class="k">กำลังโหลด…</div>';
+  $('#app').innerHTML = '<div class="boot"><div class="ic">🌊</div><div>กำลังโหลดเครื่องมือ DE ต้นน้ำ</div><div class="dots"><span></span><span></span><span></span></div><div class="skel"><i></i><i></i><i></i></div></div>';
   try { await loadAll(); render.force = true; render(); subscribe(); presenceInit(); }
   catch (e) { $('#app').innerHTML = `<div style="padding:40px" class="k">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message || e)}<br><button onclick="location.reload()">ลองใหม่</button></div>`; }
 })();
