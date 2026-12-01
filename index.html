@@ -760,7 +760,7 @@ const RESULT_OF = { s2a: 'dream_y2', s2b: 'iceberg_y2', s2c: 'vision_y2', s3b: '
 const SCHEMA = {
   dream_y2: '{"knowledge":["..."],"attribute":["..."],"ability":["..."]}',
   iceberg_y2: '{"phenomenon":{"asis":["..."],"tobe":["..."]},"pattern":{"asis":[],"tobe":[]},"structure":{"asis":[],"tobe":[]},"values":{"asis":[],"tobe":[]}}',
-  vision_y2: '{"text":"..."}',
+  vision_y2: '{"text":"**นักเรียน**… **วลีสำคัญ**… **ครู**… **ผู้บริหาร**… **ชุมชนและผู้ปกครอง**…","links":{"วลีสำคัญ":["ข้อความประเด็นจากรายการ ICE (คัดลอกตรงตัว)"],"ครู":["ครู: …"]}}',
   redzone_review: '{"items":[{"redzone":"...","status":"บรรลุ|บรรลุบางส่วน|ยังไม่บรรลุ","quant":"...","qual":"...","gap":"..."}]}',
   redzones_y2: '{"items":[{"name":"ขาด...","type":"คงเดิม|ต่อยอด|ใหม่","from":"ชื่อ Red Zone ปลายน้ำที่ต่อยอดมา (ถ้าเป็นข้อใหม่ใส่ \\"\\")","reason":"ที่มาจากภูเขาน้ำแข็ง/Vision/ผลการเปลี่ยนแปลง (สั้น)","kpis":["KPI 1.1 นักเรียน... (เชิงคุณภาพ ไม่มีตัวเลข)","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน... (วัดได้)","KPI 1.1.2 ..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}]}',
   plan_y2: '{"items":[{"redzone":"...","kpis":["..."],"activities":[{"text":"...","existing":true}],"quality":["กิจกรรม...: ระดับ 3 ..."],"measure":["..."]}]}',
@@ -787,7 +787,12 @@ const MP = {
 - ส่วนครู ผู้บริหาร ชุมชนและผู้ปกครอง มาจากด้าน "อยากให้เกิด" ของภูเขาน้ำแข็ง (แบบแผนพฤติกรรม/โครงสร้าง/ค่านิยม)
 - ยาว 80–130 คำ ภาษาทางการ อ่านแล้วเห็นภาพ ไม่ใช้คำฟุ่มเฟือย
 - นำการ์ดในหมวดนักเรียน/ครู/ผู้บริหาร/ผู้ปกครองที่ผู้เข้าร่วมเขียนมาเป็นฐาน
-- เสนอ Vision สำรองอีก 1 แบบไว้ในส่วนสรุป (ไม่ต้องใส่ใน JSON)` },
+- เสนอ Vision สำรองอีก 1 แบบไว้ในส่วนสรุป (ไม่ต้องใส่ใน JSON)
+ความเชื่อมโยงกับภูเขาน้ำแข็ง (ใช้กับหน้าจอ "🔗 ดูความเชื่อมโยง" ซึ่งคลิกคำสำคัญแล้วจะแสดงประเด็นที่โยงกัน):
+- คำสำคัญที่ครอบด้วย **…** ใน Vision = จุดที่คลิกได้ ให้มี 6–12 จุด ครอบเฉพาะวลีที่มีที่มาชัดเจน (ผู้เกี่ยวข้องแต่ละกลุ่ม + พฤติกรรม/ระบบหลัก)
+- ใน "links" ใส่ทุกวลีที่ครอบ ** (คัดลอกให้ตรงกับข้อความใน ** ทุกตัวอักษร ไม่ต้องใส่ **) แล้วระบุประเด็นภูเขาน้ำแข็งที่เป็นที่มา
+- ประเด็นภูเขาน้ำแข็งให้ "คัดลอกข้อความตรงตัว" จากรายการ ICE ด้านล่าง (ห้ามเรียบเรียงใหม่) เลือกได้ทั้งฝั่งสิ่งที่เป็นอยู่ (ปัญหาที่ Vision แก้) และสิ่งที่อยากให้เกิด (ภาพที่ Vision มุ่งไป) วลีละ 1–4 ประเด็น
+- ถ้าวลีใดหาที่มาในภูเขาน้ำแข็งไม่ได้ ให้ใส่ [] และบอกในส่วนสรุปว่าวลีนั้นมาจากการ์ด/ภาพเด็กที่อยากเห็นข้อใด` },
   s4: { title: 'กำหนด Red Zone และ KPI ปีที่ 2 (ต่อยอดจากปลายน้ำ + ภูเขาน้ำแข็ง + Vision)', why: 'ต้องผนวก Red Zone ที่ร่างไว้ตอน DE ปลายน้ำ กับสิ่งที่สกัดได้จากภูเขาน้ำแข็งและ Vision แล้วเขียน KPI 2 ระดับให้ถูกรูปแบบ',
     task: `ขั้นที่ 1 — ตั้งต้นรายการ "ต่อยอด/ปรับ Red Zone เดิม"
 - ใช้ Red Zone ที่ปรับหลัง DE ปลายน้ำ (redzones_revised) ทุกข้อเป็นรายการตั้งต้น ตามลำดับเดิม
@@ -833,6 +838,7 @@ function ctxBlock(sid) {
   if (['s4', 's5'].includes(sid)) out.push('- ผลการเปลี่ยนแปลงของนักเรียน (DE ปลายน้ำ): ' + j(y.changes), '- KRA อื่นปีที่ 1: ' + j(y.kra_other));
   if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
+  if (sid === 's2c') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ICE — ประเด็นภูเขาน้ำแข็งปีที่ 2 (ใช้คัดลอกตรงตัวใน links)', LAYERS.map(([k, l]) => `### ${l}\n` + ['asis', 'tobe'].map(sd => L((vi[k] || {})[sd]).map(t => `- [${sd === 'asis' ? 'เป็นอยู่' : 'อยากให้เกิด'}] ${DEPPTX.plain(T(t))}`).join('\n')).filter(Boolean).join('\n')).join('\n')); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
   const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'] }[sid] || [];
   const got = prior.filter(k => st.results[k]);
@@ -873,7 +879,19 @@ function parseAI(text) {
   if (!obj) throw new Error('ไม่พบ JSON ที่อ่านได้ในข้อความ');
   return obj;
 }
+function vlFit(links) {
+  const ice = visionIce(); const all = [];
+  LAYERS.forEach(([k]) => ['asis', 'tobe'].forEach(sd => L((ice[k] || {})[sd]).forEach(t => all.push(T(t)))));
+  const out = {};
+  Object.entries(links || {}).forEach(([kk, arr]) => {
+    const key = DEPPTX.plain(kk).trim(); if (!key) return;
+    out[key] = uniqBy(L(arr).map(x => { const t = DEPPTX.plain(String(x)).replace(/^\[(เป็นอยู่|อยากให้เกิด)\]\s*/, '').trim(); const ex = all.find(a => DEPPTX.plain(a).trim() === t); if (ex) return ex;
+      const K = tri(t); let best = null, bs = 0; all.forEach(a => { const I = tri(a); let c = 0; K.forEach(g => { if (I.has(g)) c++; }); const sc = c / Math.max(1, Math.max(K.size, I.size)); if (sc > bs) { bs = sc; best = a; } }); return bs >= 0.55 ? best : null; }).filter(Boolean), x => x);
+  });
+  return out;
+}
 function normalize(key, o) {
+  if (key === 'vision_y2' && o && o.links) o.links = vlFit(o.links);
   if (Array.isArray(o)) o = key === 'timeline_y2' || key === 'alignment' ? { rows: o } : { items: o };
   if (key === 'plan_y2') (o.items || []).forEach(p => p.activities = L(p.activities).map(a => typeof a === 'string' ? { text: a.replace(/^\*\s*/, ''), existing: /^\*/.test(a) } : a));
   if (key === 'timeline_y2') (o.rows || []).forEach(r => r.months = L(r.months).map(Number).filter(m => m >= 1 && m <= 12));
@@ -1213,7 +1231,7 @@ function vlPick(i) {
   document.getElementById('vlov').classList.toggle('picked', true);
   m.forEach((x, n) => { const e = document.getElementById('vl-' + x.id); if (e) { e.style.setProperty('--d', n * 80 + 'ms'); e.classList.add('hit'); } });
   const first = m.length && document.getElementById('vl-' + m[0].id); if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  $('#vlinfo').innerHTML = (m.length ? `<b>“${esc(k.t)}”</b> เชื่อมโยงกับ ${m.length} ประเด็นในภูเขาน้ำแข็ง` : `<b>“${esc(k.t)}”</b> ยังไม่พบประเด็นที่ตรงกันในภูเขาน้ำแข็ง`) + ` <span class="vltag">${m.manual ? '✋ กำหนดเอง' : '✨ จับคู่อัตโนมัติ'}</span>` + (canEdit() ? `<div class="vlsub">คลิกกล่องประเด็นทางขวาเพื่อเพิ่ม/เอาออกจากความเชื่อมโยง${m.manual ? ` · <a href="#" onclick="vlReset();return false">กลับไปใช้อัตโนมัติ</a>` : ''}</div>` : '');
+  $('#vlinfo').innerHTML = (m.length ? `<b>“${esc(k.t)}”</b> เชื่อมโยงกับ ${m.length} ประเด็นในภูเขาน้ำแข็ง` : `<b>“${esc(k.t)}”</b> ยังไม่พบประเด็นที่ตรงกันในภูเขาน้ำแข็ง`) + ` <span class="vltag">${m.manual ? '📌 กำหนดไว้ (จาก Master Prompt หรือผู้ดำเนินการ)' : '✨ จับคู่อัตโนมัติ'}</span>` + (canEdit() ? `<div class="vlsub">คลิกกล่องประเด็นทางขวาเพื่อเพิ่ม/เอาออกจากความเชื่อมโยง${m.manual ? ` · <a href="#" onclick="vlReset();return false">กลับไปใช้อัตโนมัติ</a>` : ''}</div>` : '');
   setTimeout(vlLines, 30); setTimeout(vlLines, 450);
 }
 async function vlToggle(el) {
