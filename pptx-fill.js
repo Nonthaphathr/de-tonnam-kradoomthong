@@ -42,7 +42,7 @@
     vision: { slide: 26, bg: 's26', box: [252217, 855332, 5082719, 5801312],
       right: { phenomenon: [5560000, 1450000, 4190000, 1000000], pattern: [5560000, 2550000, 3890000, 1600000], structure: [5560000, 4240000, 4190000, 1320000], values: [5560000, 5650000, 4190000, 1150000] } },
     rzold: { slide: 29, bg: 's29', box: [520000, 1420000, 11150000, 4700000], colW: [3, 8] },
-    review: { slide: 30, bg: 's30', box: [520000, 1560000, 11150000, 4600000], colW: [2.2, 3.2, 3.6, 3] },
+    review: { slide: 30, bg: 's30', box: [520000, 1560000, 11150000, 4600000], colW: [2.2, 3.2, 3.6, 3], colW3: [3.5, 4.2, 3.3] },
     rzlist: { slide: 32, bg: 's32', box: [6200000, 1950000, 5750000, 4150000] },
     rztable: { slide: 33, bg: 's33', frame: [5301602, 2122428, 6308889, 3969596], body: [5301602, 2662428, 6308889, 3429596], colW: [2576306, 3732583], hdrH: 540000 },
     plan: { slide: 36, bg: 's36', kra: [177606, 941129, 11814048, 523220], hdr0: [185928, 1572366, 2164984, 1000000], body: [185928, 2572366, 11814048, 3837253], hdrH: 1000000, colW: [2164984, 3826867, 4154458, 1667739] },
@@ -480,11 +480,18 @@
       const d = await S(30);
       const rv = res.redzone_review && arr(res.redzone_review.items).length ? res.redzone_review.items : arr(y1.changes);
       if (!rv.length) removeNode(shapeById(d, 2));
-      if (rv.length) {
+    }
+    {
+      const rv = res.redzone_review && arr(res.redzone_review.items).length ? res.redzone_review.items : arr(y1.changes);
+      const ln = t => String(t || '').split(/\n/).map(x => x.trim()).filter(Boolean).map(x => ({ text: x, bullet: true }));
+      const revOf = n => (arr(y1.redzones_revised).find(x => x.from === n) || {}).name;
+      const a = LAYOUT.review.box;
+      if (rv.length) await perItem(ctx, pkg, 30, rv, async (d, r, ri) => {
         removeNode(shapeById(d, 2)); removeNode(shapeById(d, 8));
-        const body = rv.map(r => [[head(r.redzone || '')].concat(r.status ? [{ text: r.status, color: '1D4ED8', b: true }] : []), [{ text: r.quant || '' }], [{ text: r.qual || '' }], [{ text: r.gap || '' }]]);
-        addTable(ctx, d, { ...B(LAYOUT.review.box), colW: LAYOUT.review.colW, header: ['Red Zone', 'การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)'], body, max: 13 });
-      }
+        const rvn = revOf(r.redzone);
+        addTextBox(ctx, d, { x: a[0], y: a[1], w: a[2], h: 600000, paras: [{ text: `Red Zone ${ri + 1}: ${r.redzone || ''}`, b: true, color: 'B91C1C', sz: 20 }, ...(r.status || rvn ? [{ text: [r.status ? `สถานะ: ${r.status}` : '', rvn ? `(ปลายน้ำปรับเป็น: ${rvn})` : ''].filter(Boolean).join('   '), color: '475569', sz: 13 }] : [])], max: 20, fill: 'FFFFFF', line: 'C00000' });
+        addTable(ctx, d, { x: a[0], y: a[1] + 680000, w: a[2], h: a[3] - 680000, colW: LAYOUT.review.colW3, header: ['การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)'], body: [[ln(r.quant), ln(r.qual), ln(r.gap)]], max: 15, min: 8 });
+      });
     }
     // ----- Step 4 -----
     const rz2 = arr(res.redzones_y2 && res.redzones_y2.items);

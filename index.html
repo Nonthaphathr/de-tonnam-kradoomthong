@@ -250,6 +250,8 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 @media (hover:none){.pushq{display:none}}
 .sortsel{gap:6px;align-items:center}.sortsel select{width:auto;padding:4px 28px 4px 10px;font-size:14px;border-radius:999px;min-height:0;background-color:#fff}
 .pushm{text-align:center;padding:4px 6px}.pushm h3{margin:6px 0}.pushm .pmi{font-size:42px;animation:wig 1s ease-in-out infinite;display:inline-block}
+.edform{margin-top:12px}.edform>summary{cursor:pointer;font-family:'Kanit';color:var(--pri);background:#f0fdfa;border:1px dashed #5eead4;border-radius:12px;padding:10px 14px;list-style:none}.edform>summary::before{content:'▸ ';}.edform[open]>summary::before{content:'▾ '}.edform[open]>summary{margin-bottom:10px}
+.addln{color:#94a3b8;font-style:italic}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -687,7 +689,7 @@ function compose(sid) {
       const names = rzList('y1');
       return { items: names.map((n, i) => {
         const b = base.find(x => x.redzone === n) || base[i] || {};
-        const j = (c, d) => byRz(c, n).length ? byRz(c, n).join(' / ') : (d || '');
+        const j = (c, d) => uniqBy([...String(d || '').split('\n'), ...byRz(c, n)].map(x => String(x).trim()).filter(Boolean), x => x).join('\n');
         return { redzone: n, status: '', quant: j('quant', b.quant), qual: j('qual', b.qual), gap: j('gap', b.gap) };
       }) };
     }
@@ -1082,7 +1084,7 @@ function resultView(s) {
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
       : `${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}</div>` : '');
-  if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${show(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
+  if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">✏️ ชี้ที่ข้อความบนสไลด์แล้วกด <b>แก้ไข / ลบ</b> ได้ทันที — หน้าตาเดียวกับไฟล์ PPT · เสร็จแล้วกด 💾 บันทึกผลสรุป</div><div id="preview">${show(key, st.draft || {})}</div></div><details class="edform" ${st.formOpen ? 'open' : ''} ontoggle="st.formOpen=this.open"><summary>📝 แบบฟอร์มแก้ไขทั้งหมด (เพิ่ม/ลบ/เรียงรายการ หรือกรอกช่องที่ยังว่าง)</summary><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div></details>`;
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
   return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '');
@@ -1157,11 +1159,17 @@ function rzSlides(d, ed) {
   return h;
 }
 const redHdr = (labels) => ({ header: true, cells: labels.map(t => [{ text: t, b: true, color: 'FFFFFF', align: 'ctr' }]), fills: labels.map(() => 'C00000') });
+const lines3 = t => String(t || '').split(/\n/).map(x => x.trim()).filter(Boolean);
 function reviewSlide(items, ed) {
-  const pp = (ri, f) => ed ? `redzone_review:items.${ri}.${f}` : null;
-  const a = DL.review.box;
-  return slide('s30', ovTable(a, DL.review.colW, [redHdr(['Red Zone', 'การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)']),
-    ...L(items).map((r, ri) => ({ cells: [[H(r.redzone || ''), ...(r.status ? [{ text: r.status, b: true, color: /ยังไม่/.test(r.status) ? 'DC2626' : /บางส่วน/.test(r.status) ? 'D97706' : '15803D', path: pp(ri, 'status') }] : [])], [{ text: r.quant || '', path: r.quant ? pp(ri, 'quant') : null }], [{ text: r.qual || '', path: r.qual ? pp(ri, 'qual') : null }], [{ text: r.gap || '', path: r.gap ? pp(ri, 'gap') : null }]] }))], { max: 13, opaque: false }));
+  const L3 = (r, ri, f) => { const ls = lines3(r[f]).map((t, li) => ({ text: t, bullet: true, path: ed ? `redzone_review:items.${ri}.${f}~${li}` : null })); return ls.length || !ed ? ls : [{ text: '＋ เพิ่มข้อความ (กดแก้ไข)', color: '94A3B8', path: `redzone_review:items.${ri}.${f}~0` }]; };
+  return L(items).map((r, ri) => {
+    const rv = rzRev(r.redzone);
+    const title = [{ runs: null, text: `Red Zone ${ri + 1}: ${r.redzone || ''}`, b: true, color: 'B91C1C', sz: 20 }, ...(r.status || rv ? [{ text: [r.status ? `สถานะ: ${r.status}` : '', rv ? `(ปลายน้ำปรับเป็น: ${rv})` : ''].filter(Boolean).join('   '), color: '475569', sz: 13 }] : [])];
+    const a = DL.review.box;
+    return slide('s30', ov([a[0], a[1], a[2], 600000], title, { max: 20, style: 'background:#fff;border-left:6px solid #C00000;border-radius:6px' }) +
+      ovTable([a[0], a[1] + 680000, a[2], a[3] - 680000], DL.review.colW3, [redHdr(['การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)']),
+        { cells: [L3(r, ri, 'quant'), L3(r, ri, 'qual'), L3(r, ri, 'gap')] }], { max: 15, min: 8, opaque: false }));
+  }).join('');
 }
 function rzOldSlide(y) {
   const rz = L(y.redzones).length ? L(y.redzones) : L(y.redzones_revised);
@@ -1311,7 +1319,7 @@ function listView(key, d) {
     case 'dream_y2': return `<div class="ldream"><div class="kid">🧒</div>${lcard('📘 มีความรู้/ความเข้าใจ', lst(d.knowledge), 'c-blue')}${lcard('💗 มีคุณลักษณะ/ทัศนคติ/เจตคติ', lst(d.attribute), 'c-pink')}${lcard('🛠 มีความสามารถ (ทำอะไรได้)', lst(d.ability), 'c-green')}</div>`;
     case 'iceberg_y2': return iceList(d);
     case 'vision_y2': return lcard('🎯 Vision 1 ปี', `<div class="lquote">${rich(d.text || '', { who: true })}</div>`) + `<h4 class="lsub">ภาพที่อยากให้เกิด (จากภูเขาน้ำแข็ง)</h4>` + iceList(R('iceberg_y2'), true);
-    case 'redzone_review': return L(d.items).map(r => lcard(`${esc(r.redzone)} ${stBadge(r.status)}`, `<p><b>เชิงปริมาณ</b> ${rich(r.quant)}</p><p><b>เชิงคุณภาพ</b> ${rich(r.qual)}</p><p class="gap"><b>ยังไปไม่ถึง</b> ${rich(r.gap)}</p>`, 'c-rz')).join('');
+    case 'redzone_review': return L(d.items).map(r => lcard(`${esc(r.redzone)} ${stBadge(r.status)}`, `<p><b>เชิงปริมาณ</b></p>${lst(lines3(r.quant))}<p><b>เชิงคุณภาพ</b></p>${lst(lines3(r.qual))}<p class="gap"><b>ยังไปไม่ถึง</b></p>${lst(lines3(r.gap))}</p>`, 'c-rz')).join('');
     case 'redzones_y2': return L(d.items).map((r, i) => lcard(`${i + 1}. ${esc(r.name)} ${tyBadge(r.type)}`, lst(r.kpis), 'c-rz')).join('') + (L(d.kra_other).length ? `<h4 class="lsub">KRA ผู้เกี่ยวข้อง</h4>` + L(d.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('') : '');
     case 'plan_y2': return `<p class="small"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว</p>` + (Array.isArray(d.items) ? d.items : []).map((p, pi) => { const pp = canEdit() && d === st.results.plan_y2 ? `plan_y2:items.${pi}.` : null; const o = k => ({ path: pp ? pp + k : null }); return lcard('KRA นักเรียน : ' + esc(p.redzone), `<div class="lgrid"><div><small>KPI</small>${lst(p.kpis, o('kpis'))}</div><div><small>กิจกรรม</small>${lst(p.activities, o('activities'))}</div><div><small>คุณภาพกิจกรรมเดิม</small>${lst(p.quality, o('quality'))}</div><div><small>การวัดประเมินผล</small>${lst(p.measure, o('measure'))}</div></div>`, 'c-rz'); }).join('');
     case 'roles_y2': return L(d.items).map(r => lcard(esc(r.redzone), `<div class="lgrid"><div><small>ความสามารถครู</small>${lst(r.teacher_ability)}</div><div><small>Gap ครู</small>${lst(r.teacher_gap)}</div><div><small>ผู้บริหาร/วิชาการ</small>${lst(r.admin)}</div><div><small>ผู้ปกครอง/ชุมชน</small>${lst(r.parent)}</div></div>`, 'c-rz')).join('')
@@ -1335,7 +1343,10 @@ function rawTag(key, d, inEditor) {
 }
 async function markRefined(key) { const d = Object.assign({}, st.results[key], { _src: 'edited' }); await saveResult(key, d); render.force = true; render(); }
 function show(key, d) { return viewMode() === 'list' ? `<div class="lview">${listView(key, d)}</div>` : visual(key, d); }
+function lineRef(path) { const m = path.match(/^(.*)~(\d+)$/); return m ? { base: m[1], line: +m[2] } : null; }
 function itemRef(path) {
+  const lr = lineRef(path);
+  if (lr) { const r = itemRef(lr.base); const ls = lines3(r.arr[r.idx]); return Object.assign(r, { lines: ls, line: lr.line }); }
   const [key, p] = path.split(':'); const parts = p.split('.'); const last = parts.pop(); const idx = isNaN(last) ? last : +last;
   const draft = st.editing && st.draftKey === key;
   if (draft && $('#editor')) readEditor(key, $('#editor'));
@@ -1347,17 +1358,17 @@ async function itemCommit(key, draft) {
   await saveResult(key, st.results[key]); render.force = true; render();
 }
 function itemEdit(path) {
-  const { key, arr, idx, draft } = itemRef(path); const it = arr[idx]; const isObj = it && typeof it === 'object';
+  const R0 = itemRef(path); const { key, arr, idx, draft } = R0; const it = R0.lines ? R0.lines[R0.line] : arr[idx]; const isObj = !R0.lines && it && typeof it === 'object';
   modal(`<h3>✏️ แก้ไขข้อความ</h3>${rte('id="ie"', T(it), 4)}${isObj && 'existing' in it ? `<label class="row small" style="margin-top:6px"><input type="checkbox" id="iex" style="width:auto" ${it.existing ? 'checked' : ''}> กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</label>` : ''}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="ieok">บันทึก</button></div>`);
   setTimeout(() => { const e = document.querySelector('#modal .rtebox'); if (e) { e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }, 50);
-  $('#ieok').onclick = async () => { const v = $('#ie').value.trim(); if (!v) return toast('ข้อความว่าง — ถ้าต้องการลบให้กด 🗑'); if (isObj) { it.text = v; if ($('#iex')) it.existing = $('#iex').checked; } else arr[idx] = v; closeModal(); await itemCommit(key, draft); };
+  $('#ieok').onclick = async () => { const v = $('#ie').value.trim(); if (!v) return toast('ข้อความว่าง — ถ้าต้องการลบให้กด 🗑'); if (R0.lines) { R0.lines[R0.line] = v; arr[idx] = R0.lines.join('\n'); } else if (isObj) { it.text = v; if ($('#iex')) it.existing = $('#iex').checked; } else arr[idx] = v; closeModal(); await itemCommit(key, draft); };
 }
 async function itemDel(path) {
-  const { key, arr, idx, draft } = itemRef(path);
-  const t = T(arr[idx]);
+  const R0 = itemRef(path); const { key, arr, idx, draft } = R0;
+  const t = R0.lines ? R0.lines[R0.line] : T(arr[idx]);
   modal(`<h3>🗑 ลบข้อนี้?</h3><p>${esc(t)}</p><div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="danger" id="idok">ลบ</button></div>`);
-  $('#idok').onclick = async () => { if (Array.isArray(arr)) arr.splice(idx, 1); else arr[idx] = ''; closeModal(); await itemCommit(key, draft); };
+  $('#idok').onclick = async () => { if (R0.lines) { R0.lines.splice(R0.line, 1); arr[idx] = R0.lines.join('\n'); } else if (Array.isArray(arr)) arr.splice(idx, 1); else arr[idx] = ''; closeModal(); await itemCommit(key, draft); };
 }
 function summaryView() {
   const ks = ['dream_y2', 'iceberg_y2', 'vision_y2', 'redzone_review', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2'];
