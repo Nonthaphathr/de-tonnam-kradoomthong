@@ -266,23 +266,38 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .vlk{cursor:pointer;border:2px solid rgba(250,204,21,.65);border-radius:.4em;padding:.02em .28em;margin:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:.2s;box-shadow:0 0 0 0 rgba(250,204,21,.4);animation:vlpulse 2.4s infinite}
 .vlk.k-mark{color:#fca5a5;font-weight:500}.vlk.k-who{color:#5eead4;font-weight:500;border-color:rgba(94,234,212,.7)}.vlk.k-hl{color:#fde047}
 .vlk:hover{background:rgba(250,204,21,.15)}.vlk.nw{white-space:nowrap}
-.vlk.act{background:#facc15;color:#0f172a!important;border-color:#facc15;animation:none;box-shadow:0 0 24px rgba(250,204,21,.6)}
-@keyframes vlpulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.0)}50%{box-shadow:0 0 0 4px rgba(250,204,21,.18)}}
+.vlk{transition:background .25s,color .25s,box-shadow .25s}
+.vlk.act{background:#facc15;color:#0f172a!important;border-color:#facc15;animation:none;box-shadow:0 0 18px rgba(250,204,21,.45)}
+@keyframes vlpulse{0%,100%{border-color:rgba(250,204,21,.45)}50%{border-color:rgba(250,204,21,.9)}}
 .vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
 .vli{cursor:pointer}
-.vlhint{margin-top:2.5vh;color:#94a3b8;font-size:14px}.vlinfo{margin-top:1.2vh;color:#fde68a;font-size:17px;min-height:1.5em}
-.vlice{overflow:auto;padding:1vh 4px 4vh;transform:translateX(30px);opacity:0;transition:.5s .2s;scrollbar-width:thin}
-.vlov.in .vlice{transform:none;opacity:1}
+.vlhint{margin-top:2.5vh;color:#94a3b8;font-size:14px}.vlinfo{margin-top:1.2vh;color:#fde68a;font-size:17px;height:4.2em;overflow:hidden}
+.vlright{display:flex;flex-direction:column;min-height:0;transform:translateX(30px);opacity:0;transition:.5s .2s}
+.vlov.in .vlright{transform:none;opacity:1}
+.vlmode{display:flex;gap:6px;margin:1vh 0 .5vh;flex:none}.vlmode button{background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 14px;font-size:14px}
+.vlmode button.act{background:#14b8a6;color:#fff;border-color:#14b8a6}
+.vlice{overflow:auto;padding:1vh 4px 4vh;scrollbar-width:thin;min-height:0;flex:1}
+.vlfocus{display:none;flex:1;min-height:0;overflow:auto;padding:1vh 4px}
+.vlov.mfocus .vlfocus{display:block}.vlov.mfocus .vlice{display:none}.vlov.mfocus .vlsvg{display:none}
+.vlfocus.fade{animation:vlfin .35s ease}@keyframes vlfin{from{opacity:0}to{opacity:1}}
+.vlfh{font-size:clamp(20px,1.8vw,28px);color:#fde047;margin:1vh 0 1.5vh;font-weight:500}
+.vlfe{color:#94a3b8;font-size:18px;text-align:center;margin-top:20vh;line-height:1.6}.vlfe small{font-size:14px;color:#64748b}
+.vlfs{border-left:5px solid var(--zc);background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.vlfs h5{margin:0 0 8px;color:var(--zc);filter:brightness(1.7);font-size:16px;font-weight:500}
+.vlfi{background:#fff;color:#1e293b;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:clamp(15px,1.15vw,19px);line-height:1.45;font-family:'Sarabun','Kanit',sans-serif;border-left:5px solid var(--zc)}
+.vlfi.asis{background:#f8fafc;border-left-color:#ef4444}
+.vlfi span{display:block;font:500 11.5px 'Kanit',sans-serif;color:#64748b;margin-bottom:2px}
 .vlih{font-size:20px;color:#bae6fd;margin:2vh 0 1vh}
 .vll{border-left:4px solid var(--zc);background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px;margin-bottom:10px}
 .vll h5{margin:0 0 6px;color:var(--zc);filter:brightness(1.6);font-size:15px;font-weight:500}
 .vlc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vlc small{display:block;color:#64748b;font-size:11px;margin-bottom:3px}
-.vli{background:rgba(255,255,255,.92);color:#1e293b;border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:13.5px;line-height:1.35;font-family:'Sarabun','Kanit',sans-serif;border-left:4px solid var(--zc);transition:transform .35s var(--d,0s),opacity .3s,box-shadow .3s}
+.vli{background:rgba(255,255,255,.92);color:#1e293b;border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:var(--vz,13.5px);line-height:1.35;font-family:'Sarabun','Kanit',sans-serif;border-left:4px solid var(--zc);transition:opacity .35s,box-shadow .35s,background .35s}
 .vli.asis{background:rgba(255,255,255,.75);border-left-color:#ef4444}
-.vlov.picked .vli{opacity:.25}
-.vlov.picked .vli.hit{opacity:1;transform:translateX(-6px) scale(1.03);box-shadow:0 0 0 3px var(--zc),0 10px 24px rgba(0,0,0,.4);transition-delay:var(--d,0s)}
+.vlov.picked .vli{opacity:.3}
+.vlov.picked .vli.hit{opacity:1;background:#fff;box-shadow:0 0 0 3px var(--zc),0 0 18px color-mix(in srgb,var(--zc) 55%,transparent);transition-delay:var(--d,0s)}
 .vlsvg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
-.vlsvg path{fill:none;stroke-width:2.5;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:vldraw .7s ease forwards}
+.vlsvg path{fill:none;stroke-width:2.5;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:vldraw .55s ease-out forwards}
+.vlsvg circle{opacity:0;animation:vlfade .3s .45s forwards}@keyframes vlfade{to{opacity:1}}
 @keyframes vldraw{to{stroke-dashoffset:0}}
 @media (max-width:760px){.vlwrap{grid-template-columns:1fr;overflow:auto;display:block}.vlsvg{display:none}.vlt{font-size:20px}.vlc{grid-template-columns:1fr}}
 /* ---------- forms ---------- */
@@ -1216,10 +1231,11 @@ function visionLink() {
   d.innerHTML = `<svg class="vlsvg" id="vlsvg"></svg><button class="vlx" onclick="vlClose()" title="ปิด (Esc)">✕</button>
     <div class="vlwrap"><div class="vlv"><div class="vlh">🎯 Vision 1 ปี <small>${esc(settings().school || '')}</small></div><div class="vlt">${html}</div>
       <div class="vlhint">👆 คลิกคำสำคัญในกรอบ เพื่อดูประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยง · ← → เลื่อนทีละคำ · Esc ปิด</div><div class="vlinfo" id="vlinfo"></div></div>
-      <div class="vlice"><div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2</div>${lay}</div></div>`;
+      <div class="vlright"><div class="vlmode"><button data-m="focus" onclick="vlMode('focus')">🎯 โหมดโฟกัส</button><button data-m="all" onclick="vlMode('all')">🧊 ดูทั้งภูเขาน้ำแข็ง</button></div>
+      <div class="vlfocus" id="vlfocus"></div><div class="vlice"><div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2</div>${lay}</div></div></div>`;
   document.body.appendChild(d); document.body.classList.add('vlon');
   vlFitText(); requestAnimationFrame(() => d.classList.add('in'));
-  st.vl.cur = -1;
+  st.vl.cur = -1; vlMode(localStorage.getItem('de_vlmode') || 'focus', true);
   st.vl.key = e => { if (e.key === 'Escape') vlClose(); else if (e.key === 'ArrowRight') vlPick(Math.min(keys.length - 1, st.vl.cur + 1)); else if (e.key === 'ArrowLeft') vlPick(Math.max(0, st.vl.cur - 1)); };
   st.vl.rs = () => { vlFitText(); vlLines(); };
   document.addEventListener('keydown', st.vl.key); window.addEventListener('resize', st.vl.rs);
@@ -1232,17 +1248,20 @@ function vlFitText() {
   let fs = Math.min(40, Math.max(18, innerWidth / 42));
   t.style.fontSize = fs + 'px';
   if (!mob) while (fs > 15 && v.scrollHeight > v.clientHeight + 1) { fs -= 1; t.style.fontSize = fs + 'px'; }
+  const ic = document.querySelector('.vlice'); if (ic && !mob && ic.offsetParent) { let z = 14; ic.style.setProperty('--vz', z + 'px'); while (z > 12 && ic.scrollHeight > ic.clientHeight + 1) { z -= .5; ic.style.setProperty('--vz', z + 'px'); } }
 }
 function vlPick(i) {
   if (!st.vl || i < 0) return; st.vl.cur = i;
   const k = st.vl.keys[i]; const m = vlMatch(k, st.vl.ice);
   document.querySelectorAll('.vlk').forEach(e => e.classList.toggle('act', +e.dataset.k === i));
   document.querySelectorAll('.vli').forEach(e => { e.classList.remove('hit'); e.style.removeProperty('--d'); });
+  vlFocus(k, m);
   document.getElementById('vlov').classList.toggle('picked', true);
   m.forEach((x, n) => { const e = document.getElementById('vl-' + x.id); if (e) { e.style.setProperty('--d', n * 80 + 'ms'); e.classList.add('hit'); } });
-  const first = m.length && document.getElementById('vl-' + m[0].id); if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  $('#vlinfo').innerHTML = (m.length ? `<b>“${esc(k.t)}”</b> เชื่อมโยงกับ ${m.length} ประเด็นในภูเขาน้ำแข็ง` : `<b>“${esc(k.t)}”</b> ยังไม่พบประเด็นที่ตรงกันในภูเขาน้ำแข็ง`) + ` <span class="vltag">${m.manual ? '📌 กำหนดไว้ (จาก Master Prompt หรือผู้ดำเนินการ)' : '✨ จับคู่อัตโนมัติ'}</span>` + (canEdit() ? `<div class="vlsub">คลิกกล่องประเด็นทางขวาเพื่อเพิ่ม/เอาออกจากความเชื่อมโยง${m.manual ? ` · <a href="#" onclick="vlReset();return false">กลับไปใช้อัตโนมัติ</a>` : ''}</div>` : '');
-  vlFitText(); setTimeout(vlLines, 30); setTimeout(vlLines, 450);
+  const box = document.querySelector('.vlice'), first = m.length && document.getElementById('vl-' + m[0].id);
+  if (first && box) { const r = first.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) first.scrollIntoView({ block: 'nearest' }); }
+  $('#vlinfo').innerHTML = (m.length ? `<b>“${esc(k.t)}”</b> เชื่อมโยงกับ ${m.length} ประเด็นในภูเขาน้ำแข็ง` : `<b>“${esc(k.t)}”</b> ยังไม่พบประเด็นที่ตรงกันในภูเขาน้ำแข็ง`) + ` <span class="vltag">${m.manual ? '📌 กำหนดไว้ (จาก Master Prompt หรือผู้ดำเนินการ)' : '✨ จับคู่อัตโนมัติ'}</span>` + (canEdit() ? `<div class="vlsub">ปรับความเชื่อมโยงได้ในโหมด “ดูทั้งภูเขาน้ำแข็ง” โดยคลิกกล่องประเด็นเพื่อเพิ่ม/เอาออก${m.manual ? ` · <a href="#" onclick="vlReset();return false">กลับไปใช้อัตโนมัติ</a>` : ''}</div>` : '');
+  setTimeout(vlLines, 20);
 }
 async function vlToggle(el) {
   if (!st.vl || st.vl.cur < 0 || !canEdit()) return;
@@ -1252,7 +1271,21 @@ async function vlToggle(el) {
   await saveResult('vision_y2', v); vlPick(st.vl.cur);
 }
 async function vlReset() { const v = JSON.parse(JSON.stringify(R('vision_y2'))); if (v.links) delete v.links[st.vl.keys[st.vl.cur].t.trim()]; await saveResult('vision_y2', v); vlPick(st.vl.cur); }
+function vlMode(m, init) {
+  const d = $('#vlov'); if (!d) return; st.vl.mode = m; localStorage.setItem('de_vlmode', m);
+  d.classList.toggle('mfocus', m === 'focus'); d.querySelectorAll('.vlmode button').forEach(b => b.classList.toggle('act', b.dataset.m === m));
+  if (!init) { vlFitText(); if (st.vl.cur >= 0) vlPick(st.vl.cur); else vlFocus(null, []); } else vlFocus(null, []);
+}
+function vlFocus(k, m) {
+  const f = $('#vlfocus'); if (!f) return;
+  if (!k) { f.innerHTML = `<div class="vlfe">👈 คลิกคำสำคัญใน Vision<br><small>ประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยงจะแสดงตรงนี้</small></div>`; return; }
+  const by = {}; m.forEach(x => { const [lk, sd, i] = x.id.split('-'); (by[lk] = by[lk] || []).push({ sd, t: T(((st.vl.ice[lk] || {})[sd] || [])[+i]) }); });
+  const body = LAYERS.filter(([lk]) => by[lk]).map(([lk, ln]) => `<section class="vlfs" style="--zc:#${DEPPTX.ZCOL[lk]}"><h5>${esc(ln)}</h5>${by[lk].sort((a, b) => a.sd < b.sd ? -1 : 1).map(x => `<div class="vlfi ${x.sd}"><span>${x.sd === 'asis' ? 'จาก · สิ่งที่เป็นอยู่' : 'สู่ · สิ่งที่อยากให้เกิด'}</span>${rich(x.t)}</div>`).join('')}</section>`).join('');
+  f.innerHTML = `<div class="vlfh">“${esc(k.t)}”</div>` + (body || `<div class="vlfe">ยังไม่พบประเด็นที่เชื่อมโยง<br><small>สลับไป “ดูทั้งภูเขาน้ำแข็ง” เพื่อคลิกกำหนดเองได้</small></div>`);
+  f.classList.remove('fade'); void f.offsetWidth; f.classList.add('fade');
+}
 function vlLines() {
+  if (st.vl && st.vl.mode === 'focus') { const s0 = $('#vlsvg'); if (s0) s0.innerHTML = ''; return; }
   const svg = $('#vlsvg'); if (!svg || !st.vl) return;
   const a = document.querySelector('.vlk.act'); if (!a) { svg.innerHTML = ''; return; }
   const ra = a.getBoundingClientRect(); const x1 = ra.right, y1 = ra.top + ra.height / 2;
