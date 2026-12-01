@@ -925,13 +925,14 @@ const MP = {
 4) บทบาทผู้ปกครองและชุมชนที่ทำได้จริงในบริบทผู้ปกครองของโรงเรียน
 แล้วทำ "summary" รวมทุก Red Zone ฝ่ายละไม่เกิน 6 ข้อ สำหรับสไลด์สรุปบทบาท` }
 };
+const cardCode = i => 'C' + (/^\d+$/.test(String(i.id)) ? i.id : String(i.id || '').replace(/[^0-9a-z]/gi, '').slice(0, 6));
 function rawBlock(sid) {
   const s = STEP[sid]; const its = stepItems(sid);
   if (!its.length) return '(ยังไม่มีการ์ดจากการระดมความคิด)';
   return s.cats.map(c => {
     const xs = its.filter(i => i.cat === c.k);
     if (!xs.length) return '';
-    return `### ${c.label}\n` + xs.map(i => `- ${i.content}${(i.meta || {}).rz ? ` [Red Zone: ${i.meta.rz}]` : ''} (${gname(i.group_no)}${i.starred ? ', ★ สำคัญ' : ''}${i.votes ? ', โหวต ' + i.votes : ''})`).join('\n');
+    return `### ${c.label}\n` + xs.map(i => `- [${cardCode(i)}] ${i.content}${(i.meta || {}).rz ? ` [Red Zone: ${i.meta.rz}]` : ''} (${gname(i.group_no)}${i.starred ? ', ★ สำคัญ' : ''}${i.votes ? ', โหวต ' + i.votes : ''})`).join('\n');
   }).filter(Boolean).join('\n\n');
 }
 function ctxBlock(sid) {
@@ -957,7 +958,8 @@ function buildPrompt(sid) {
 คุณคือผู้เชี่ยวชาญการประเมินเชิงพัฒนา (Developmental Evaluation: DE) และการวางแผนพัฒนาสถานศึกษา ช่วยทีม${settings().school || 'โรงเรียนกระดุมทองวิทยา'} (สังกัด อบจ.ศรีสะเกษ) ในการอบรม "จัดทำแผนพัฒนาโรงเรียนด้วยกระบวนการ DE ช่วงต้นน้ำ ปีที่ 2" (${settings().date || ''})
 
 # หลักการ
-- ใช้ถ้อยคำและความคิดของผู้เข้าร่วมเป็นฐาน ห้ามแต่งตัวเลข/ข้อเท็จจริงที่ไม่มีในข้อมูล ถ้าจำเป็นต้องเสนอเพิ่มให้ต่อท้ายว่า (ข้อเสนอ AI)
+- ใช้ถ้อยคำและความคิดของผู้เข้าร่วมเป็นฐาน ห้ามแต่งตัวเลข/ข้อเท็จจริงที่ไม่มีในข้อมูล ถ้าจำเป็นต้องเสนอเพิ่มให้ต่อท้ายว่า (ข้อเสนอ AI)${stepItems(sid).length ? `
+- **ระบุที่มาของความเห็น:** การ์ดแต่ละใบมีรหัสในวงเล็บเหลี่ยม เช่น [C12] — ทุกข้อความใน JSON ที่สรุป/รวม/เรียบเรียงมาจากการ์ด ให้ต่อท้ายข้อความด้วยรหัสการ์ดต้นทาง**ทุกใบ**ที่ใช้ ในรูปแบบ [[C12,C40]] (ไว้ท้ายสุดของข้อความ หลังเครื่องหมายอื่นทั้งหมด) · ข้อความที่มาจากข้อมูลปีที่ 1 หรือที่ AI เสนอเอง (ข้อเสนอ AI) ไม่ต้องใส่รหัส · ห้ามแต่งรหัสที่ไม่มีในรายการ · ห้ามใส่รหัสในส่วนสรุปนอก JSON และในช่องชื่อ Red Zone` : ''}
 - ภาษาไทยทางการ กระชับ ไม่ใช้คำฟุ่มเฟือย
 - ครอบคำ/วลีสำคัญด้วย **…** ข้อละ 1–2 จุด (เช่น ค่าเป้าหมาย กลุ่มเป้าหมาย พฤติกรรมหลัก) เพื่อให้เว็บและสไลด์เน้นสีให้
 
@@ -1103,6 +1105,17 @@ function ownToggle(sid) {
   sid = sid || st.step; const n = sid === 's8' ? 1 : stepItems(sid).length; if (!n) return '';
   return `<label class="owntg noprint" title="แสดงชื่อผู้เขียน/กลุ่มที่เป็นเจ้าของความเห็นท้ายข้อความ"><input type="checkbox" ${st.showOwners ? 'checked' : ''} onchange="setOwners(this.checked)"><span>🏷 แสดงชื่อเจ้าของความเห็น</span></label>`;
 }
+// แยกรหัสการ์ด [[C12,C40]] ออกจากข้อความ แล้วเก็บเป็นแผนที่ ข้อความ → รหัสการ์ด
+function ownStrip(o) {
+  const map = {}; const RE = /\s*\[\[\s*(C[0-9a-z]+(?:\s*[,，、]\s*C[0-9a-z]+)*)\s*\]\]/gi;
+  const walk = v => {
+    if (typeof v === 'string') { const ids = []; const t = v.replace(RE, (m, g) => { g.split(/[,，、]/).map(x => x.trim()).filter(Boolean).forEach(x => ids.includes(x) || ids.push(x)); return ''; }).replace(/\s+$/, ''); if (ids.length) { t.split('\n').forEach(ln => { const k = ownNorm(ln); if (k.length >= 3) map[k] = ids; }); const k = ownNorm(t); if (k.length >= 3) map[k] = ids; } return t; }
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') { Object.keys(v).forEach(k => v[k] = walk(v[k])); return v; }
+    return v;
+  };
+  walk(o); return map;
+}
 function setOwners(v) { st.showOwners = v; localStorage.setItem('de_owners', v ? '1' : '0'); render.force = true; render(); }
 const ownNorm = t => DEPPTX.plain(T(t)).replace(/\(ข้อเสนอ AI\)/g, '').replace(/[\s"'“”‘’()\[\]{}.,:;!?…\-–—•*/|]+/g, '').toLowerCase();
 const ownBig = t => { const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; };
@@ -1115,10 +1128,12 @@ function ownIndex(sid) {
 function ownerTag(t) {
   const sid = st._ownStep || st.step; if (!st.showOwners || !sid || sid === 's8') return '';
   const n = ownNorm(t); if (n.length < 3) return '';
-  const g = ownBig(n); const hit = [];
-  ownIndex(sid).forEach(x => {
+  const key = RESULT_OF[sid]; const dat = st.editing && st.draftKey === key && st.draft ? st.draft : st.results[key]; const om = dat && dat._own;
+  const g = ownBig(n); let hit = [];
+  if (om && om[n]) { const its = stepItems(sid); hit = om[n].map(c => its.find(i => cardCode(i) === c)).filter(Boolean); }
+  else ownIndex(sid).forEach(x => {
     let ok = x.n === n || (x.n.length >= 6 && n.includes(x.n)) || (n.length >= 6 && x.n.includes(n));
-    if (!ok && g.size && x.g.size) { let c = 0; g.forEach(b => { if (x.g.has(b)) c++; }); ok = 2 * c / (g.size + x.g.size) >= .6; }
+    if (!ok && !om && g.size && x.g.size) { let c = 0; g.forEach(b => { if (x.g.has(b)) c++; }); ok = 2 * c / (g.size + x.g.size) >= .6; }
     if (ok) hit.push(x.i);
   });
   if (!hit.length) return '';
@@ -2258,7 +2273,8 @@ function importAI(key) {
       delete o.projects; delete o.tools; toast('นำเข้าตารางโครงการ (9.1) และเครื่องมือวัด (9.2) แล้ว');
     }
     if (o[key]) o = o[key];
-    o = normalize(key, o); o._src = 'ai';
+    const own = ownStrip(o);
+    o = normalize(key, o); o._src = 'ai'; if (Object.keys(own).length) o._own = own;
     st.draft = o; st.draftKey = key; st.editing = true; st.tab = 'result'; render.force = true; render();
     toast('นำเข้าแล้ว ตรวจทานแล้วกด "บันทึกผลสรุป"');
   } catch (e) { toast(e.message); }
