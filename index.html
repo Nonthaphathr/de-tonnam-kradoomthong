@@ -290,7 +290,7 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .vlih{font-size:20px;color:#bae6fd;margin:2vh 0 1vh}
 .vll{border-left:4px solid var(--zc);background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px;margin-bottom:10px}
 .vll h5{margin:0 0 6px;color:var(--zc);filter:brightness(1.6);font-size:15px;font-weight:500}
-.vlc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vlc small{display:block;color:#64748b;font-size:11px;margin-bottom:3px}
+.vlc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vlc.one{grid-template-columns:1fr}.vlc small{display:block;color:#64748b;font-size:11px;margin-bottom:3px}
 .vli{background:rgba(255,255,255,.92);color:#1e293b;border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:var(--vz,13.5px);line-height:1.35;font-family:'Sarabun','Kanit',sans-serif;border-left:4px solid var(--zc);transition:opacity .35s,box-shadow .35s,background .35s}
 .vli.asis{background:rgba(255,255,255,.75);border-left-color:#ef4444}
 .vlov.picked .vli{opacity:.3}
@@ -807,7 +807,7 @@ const MP = {
 ความเชื่อมโยงกับภูเขาน้ำแข็ง (ใช้กับหน้าจอ "🔗 ดูความเชื่อมโยง" ซึ่งคลิกคำสำคัญแล้วจะแสดงประเด็นที่โยงกัน):
 - คำสำคัญที่ครอบด้วย **…** ใน Vision = จุดที่คลิกได้ ให้มี 6–12 จุด ครอบเฉพาะวลีที่มีที่มาชัดเจน (ผู้เกี่ยวข้องแต่ละกลุ่ม + พฤติกรรม/ระบบหลัก)
 - ใน "links" ใส่ทุกวลีที่ครอบ ** (คัดลอกให้ตรงกับข้อความใน ** ทุกตัวอักษร ไม่ต้องใส่ **) แล้วระบุประเด็นภูเขาน้ำแข็งที่เป็นที่มา
-- ประเด็นภูเขาน้ำแข็งให้ "คัดลอกข้อความตรงตัว" จากรายการ ICE ด้านล่าง (ห้ามเรียบเรียงใหม่) เลือกได้ทั้งฝั่งสิ่งที่เป็นอยู่ (ปัญหาที่ Vision แก้) และสิ่งที่อยากให้เกิด (ภาพที่ Vision มุ่งไป) วลีละ 1–4 ประเด็น
+- ประเด็นภูเขาน้ำแข็งให้ "คัดลอกข้อความตรงตัว" จากรายการ ICE ด้านล่าง (ห้ามเรียบเรียงใหม่) ใช้เฉพาะด้าน "สิ่งที่อยากให้เกิด" วลีละ 1–4 ประเด็น
 - ถ้าวลีใดหาที่มาในภูเขาน้ำแข็งไม่ได้ ให้ใส่ [] และบอกในส่วนสรุปว่าวลีนั้นมาจากการ์ด/ภาพเด็กที่อยากเห็นข้อใด` },
   s4: { title: 'กำหนด Red Zone และ KPI ปีที่ 2 (ต่อยอดจากปลายน้ำ + ภูเขาน้ำแข็ง + Vision)', why: 'ต้องผนวก Red Zone ที่ร่างไว้ตอน DE ปลายน้ำ กับสิ่งที่สกัดได้จากภูเขาน้ำแข็งและ Vision แล้วเขียน KPI 2 ระดับให้ถูกรูปแบบ',
     task: `ขั้นที่ 1 — ตั้งต้นรายการ "ต่อยอด/ปรับ Red Zone เดิม"
@@ -854,7 +854,7 @@ function ctxBlock(sid) {
   if (['s4', 's5'].includes(sid)) out.push('- ผลการเปลี่ยนแปลงของนักเรียน (DE ปลายน้ำ): ' + j(y.changes), '- KRA อื่นปีที่ 1: ' + j(y.kra_other));
   if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
-  if (sid === 's2c') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ICE — ประเด็นภูเขาน้ำแข็งปีที่ 2 (ใช้คัดลอกตรงตัวใน links)', LAYERS.map(([k, l]) => `### ${l}\n` + ['asis', 'tobe'].map(sd => L((vi[k] || {})[sd]).map(t => `- [${sd === 'asis' ? 'เป็นอยู่' : 'อยากให้เกิด'}] ${DEPPTX.plain(T(t))}`).join('\n')).filter(Boolean).join('\n')).join('\n')); }
+  if (sid === 's2c') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ICE — ภูเขาน้ำแข็งปีที่ 2 ด้านสิ่งที่อยากให้เกิด (ใช้คัดลอกตรงตัวใน links)', LAYERS.map(([k, l]) => `### ${l}\n` + L((vi[k] || {}).tobe).map(t => `- ${DEPPTX.plain(T(t))}`).join('\n')).join('\n')); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
   const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'] }[sid] || [];
   const got = prior.filter(k => st.results[k]);
@@ -897,7 +897,7 @@ function parseAI(text) {
 }
 function vlFit(links) {
   const ice = visionIce(); const all = [];
-  LAYERS.forEach(([k]) => ['asis', 'tobe'].forEach(sd => L((ice[k] || {})[sd]).forEach(t => all.push(T(t)))));
+  LAYERS.forEach(([k]) => L((ice[k] || {}).tobe).forEach(t => all.push(T(t))));
   const out = {};
   Object.entries(links || {}).forEach(([kk, arr]) => {
     const key = DEPPTX.plain(kk).trim(); if (!key) return;
@@ -1206,9 +1206,9 @@ function vlMatch(key, ice) {
   const out = [];
   const kt = key.t.trim(); const who = WHO.find(w => kt.startsWith(w[0]) && kt.length <= w[0].length + 14);
   const man = (R('vision_y2').links || {})[kt];
-  if (man) { const out2 = []; LAYERS.forEach(([lk]) => ['tobe', 'asis'].forEach(side => L((ice[lk] || {})[side]).forEach((it, i) => { if (man.includes(T(it))) out2.push({ id: `${lk}-${side}-${i}`, sc: 1 }); }))); out2.manual = true; return out2; }
+  if (man) { const out2 = []; LAYERS.forEach(([lk]) => ['tobe'].forEach(side => L((ice[lk] || {})[side]).forEach((it, i) => { if (man.includes(T(it))) out2.push({ id: `${lk}-${side}-${i}`, sc: 1 }); }))); out2.manual = true; return out2; }
   const K = tri(key.t);
-  LAYERS.forEach(([lk]) => ['tobe', 'asis'].forEach(side => L((ice[lk] || {})[side]).forEach((it, i) => {
+  LAYERS.forEach(([lk]) => ['tobe'].forEach(side => L((ice[lk] || {})[side]).forEach((it, i) => {
     const txt = T(it); let sc = 0;
     if (who) { if (who[2].includes(lk) && who[1].test(txt.trim())) sc = 1; }
     else { const I = tri(txt); let c = 0; K.forEach(g => { if (I.has(g)) c++; }); sc = K.size ? c / Math.min(K.size, Math.max(4, I.size)) : 0; }
@@ -1226,13 +1226,13 @@ function visionLink() {
   }).join('');
   st.vl = { keys, ice };
   const col = k => '#' + DEPPTX.ZCOL[k];
-  const lay = LAYERS.map(([lk, ln]) => `<section class="vll" style="--zc:${col(lk)}"><h5>${esc(ln)}</h5><div class="vlc"><div><small>สิ่งที่เป็นอยู่</small>${L((ice[lk] || {}).asis).map((it, i) => `<div class="vli asis" id="vl-${lk}-asis-${i}" data-t="${esc(T(it))}" onclick="vlToggle(this)">${rich(it)}</div>`).join('') || '<div class="mute small">—</div>'}</div><div><small>สิ่งที่อยากให้เกิด</small>${L((ice[lk] || {}).tobe).map((it, i) => `<div class="vli" id="vl-${lk}-tobe-${i}" data-t="${esc(T(it))}" onclick="vlToggle(this)">${rich(it)}</div>`).join('') || '<div class="mute small">—</div>'}</div></div></section>`).join('');
+  const lay = LAYERS.map(([lk, ln]) => `<section class="vll" style="--zc:${col(lk)}"><h5>${esc(ln)}</h5><div class="vlc one"><div>${L((ice[lk] || {}).tobe).map((it, i) => `<div class="vli" id="vl-${lk}-tobe-${i}" data-t="${esc(T(it))}" onclick="vlToggle(this)">${rich(it)}</div>`).join('') || '<div class="mute small">—</div>'}</div></div></section>`).join('');
   const d = document.createElement('div'); d.id = 'vlov'; d.className = 'vlov';
   d.innerHTML = `<svg class="vlsvg" id="vlsvg"></svg><button class="vlx" onclick="vlClose()" title="ปิด (Esc)">✕</button>
     <div class="vlwrap"><div class="vlv"><div class="vlh">🎯 Vision 1 ปี <small>${esc(settings().school || '')}</small></div><div class="vlt">${html}</div>
       <div class="vlhint">👆 คลิกคำสำคัญในกรอบ เพื่อดูประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยง · ← → เลื่อนทีละคำ · Esc ปิด</div><div class="vlinfo" id="vlinfo"></div></div>
       <div class="vlright"><div class="vlmode"><button data-m="focus" onclick="vlMode('focus')">🎯 โหมดโฟกัส</button><button data-m="all" onclick="vlMode('all')">🧊 ดูทั้งภูเขาน้ำแข็ง</button></div>
-      <div class="vlfocus" id="vlfocus"></div><div class="vlice"><div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2</div>${lay}</div></div></div>`;
+      <div class="vlfocus" id="vlfocus"></div><div class="vlice"><div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2 · สิ่งที่อยากให้เกิด</div>${lay}</div></div></div>`;
   document.body.appendChild(d); document.body.classList.add('vlon');
   vlFitText(); requestAnimationFrame(() => d.classList.add('in'));
   st.vl.cur = -1; vlMode(localStorage.getItem('de_vlmode') || 'focus', true);
@@ -1280,7 +1280,7 @@ function vlFocus(k, m) {
   const f = $('#vlfocus'); if (!f) return;
   if (!k) { f.innerHTML = `<div class="vlfe">👈 คลิกคำสำคัญใน Vision<br><small>ประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยงจะแสดงตรงนี้</small></div>`; return; }
   const by = {}; m.forEach(x => { const [lk, sd, i] = x.id.split('-'); (by[lk] = by[lk] || []).push({ sd, t: T(((st.vl.ice[lk] || {})[sd] || [])[+i]) }); });
-  const body = LAYERS.filter(([lk]) => by[lk]).map(([lk, ln]) => `<section class="vlfs" style="--zc:#${DEPPTX.ZCOL[lk]}"><h5>${esc(ln)}</h5>${by[lk].sort((a, b) => a.sd < b.sd ? -1 : 1).map(x => `<div class="vlfi ${x.sd}"><span>${x.sd === 'asis' ? 'จาก · สิ่งที่เป็นอยู่' : 'สู่ · สิ่งที่อยากให้เกิด'}</span>${rich(x.t)}</div>`).join('')}</section>`).join('');
+  const body = LAYERS.filter(([lk]) => by[lk]).map(([lk, ln]) => `<section class="vlfs" style="--zc:#${DEPPTX.ZCOL[lk]}"><h5>${esc(ln)}</h5>${by[lk].sort((a, b) => a.sd < b.sd ? -1 : 1).map(x => `<div class="vlfi ${x.sd}">${rich(x.t)}</div>`).join('')}</section>`).join('');
   f.innerHTML = `<div class="vlfh">“${esc(k.t)}”</div>` + (body || `<div class="vlfe">ยังไม่พบประเด็นที่เชื่อมโยง<br><small>สลับไป “ดูทั้งภูเขาน้ำแข็ง” เพื่อคลิกกำหนดเองได้</small></div>`);
   f.classList.remove('fade'); void f.offsetWidth; f.classList.add('fade');
 }
