@@ -116,7 +116,7 @@
   }
   function removeNode(n) { if (n && n.parentNode) n.parentNode.removeChild(n); }
   function setXfrm(sh, x, y, w, h) {
-    const xf = elsNS(sh, A, 'xfrm')[0]; if (!xf) return;
+    const xf = elsNS(sh, A, 'xfrm')[0] || elsNS(sh, P, 'xfrm')[0]; if (!xf) return;
     const off = elsNS(xf, A, 'off')[0], ext = elsNS(xf, A, 'ext')[0];
     off.setAttribute('x', Math.round(x)); off.setAttribute('y', Math.round(y));
     ext.setAttribute('cx', Math.round(w)); ext.setAttribute('cy', Math.round(h));
@@ -230,6 +230,28 @@
     const xr = rows.map((r, ri) => ({ h: L.hs[ri], header: r.header, cells: r.cells.map((ps, ci) => ({ paras: ps, sz: r.header ? Math.min(L.sz + 1, 16) : L.sz, fill: r.header ? (hdrFill || 'C00000') : (r.fills && r.fills[ci]) || 'FFFFFF' })) }));
     append(ctx, doc, spTree(doc), tableXml(id, { x, y, w, colW, rows: xr, hdrFill }));
     return L;
+  }
+  // ข้อมูลมาก: ยืดตารางออกทางซ้าย (และลงล่างจนสุดพื้นที่) ให้อยู่ในสไลด์เดียว
+  // frame = [x, y, w, h] รวมหัวตาราง; คืนค่ากรอบใหม่ + ความกว้างคอลัมน์ + ขนาดอักษร
+  function widenTable(bodyRows, colW, frame, hdrH, o = {}) {
+    const [x0, y0, w0, h0] = frame; const right = x0 + w0;
+    const leftMin = o.leftMin ?? 250000, bottom = o.bottom ?? 6650000, want = o.want ?? 11, min = o.min ?? 7;
+    const tot = colW.reduce((a, b) => a + b, 0);
+    const share = o.share || colW.map((c, i) => i === colW.length - 1 ? 0.7 : 0.3 / Math.max(1, colW.length - 1));
+    const mk = w => { const ex = w - tot; return colW.map((c, i) => c + ex * share[i]); };
+    const rows = bodyRows.map(r => ({ cells: r.cells || r }));
+    const tryW = (w, h, m) => { const cw = mk(w); const L = layoutTable(rows, cw, w, h - hdrH, o.max || 14, m); return { cw, L }; };
+    // 1) พื้นที่เดิมพอ
+    let r = tryW(w0, h0, want); if (r.L.ok) return { x: x0, y: y0, w: w0, h: h0, colW: r.cw, L: r.L, widened: false };
+    // 2) ยืดลงล่าง แล้วค่อยยืดซ้ายทีละขั้น
+    const hMax = bottom - y0;
+    for (let w = w0; w <= right - leftMin + 1; w += 300000) {
+      r = tryW(w, hMax, want);
+      if (r.L.ok) return { x: right - w, y: y0, w, h: hMax, colW: r.cw, L: r.L, widened: w > w0 };
+    }
+    // 3) กว้างสุดแล้วยังไม่พอ ลดขนาดอักษรลงจนพอดี
+    const w = right - leftMin; r = tryW(w, hMax, min);
+    return { x: leftMin, y: y0, w, h: hMax, colW: r.cw, L: r.L, widened: true };
   }
   // แบ่งข้อมูลเป็นหลายสไลด์ตามความสูงที่ประมาณได้
   function chunkRows(body, colW, w, h, headerCells, max, min) {
@@ -456,25 +478,27 @@
       const base = await S(33);
       const fr = shapeById(base, 10); const g = getXfrm(fr);
       const cw = colWidths(tblOf(fr));
-      const H = 6500000 - g.y;
       const body = rz2.map(r => ({ cells: [[head(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], bullets(r.kpis, { bullet: false })] }));
-      const chunks = body.length ? chunkRows(body, cw, g.w, H, ['Red Zone', 'KPI'], 14, 10).map(rows => ({ rows })) : [];
+      const chunks = body.length ? [{ rows: body }] : [];
       if (kraO.length) {
         const kb = kraO.map(k => ({ cells: [[head('KRA ' + (k.kra || ''), { color: '7C3AED' })], bullets(k.kpis, { bullet: false })] }));
-        chunkRows(kb, cw, g.w, H, ['KRA', 'KPI'], 14, 10).forEach(rows => chunks.push({ rows, kra: true }));
+        chunks.push({ rows: kb, kra: true });
       }
       await perItem(ctx, pkg, 33, chunks, async (d, ch) => {
         const f = shapeById(d, 10), tbl = tblOf(f), rows = rowsOf(tbl);
         const tpl = rows[1];
         rows[0].setAttribute('h', LAYOUT.rztable.hdrH);
+        const W = widenTable(ch.rows, cw, [g.x, g.y, g.w, g.h], LAYOUT.rztable.hdrH);
+        setXfrm(f, W.x, W.y, W.w, W.h);
+        elsNS(tbl, A, 'gridCol').forEach((gc, i) => gc.setAttribute('w', Math.round(W.colW[i])));
         if (ch.kra) {
           const hc = cellsOf(rows[0]);
           setCell(ctx, d, hc[0], [{ text: 'KRA (ผู้เกี่ยวข้อง)', b: true, align: 'ctr' }], 13);
           setCell(ctx, d, hc[1], [{ text: 'KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน', b: true, align: 'ctr' }], 13);
         }
-        const Lh = layoutTable([{ header: true, cells: [[{ text: 'h' }], [{ text: 'h' }]] }, ...ch.rows.map(c => ({ cells: c.cells }))], cw, g.w, H, 14, 10);
+        const Lh = W.L;
         ch.rows.forEach((c, i) => {
-          const tr = tpl.cloneNode(true); cleanRow(tr); tr.setAttribute('h', Math.round(Lh.hs[i + 1]));
+          const tr = tpl.cloneNode(true); cleanRow(tr); tr.setAttribute('h', Math.round(Lh.hs[i]));
           cellsOf(tr).forEach((tc, ci) => setCell(ctx, d, tc, c.cells[ci], Lh.sz));
           tbl.appendChild(tr);
         });
@@ -613,6 +637,6 @@
     return pkg.zip.generateAsync({ type: deps.outType || 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   }
 
-  const api = { build, fit, needH, layoutTable, LAYOUT, tokens, plain, KCOL, monthsOf, yearsLabel, TH_M };
+  const api = { build, fit, needH, layoutTable, widenTable, LAYOUT, tokens, plain, KCOL, monthsOf, yearsLabel, TH_M };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DEPPTX = api;
 })(typeof window !== 'undefined' ? window : globalThis);

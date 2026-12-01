@@ -1052,11 +1052,20 @@ function rzSlides(d, ed) {
   const list = [H('Red Zone ปีที่ 2'), ...items.map((r, i) => ({ text: `${i + 1}. ${r.name}${r.type ? `  (${r.type})` : ''}`, b: true, color: '1F2937' }))];
   const rows = items.map((r, ri) => ({ cells: [[H(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], P(r.kpis, { bullet: false, path: ed ? `redzones_y2:items.${ri}.kpis` : null })] }));
   let h = slide('s32', items.length ? ov(DL.rzlist.box, list, { max: 22 }) : '');
-  if (rows.length) h += slide('s33', ovTable(DL.rztable.body, DL.rztable.colW, rows, { max: 14, min: 9 }));
-  if (kra.length) {
+  // ข้อมูลมาก → ยืดตารางออกทางซ้าย/ลงล่าง ให้อยู่ในสไลด์เดียว (เหมือนไฟล์ PPT)
+  const rzTable = (body, hdr, forceHdr) => {
+    const W = DEPPTX.widenTable(body, DL.rztable.colW, DL.rztable.frame, DL.rztable.hdrH);
+    if (!W.widened && !forceHdr) return ovTable(DL.rztable.body, DL.rztable.colW, body, { max: 14, min: W.L.sz });
     const f = DL.rztable.frame, b = DL.rztable.body;
-    h += slide('s33', ovTable([f[0], f[1], f[2], b[1] - f[1]], DL.rztable.colW, [{ header: true, cells: [[{ text: 'KRA (ผู้เกี่ยวข้อง)', b: true, align: 'ctr' }], [{ text: 'KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน', b: true, align: 'ctr' }]], fills: ['FBE5D6', 'DEEBF7'] }], { max: 12 })
-      + ovTable(b, DL.rztable.colW, kra.map((k, ki) => ({ cells: [[H('KRA ' + (k.kra || ''), '7C3AED')], P(k.kpis, { bullet: false, path: ed ? `redzones_y2:kra_other.${ki}.kpis` : null })] })), { max: 14, min: 9 }));
+    if (!W.widened) return ovTable([f[0], f[1], f[2], b[1] - f[1]], DL.rztable.colW, [hdr], { max: 12 }) + ovTable(b, DL.rztable.colW, body, { max: 14, min: W.L.sz });
+    const hh = DL.rztable.hdrH;
+    return ovTable([W.x, W.y, W.w, hh], W.colW, [hdr], { max: 13 }) + ovTable([W.x, W.y + hh, W.w, W.h - hh], W.colW, body, { max: W.L.sz, min: W.L.sz });
+  };
+  const hdrRz = { header: true, cells: [[{ text: 'Red Zone ใหม่/ที่ปรับ', b: true, align: 'ctr', sz: 14 }], [{ text: 'KPI นักเรียน', b: true, align: 'ctr', sz: 14 }, { text: '(ที่อยากให้เป็น)', b: true, align: 'ctr', color: 'DC2626', sz: 13 }]], fills: ['FBE5D6', 'DEEBF7'] };
+  if (rows.length) h += slide('s33', rzTable(rows, hdrRz));
+  if (kra.length) {
+    const hdrK = { header: true, cells: [[{ text: 'KRA (ผู้เกี่ยวข้อง)', b: true, align: 'ctr' }], [{ text: 'KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน', b: true, align: 'ctr' }]], fills: ['FBE5D6', 'DEEBF7'] };
+    h += slide('s33', rzTable(kra.map((k, ki) => ({ cells: [[H('KRA ' + (k.kra || ''), '7C3AED')], P(k.kpis, { bullet: false, path: ed ? `redzones_y2:kra_other.${ki}.kpis` : null })] })), hdrK, true));
   }
   return h;
 }
