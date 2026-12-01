@@ -1621,6 +1621,9 @@ async function makePPT() {
     const res = Object.assign({ _settings: settings() }, st.results);
     Object.keys(res).forEach(k => { if (k[0] !== '_' && k !== 'y1' && !hasData(res[k])) delete res[k]; });
     res._vision_ice = visionIce();
+    // ตัดป้าย "(ข้อเสนอ AI)" ที่อาจค้างอยู่ ก่อนส่งออก PPT
+    const noAI = o => typeof o === 'string' ? o.replace(/\s*[(（]\s*ข้อเสนอ\s*(?:ของ|จาก)?\s*AI\s*[)）]/gi, '').replace(/\*\*\s*\*\*/g, '') : Array.isArray(o) ? o.map(noAI) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, noAI(v)])) : o;
+    Object.keys(res).forEach(k => { if (k !== '_settings') res[k] = noAI(res[k]); });
     if (res.timeline_y2 || tlActs().length) res.timeline_y2 = tlEffective(res.timeline_y2 || {});
     const blob = await DEPPTX.build(buf, res, { JSZip, DOMParser, XMLSerializer, hideExamples: $('#hideEx').checked });
     dl(`DE ต้นน้ำ ปีที่ 2 ${settings().school || ''}.pptx`, blob);
