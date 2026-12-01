@@ -16,7 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="pptx-fill.js?v=41"></script>
-<script src="demo.js"></script>
+<script src="demo.js?v=47"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
 --g1:#fde68a;--g2:#bfdbfe;--g3:#bbf7d0;--g4:#fbcfe8;--g5:#ddd6fe;--g6:#fed7aa;--g0:#e5e7eb;--r:14px}
@@ -375,6 +375,27 @@ body.present .owntag{font-size:.65em}
 .ra-who{padding-top:8px;border-top:1px dashed #e2e8f0}.ra-cell{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed #e2e8f0}.ra-cell .note{margin:0}.ra-empty{color:#94a3b8;font-size:13px;padding:6px}
 @media(max-width:760px){.rzal{grid-template-columns:1fr}.ra-h{display:none}}
 .ra-names{font-size:12px;color:#64748b;margin-top:4px;line-height:1.4}
+.s4j .s4intro{background:#fff;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.s4xy{background:#fff;border-radius:14px;padding:10px 10px 6px 26px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.s4ylab{position:absolute;left:4px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:center;font-size:11px;color:#7c3aed;white-space:nowrap;width:0;display:flex;justify-content:center}
+.s4grid{display:grid;grid-template-columns:.7fr 1.8fr;grid-template-rows:auto auto;border-left:3px solid #0f172a;border-bottom:3px solid #0f172a;position:relative}
+.s4grid .q{position:relative;min-height:110px;padding:20px 8px 8px;border:1px dashed #cbd5e1}.s4grid .q>span{position:absolute;top:2px;left:6px;font-size:11px;color:#94a3b8}.s4grid .q em{font-style:normal;font-size:11px;color:#94a3b8;display:block;text-align:center;margin-top:16px}
+.s4grid .q1{grid-column:2;grid-row:1;border:3px solid #e11d48;border-radius:10px;background:#fff1f2;min-height:190px;display:flex;flex-direction:column;gap:6px;transition:.15s}.s4grid .q2{grid-column:1;grid-row:1}.s4grid .q3{grid-column:1;grid-row:2}.s4grid .q4{grid-column:2;grid-row:2}
+.s4grid .q1.over,.s4grid .q1.want{background:#ffe4e6;box-shadow:0 0 0 4px rgba(225,29,72,.25)}
+.s4dh{font-size:12px;font-weight:600;color:#be123c;font-family:'Kanit'}.s4ph{color:#fb7185;font-size:13px;text-align:center;margin:auto;border:2px dashed #fda4af;border-radius:10px;padding:16px 6px}
+.s4xlab{display:flex;justify-content:space-between;font-size:11px;color:#7c3aed;margin-top:3px}
+.s4pool{background:#fff;border-radius:14px;padding:10px;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.s4ph2{width:100%;font-size:12px;color:#64748b}
+.s4chip{display:flex;align-items:center;gap:6px;text-align:left;background:#fff;border:1.5px solid var(--cc);border-left:6px solid var(--cc);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;touch-action:none;user-select:none;cursor:grab;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+.s4chip small{font-size:10px;color:var(--cc);white-space:nowrap;margin-left:auto}.s4chip.tap{outline:3px solid #f59e0b;transform:scale(1.03)}.s4chip.in{width:100%;cursor:pointer;touch-action:auto;font-size:13px;padding:6px 8px}.s4chip.in small{display:none}.s4chip .s4no{background:#e11d48;color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px;flex:none}.s4chip .s4x{font-style:normal;color:#94a3b8;margin-left:4px}
+.s4chip.ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);box-shadow:0 12px 24px rgba(0,0,0,.25);max-width:70vw}
+.s4send{width:100%;margin-top:12px}.s4send:disabled{opacity:.5}
+.s4pad{margin:14px 4px 6px;transform:rotate(-.6deg);min-height:0}.s4pad textarea{min-height:110px}.s4kl{margin:4px 0 0;padding-left:18px;font-size:14px}.s4kl:empty{display:none}
+.s4sum{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:15px}.s4sum b{font-size:20px;color:var(--pri)}
+.s4rank{width:100%;border-collapse:separate;border-spacing:0 6px}.s4rank th{text-align:left;font-size:13px;color:#64748b;font-weight:500;padding:4px 10px}.s4rank td{background:#fff;padding:10px;vertical-align:top}.s4rank td:first-child{border-radius:10px 0 0 10px}.s4rank td:last-child{border-radius:0 10px 10px 0}
+.s4rank tr.top td{background:#fff1f2}.s4rk{font-family:'Kanit';font-size:22px;font-weight:600;color:#e11d48;text-align:center;width:56px}
+.s4bar{display:flex;align-items:center;gap:8px}.s4bar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#fb7185,#e11d48);min-width:3px}.s4bar b{font-size:18px}
+.s4kc{width:34%}.s4kc .note{margin:0 0 6px}.s4from{font-size:11px;color:var(--cc);border:1px solid var(--cc);border-radius:999px;padding:0 7px;white-space:nowrap}
+.s4cl{margin:0;padding-left:20px;font-size:14px}.s4ir{display:flex;gap:6px;margin-bottom:6px}.s4ir input{flex:1;min-width:0}.s4ir input.rs{flex:1.3;font-size:13px}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -688,8 +709,8 @@ const STEPS = [
     qs: ['ในแต่ละ Red Zone นักเรียนมีการเปลี่ยนแปลงอย่างไรบ้าง (เชิงปริมาณ / เชิงคุณภาพ) และสิ่งที่ยังไปไม่ถึง'],
     cats: [C('quant', 'เชิงปริมาณ', '#2563eb', { rz: 'y1' }), C('qual', 'เชิงคุณภาพ', '#16a34a', { rz: 'y1' }), C('gap', 'สิ่งที่ยังไปไม่ถึง (Gap)', '#dc2626', { rz: 'y1' })], noBoard: true },
   { id: 's4', no: '4', title: 'ภาพเป้าหมายใหม่ในปีที่ 2', time: '10.40–12.00', result: 'redzones_y2',
-    qs: ['Red Zone ที่บรรลุเป้าหมายแล้ว จะต่อยอดให้ผู้เรียนพัฒนาไปอีกขั้นอย่างไร และจะปรับ KPI อย่างไร', 'มีประเด็นใดที่ควรเพิ่มเป็น Red Zone ใหม่ และจะกำหนด KPI อย่างไร'],
-    cats: [C('extend', 'ต่อยอด/ปรับ Red Zone เดิม', '#2563eb', { rz: 'rev' }), C('new', 'เสนอ Red Zone ใหม่', '#dc2626'), C('kpi', 'KPI ที่เสนอ', '#7c3aed', { rz: 'any' })] },
+    qs: ['ใช้เครื่องมือวิเคราะห์ Red Zone (ผัง สำคัญ × เร่งด่วน) เลือก Red Zone ที่ "สำคัญมาก-เร่งด่วนมาก" ที่อยากพัฒนาให้สำเร็จภายใน 1 ปี', 'เขียน KPI ของ Red Zone ที่ตนเลือก (1 บรรทัด = 1 KPI)'],
+    cats: [C('pick', 'Red Zone ที่เลือก (สำคัญมาก-เร่งด่วนมาก)', '#dc2626'), C('kpi', 'KPI ที่เสนอ', '#7c3aed', { rz: 'any' })] },
   { id: 's5', no: '5', title: 'ออกแบบแผนการดำเนินงาน', time: '13.00–14.00', result: 'plan_y2',
     qs: ['ออกแบบกิจกรรมพัฒนานักเรียนให้บรรลุ KPI (กิจกรรมที่ทำอยู่แล้ว และกิจกรรมที่จะทำเพิ่ม)', 'วิเคราะห์ระดับคุณภาพของกิจกรรมที่ทำอยู่แล้ว ได้ผลมากน้อยแค่ไหน ต้องปรับอะไร'],
     cats: [C('act_old', 'กิจกรรมที่ทำอยู่แล้ว/ทำต่อ', '#16a34a', { rz: 'y2' }), C('act_new', 'กิจกรรมที่จะทำใหม่', '#2563eb', { rz: 'y2' }), C('quality', 'วิเคราะห์คุณภาพกิจกรรมเดิม (ระดับ 1–5)', '#f59e0b', { rz: 'y2' }), C('measure', 'การวัดประเมินผล/เครื่องมือ', '#7c3aed', { rz: 'y2' })],
@@ -753,9 +774,32 @@ function rzList(kind) {
   if (kind === 'y2') { const a = L(R('redzones_y2').items).map(r => r.name); if (a.length) return a; }
   const rv = L(y1().redzones_revised).map(r => r.name);
   if (kind === 'y1') { const o = L(y1().redzones).map(r => r.name); if (o.length) return o; }
-  if (kind === 's4') { const base = rv.length ? rv : L(y1().redzones).map(r => r.name); const nn = stepItems('s4').filter(i => i.cat === 'new' && !(i.meta || {}).reason).map(i => String(i.content).trim()).filter(Boolean); return Array.from(new Set([...base, ...nn])); }
+  if (kind === 's4') return s4Cands().map(c => c.name);
   if (kind === 'any') return Array.from(new Set([...rv, ...L(R('redzones_y2').items).map(r => r.name)]));
   return rv.length ? rv : L(y1().redzones).map(r => r.name);
+}
+
+/* ================= Step 4: เลือก Red Zone ด้วยผัง สำคัญ × เร่งด่วน ================= */
+const s4N = () => Math.max(1, Math.min(8, +settings().s4_pick || 3));
+// ตัวเลือก: (1) ร่างปรับจาก DE ปลายน้ำ (2) จากภูเขาน้ำแข็ง (ผล Master Prompt ก.)
+function s4Cands() {
+  const out = []; const add = (name, from, reason) => { name = String(name || '').trim(); if (name && !out.some(x => x.name === name)) out.push({ name, from, reason: reason || '' }); };
+  const rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones);
+  rv.forEach(r => add(r.name, 'down', r.reason || ''));
+  L(R('rz_ice').items).forEach(r => add(r.name, 'ice', r.reason));
+  return out;
+}
+const S4FROM = { down: ['ปลายน้ำ 68', '#2563eb'], ice: ['ภูเขาน้ำแข็ง', '#0891b2'] };
+// ชุดที่เลือกล่าสุดของแต่ละคน (1 คน = 1 ชุด ส่งซ้ำทับของเดิม)
+function s4Picks() {
+  const by = {}; stepItems('s4').filter(i => i.cat === 'pick').sort((a, b) => a.created_at < b.created_at ? -1 : 1).forEach(i => { const m = i.meta || {}; by[m.cid || i.id] = i; });
+  return Object.values(by);
+}
+function s4Rank() {
+  const N = s4N(), cs = s4Cands(), m = {};
+  cs.forEach(c => m[c.name] = Object.assign({}, c, { count: 0, weight: 0, who: [] }));
+  s4Picks().forEach(i => L((i.meta || {}).picks).forEach((n, k) => { if (!m[n]) m[n] = { name: n, from: '', reason: '', count: 0, weight: 0, who: [] }; m[n].count++; m[n].weight += Math.max(1, N - k); m[n].who.push(i); }));
+  return Object.values(m).sort((a, b) => (b.count - a.count) || (b.weight - a.weight));
 }
 const stepItems = (sid, all) => Array.from(st.items.values()).filter(i => i.step === sid && (all || !i.hidden)).sort((a, b) => (b.starred - a.starred) || (a.created_at < b.created_at ? -1 : 1));
 
@@ -844,12 +888,11 @@ function compose(sid) {
     case 's4': {
       const rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones);
       const u = a => uniqBy(a, x => x);
-      const items = rv.map(r => ({ name: r.name, from: r.from || '', type: byRz('extend', r.name).length || byRz('kpi', r.name).length ? 'ต่อยอด' : 'คงเดิม', kpis: [...L(r.kpis), ...u(byRz('kpi', r.name))], note: u(byRz('extend', r.name)).join(' / ') }));
-      u(by('new').map(x => String(x).trim())).filter(n => !items.some(i => i.name === n)).forEach(n => items.push({ name: n, type: 'ใหม่', kpis: u(byRz('kpi', n)), note: u(byRz('extend', n)).join(' / ') }));
-      // เรียงเลข KPI: ข้อความที่ยังไม่มีเลข → KPI 1.n.m (n = ลำดับ Red Zone)
+      const top = s4Rank().filter(r => r.count > 0).slice(0, s4N());
+      const items = top.map(r => { const old = rv.find(x => x.name === r.name); return { name: r.name, from: old ? (old.from || r.name) : '', type: old ? 'ต่อยอด' : 'ใหม่', reason: r.from === 'ice' ? r.reason : '', kpis: [...(old ? L(old.kpis) : []), ...u(byRz('kpi', r.name))], note: `ถูกเลือก ${r.count} คน` }; });
       items.forEach((it, i) => { const n = i + 1; let m = 0; const hasHead = it.kpis.some(k => /^KPI\s*\d+\.\d+(?!\.)\b/.test(k));
-        it.kpis = it.kpis.map(k => { k = String(k); if (/^KPI\s*\d/.test(k)) { const mm = k.match(/^KPI\s*\d+\.\d+\.(\d+)/); if (mm) m = Math.max(m, +mm[1]); return k; } m++; return `KPI 1.${n}.${m} ${k}`; });
-        if (!hasHead && it.type === 'ใหม่') it.kpis.unshift(`KPI 1.${n} นักเรียน${it.name.replace(/^ขาด/, 'มี')}`); });
+        it.kpis = it.kpis.filter(k => !/^KPI\s*\d+\.\d+(?![.\d])/.test(String(k))).map(k => { k = String(k).replace(/^KPI\s*\d+(?:\.\d+)+\s*/, ''); m++; return `KPI 1.${n}.${m} ${k}`; });
+        it.kpis.unshift(`KPI 1.${n} นักเรียน${it.name.replace(/^ขาด/, 'มี')}`); });
       return { items };
     }
     case 's5': {
@@ -911,7 +954,12 @@ const MP = {
 - ประเด็นภูเขาน้ำแข็งให้ "คัดลอกข้อความตรงตัว" จากรายการ ICE ด้านล่าง (ห้ามเรียบเรียงใหม่) ใช้เฉพาะด้าน "สิ่งที่อยากให้เกิด" วลีละ 1–4 ประเด็น
 - ถ้าวลีใดหาที่มาในภูเขาน้ำแข็งไม่ได้ ให้ใส่ [] และบอกในส่วนสรุปว่าวลีนั้นมาจากการ์ด/ภาพเด็กที่อยากเห็นข้อใด` },
   s4: { title: 'กำหนด Red Zone และ KPI ปีที่ 2 (ต่อยอดจากปลายน้ำ + ภูเขาน้ำแข็ง + Vision)', why: 'ต้องผนวก Red Zone ที่ร่างไว้ตอน DE ปลายน้ำ กับสิ่งที่สกัดได้จากภูเขาน้ำแข็งและ Vision แล้วเขียน KPI 2 ระดับให้ถูกรูปแบบ',
-    task: `ขั้นที่ 1 — ตั้งต้นรายการ "ต่อยอด/ปรับ Red Zone เดิม"
+    task: `ขั้นที่ 0 — ใช้ผลการเลือก Red Zone ของครู (ผัง สำคัญ × เร่งด่วน) เป็นหลัก
+- ครูแต่ละคนเลือก Red Zone ที่ "สำคัญมาก-เร่งด่วนมาก" จากรายการตัวเลือก (ดูหัวข้อ "ผลการเลือก Red Zone" ด้านล่าง) เรียงอันดับตามจำนวนคนที่เลือก
+- Red Zone ปีที่ 2 ใน items = รายการอันดับต้นตามจำนวนที่กำหนด **ตามลำดับอันดับ และใช้ชื่อตรงตัว** ห้ามเพิ่ม Red Zone นอกรายการ ห้ามสลับลำดับ
+- ข้อที่มาจาก "ร่างปรับจาก DE ปลายน้ำ" → type ต่อยอด/คงเดิม (ตัดสินตามขั้นที่ 1) · ข้อที่มาจาก "ภูเขาน้ำแข็ง" → type ใหม่ และใส่ reason จากปรากฏการณ์
+- KPI ของแต่ละ Red Zone ใช้การ์ด KPI ที่ครูเสนอ (ระบุ Red Zone ไว้แล้ว) เป็นฐาน ตามขั้นที่ 3–3.2
+ขั้นที่ 1 — ตั้งต้นรายการ "ต่อยอด/ปรับ Red Zone เดิม"
 - ใช้ Red Zone ที่ปรับหลัง DE ปลายน้ำ (redzones_revised) ทุกข้อเป็นรายการตั้งต้น ตามลำดับเดิม
 - ตัดสินแต่ละข้อจากผลการเปลี่ยนแปลง (DE ปลายน้ำ / Step 3.2) และการ์ดผู้เข้าร่วม: บรรลุแล้ว → "ต่อยอด" (ยกระดับพฤติกรรม/ค่าเป้าหมาย) · ยังไม่บรรลุ → "คงเดิม" (ปรับวิธีวัดได้)
 ขั้นที่ 2 — สกัดจากภูเขาน้ำแข็งปีที่ 2 (สิ่งที่อยากให้เกิด) และ Vision 1 ปี
@@ -990,6 +1038,7 @@ function ctxBlock(sid) {
   if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
   if (sid === 's2c') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ICE — ภูเขาน้ำแข็งปีที่ 2 ด้านสิ่งที่อยากให้เกิด (ใช้คัดลอกตรงตัวใน links)', LAYERS.map(([k, l]) => `### ${l}\n` + L((vi[k] || {}).tobe).map(t => `- ${DEPPTX.plain(T(t))}`).join('\n')).join('\n')); }
+  if (sid === 's4') { const N = s4N(); out.push(`\n## ผลการเลือก Red Zone (ผัง สำคัญ × เร่งด่วน) — ครูส่ง ${s4Picks().length} คน · คนละ ${N} เรื่อง · ใช้ ${N} อันดับแรก`, s4Rank().map((r, k) => `${k + 1}. ${r.name} [ที่มา: ${r.from === 'ice' ? 'ภูเขาน้ำแข็ง' : r.from === 'down' ? 'ร่างปรับจาก DE ปลายน้ำ 68' : '-'}] — เลือก ${r.count} คน (น้ำหนักลำดับ ${r.weight})${r.reason ? ' · ที่มา: ' + r.reason : ''}`).join('\n')); }
   if (sid === 's4') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (รายละเอียดเต็มในไฟล์โครงการ.xlsx ที่แนบ)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · เป้าหมาย: ${String(p.target || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 260)} · ติดตามประเมินผล (ข้อ 12): ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการในระบบ — ข้ามขั้นที่ 3.2 ได้)'); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
   if (sid === 's9') { const ap = R('aplan_' + FY); out.push('\n## วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ของแผนปฏิบัติการประจำปี (ชีต 8)', planText(ap.plan) || '(ยังไม่ได้นำเข้าในระบบ — อ่านจากไฟล์แผนที่แนบ)'); if (R('vision_y2').text) out.push('\n## Vision 1 ปี ของแผน DE', DEPPTX.plain(T(R('vision_y2').text))); const ps = L(ap.projects); out.push('\n## รายชื่อโครงการในแผนปฏิบัติการ (รายละเอียดเต็มอยู่ในไฟล์แนบ ชีต 7)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || 'ไม่ระบุ'}`).join('\n') : '(ยังไม่ได้นำเข้าในระบบ — ใช้ไฟล์แผนที่แนบ)'); }
@@ -1307,6 +1356,16 @@ function sortCards(xs) {
   return xs.slice().sort(by);
 }
 function setSort(k) { st.sort = k; localStorage.setItem('de_sort', k); render.force = true; render(); }
+function s4Board() {
+  const N = s4N(), rk = s4Rank(), ps = s4Picks(), mx = Math.max(1, ...rk.map(r => r.count));
+  const kp = stepItems('s4', canEdit() && st.showHidden).filter(i => i.cat === 'kpi' && (st.gfilter === 'all' || i.group_no == st.gfilter));
+  const tag = f => { const x = S4FROM[f]; return x ? `<span class="s4from" style="--cc:${x[1]}">${x[0]}</span>` : ''; };
+  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}</div>` : ''}</td>
+    <td style="width:38%"><div class="s4bar"><i style="width:${r.count / mx * 100}%"></i><b>${r.count}</b></div><div class="small mute" title="${esc(r.who.map(i => i.author || gname(i.group_no)).join(', '))}">น้ำหนักลำดับ ${r.weight}${r.who.length && !st.hideNames ? ' · ' + esc(r.who.slice(0, 4).map(i => ((i.meta || {}).anon || !i.author) ? gname(i.group_no) : i.author).join(', ')) + (r.who.length > 4 ? ` +${r.who.length - 4}` : '') : ''}</div></td>
+    <td class="s4kc">${kp.filter(i => (i.meta || {}).rz === r.name).map(noteHtml).join('') || '<span class="mute small">—</span>'}</td></tr>`).join('');
+  return `<div class="s4sum"><div><b>${ps.length}</b> คนส่งแล้ว</div><div>เลือกคนละ <b>${N}</b> เรื่อง</div><div>KPI <b>${kp.length}</b> ข้อ</div><div class="small mute">อันดับ = จำนวนคนที่เลือก (เท่ากันดูน้ำหนักลำดับ: อันดับ 1 = ${N} คะแนน …)</div></div>
+    <table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>`;
+}
 function boardView(s) {
   const its = stepItems(s.id, canEdit() && st.showHidden);
   const gs = [{ no: 'all', name: 'ทุกกลุ่ม' }, { no: 0, name: 'กลุ่มใหญ่' }, ...groups()];
@@ -1319,9 +1378,9 @@ function boardView(s) {
     <label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="small row"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
     ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}
-    ${s.id === 's4' ? `<label class="small row" title="จัดความเห็นกับ KPI ของผู้เสนอคนเดียวกันให้อยู่แถวเดียวกัน แยกตาม Red Zone"><input type="checkbox" style="width:auto" ${st.rzAlign ? 'checked' : ''} onchange="st.rzAlign=this.checked;localStorage.setItem('de_rzalign',this.checked?'1':'0');render.force=true;render()"> จัดเรียง Red Zone ตรงกับ KPI</label>` : ''}</div>
-  ${hasRz && rzAll.length ? `<div class="gf rzf noprint"><span class="small mute" style="align-self:center">📍 Red Zone:</span><button class="${rf === 'all' ? 'act' : ''}" onclick="setRzf('all')">ทั้งหมด</button>${rzAll.map((r, k) => `<button class="${rf === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setRzf(${k})"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${its.filter(i => (i.meta || {}).rz === r).length}</span></button>`).join('')}</div>` : ''}
-  ${s.id === 's4' && st.rzAlign ? rzAlignView(vis, rzAll) : `<div class="board">${s.cats.map(c => {
+    ${false ? `<label class="small row" title="จัดความเห็นกับ KPI ของผู้เสนอคนเดียวกันให้อยู่แถวเดียวกัน แยกตาม Red Zone"><input type="checkbox" style="width:auto" ${st.rzAlign ? 'checked' : ''} onchange="st.rzAlign=this.checked;localStorage.setItem('de_rzalign',this.checked?'1':'0');render.force=true;render()"> จัดเรียง Red Zone ตรงกับ KPI</label>` : ''}</div>
+  ${hasRz && rzAll.length && s.id !== 's4' ? `<div class="gf rzf noprint"><span class="small mute" style="align-self:center">📍 Red Zone:</span><button class="${rf === 'all' ? 'act' : ''}" onclick="setRzf('all')">ทั้งหมด</button>${rzAll.map((r, k) => `<button class="${rf === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setRzf(${k})"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${its.filter(i => (i.meta || {}).rz === r).length}</span></button>`).join('')}</div>` : ''}
+  ${s.id === 's4' ? s4Board() : `<div class="board">${s.cats.map(c => {
     const xs = sortCards(vis.filter(i => boardCat(i) === c.k));
     return `<div class="col" style="--cc:${c.color}"><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
   }).join('')}</div>`}`;
@@ -2365,7 +2424,7 @@ function promptView(s) {
   if (s.id === 's9') return s9PromptView();
   const p = buildPrompt(s.id);
   const nP = L(R('aplan_' + FY).projects).length;
-  return (s.id === 's4' ? `<div class="attachbar ${nP ? '' : 'warn'}"><span class="grow">📎 <b>แนบไฟล์โครงการ.xlsx ไปพร้อม Prompt</b> — ให้ AI ดูเป้าหมายโครงการที่ใช้เป็น KPI ได้ (ไม่ต้องเก็บข้อมูลซ้ำ)${nP ? ` · มี ${nP} โครงการ` : ' · ยังไม่มีโครงการในระบบ (นำเข้าได้ที่ ⚙️ ตั้งค่า หรือ Step 9) — ข้ามได้'}</span>${nP ? `<button class="pri sm" onclick="exportProjXlsx()">📥 ดาวน์โหลดไฟล์โครงการ.xlsx</button>` : `<button class="sm" onclick="openSettings()">⚙️ ไปที่ตั้งค่า</button>`}</div>` : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
+  return (s.id === 's4' ? s4IcePanel() : '') + (s.id === 's4' ? `<div class="attachbar ${nP ? '' : 'warn'}"><span class="grow">📎 <b>แนบไฟล์โครงการ.xlsx ไปพร้อม Prompt</b> — ให้ AI ดูเป้าหมายโครงการที่ใช้เป็น KPI ได้ (ไม่ต้องเก็บข้อมูลซ้ำ)${nP ? ` · มี ${nP} โครงการ` : ' · ยังไม่มีโครงการในระบบ (นำเข้าได้ที่ ⚙️ ตั้งค่า หรือ Step 9) — ข้ามได้'}</span>${nP ? `<button class="pri sm" onclick="exportProjXlsx()">📥 ดาวน์โหลดไฟล์โครงการ.xlsx</button>` : `<button class="sm" onclick="openSettings()">⚙️ ไปที่ตั้งค่า</button>`}</div>` : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
     <textarea id="promptBox" class="prompt" rows="14">${esc(p)}</textarea>
     <div class="row" style="margin-top:8px"><button class="pri" onclick="copyPrompt()">📋 คัดลอก Prompt</button>
       <a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a>
@@ -2403,6 +2462,55 @@ function s9PromptView() {
       <details class="s9det"><summary>ดู/แก้ข้อความ Prompt</summary><textarea id="promptBox" class="prompt" rows="12">${esc(p)}</textarea></details>`)}
     ${ed ? stp(4, done, 'วางคำตอบจาก AI แล้วนำเข้า', 'ได้ผลความสอดคล้อง (Step 9) ตารางโครงการ (9.1) และเครื่องมือวัด (9.2) พร้อมกัน', `<textarea id="aiPaste" rows="6" placeholder="วางคำตอบทั้งหมดจาก AI ที่นี่ (ระบบหา JSON ในคำตอบเอง)"></textarea><div class="row" style="margin-top:8px;justify-content:flex-end"><button class="pri" onclick="importAI('alignment')">⬇️ นำผลเข้า "สรุปผล"</button></div>`) : ''}
   </div>`;
+}
+// ---------- Step 4 ก.: Master Prompt สรุปภูเขาน้ำแข็ง (ปรากฏการณ์ · เป็นอยู่) → Red Zone ตัวเลือก ----------
+function icePhen() { const a = L(((R('iceberg_y2') || {}).phenomenon || {}).asis).map(t => DEPPTX.plain(T(t))); return a.length ? a : stepItems('s2b').filter(i => i.cat === 'phenomenon_asis').map(i => i.content); }
+function buildIcePrompt() {
+  const rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones);
+  return `# บทบาท
+คุณคือผู้เชี่ยวชาญการประเมินเชิงพัฒนา (DE) ช่วยทีม${settings().school || 'โรงเรียนกระดุมทองวิทยา'} เตรียม "Red Zone ตัวเลือก" สำหรับ Step 4 (ครูจะลากเลือกบนผัง สำคัญ × เร่งด่วน)
+
+# งาน
+อ่าน "ปรากฏการณ์ของนักเรียน (สิ่งที่เป็นอยู่)" จากภูเขาน้ำแข็งปีที่ 2 ด้านล่าง แล้วสรุปเป็นประเด็น Red Zone
+- เขียนชื่อแบบ Red Zone = ปัญหาพฤติกรรมของนักเรียน สั้น กระชับ ขึ้นต้นด้วย "ขาด…" หรือ "นักเรียน…" (เช่น "ขาดวินัยในการส่งงาน") ไม่เกิน 12 คำ
+- รวมปรากฏการณ์ที่ซ้ำ/ใกล้เคียงเป็นข้อเดียว ได้ 3–6 ข้อ เรียงจากที่พบบ่อย/รุนแรงก่อน
+- **ห้ามซ้ำ** กับ Red Zone ชุดที่ 1 (ร่างปรับจาก DE ปลายน้ำ) ด้านล่าง ถ้าปรากฏการณ์ตรงกับชุดที่ 1 ให้ข้าม
+- reason = ปรากฏการณ์ต้นทางที่ใช้ (คัดลอกสั้น ๆ คั่นด้วย /)
+- ห้ามแต่งข้อเท็จจริงที่ไม่มีในข้อมูล
+
+## Red Zone ชุดที่ 1 (ร่างปรับจาก DE ปลายน้ำปีงบ 68 — ห้ามซ้ำ)
+${rv.map(r => '- ' + r.name).join('\n') || '-'}
+
+## ปรากฏการณ์ของนักเรียน · สิ่งที่เป็นอยู่ (ภูเขาน้ำแข็งปีที่ 2)
+${icePhen().map(t => '- ' + t).join('\n') || '(ยังไม่มีข้อมูล — ทำ Step 2.2 ก่อน)'}
+
+# รูปแบบคำตอบ
+สรุปสั้น 2–3 บรรทัด แล้วตามด้วย JSON ใน code block \`\`\`json เพียงบล็อกเดียว:
+{"items":[{"name":"ขาด...","reason":"ปรากฏการณ์ต้นทาง / ..."}]}`;
+}
+function iceImport() {
+  try { const o = parseAI($('#icePaste').value); const items = L(o.items || o).map(x => typeof x === 'string' ? { name: x, reason: '' } : { name: String(x.name || '').trim(), reason: String(x.reason || '').trim() }).filter(x => x.name);
+    if (!items.length) return toast('ไม่พบรายการ Red Zone ใน JSON'); st.iceDraft = items; render.force = true; render(); toast('นำเข้าแล้ว — ตรวจ/แก้ แล้วกดบันทึก');
+  } catch (e) { toast(e.message); }
+}
+function iceRows() { return st.iceDraft || L(R('rz_ice').items); }
+function iceEdit(i, f, v) { st.iceDraft = JSON.parse(JSON.stringify(iceRows())); st.iceDraft[i][f] = v; }
+function iceAdd() { st.iceDraft = JSON.parse(JSON.stringify(iceRows())); st.iceDraft.push({ name: '', reason: '' }); render.force = true; render(); }
+function iceDel(i) { st.iceDraft = JSON.parse(JSON.stringify(iceRows())); st.iceDraft.splice(i, 1); render.force = true; render(); }
+async function iceSave() { const items = iceRows().map(x => ({ name: String(x.name || '').trim(), reason: String(x.reason || '').trim() })).filter(x => x.name); if (await saveResult('rz_ice', { items })) { st.iceDraft = null; render.force = true; render(); toast('บันทึกรายการ Red Zone จากภูเขาน้ำแข็งแล้ว'); } }
+function s4IcePanel() {
+  const p = buildIcePrompt(), rows = iceRows(), dirty = !!st.iceDraft, rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones), ed = canEdit();
+  return `<div class="s9wrap" style="margin-bottom:14px">
+  <section class="s9c ${L(R('rz_ice').items).length ? 'ok' : ''}"><div class="s9h"><span class="s9n">ก</span><div><h4>ก่อนระดมความคิด: เตรียม Red Zone ตัวเลือก</h4><div class="s9sub">ชุดที่ 1 ร่างปรับจาก DE ปลายน้ำ 68 (มีในระบบแล้ว) + ชุดที่ 2 สรุปจากภูเขาน้ำแข็ง ด้านปรากฏการณ์ของนักเรียน (ใช้ Master Prompt นี้)</div></div></div>
+    <div class="s9grid"><div class="s9box"><div class="s9bt" style="color:${S4FROM.down[1]}">① ร่างปรับจาก DE ปลายน้ำ 68 <span class="s9tag">${rv.length} ข้อ</span></div><ol class="s4cl">${rv.map(r => `<li>${esc(r.name)}</li>`).join('')}</ol></div>
+      <div class="s9box ${rows.length ? 'ok' : 'warn'}"><div class="s9bt" style="color:${S4FROM.ice[1]}">② จากภูเขาน้ำแข็ง (ปรากฏการณ์ · เป็นอยู่) <span class="s9tag">${rows.length} ข้อ${dirty ? ' · ยังไม่บันทึก' : ''}</span></div>
+        ${rows.map((r, i) => `<div class="s4ir">${ed ? `<input value="${esc(r.name)}" placeholder="ชื่อ Red Zone" oninput="iceEdit(${i},'name',this.value)"><input class="rs" value="${esc(r.reason)}" placeholder="ที่มา (ปรากฏการณ์)" oninput="iceEdit(${i},'reason',this.value)"><button class="sm ghost" onclick="iceDel(${i})">🗑</button>` : `<b>${esc(r.name)}</b> <span class="small mute">${esc(r.reason)}</span>`}</div>`).join('') || '<div class="s9miss">⚠️ ยังไม่มี — ใช้ Master Prompt ด้านล่าง</div>'}
+        ${ed ? `<div class="s9btns"><button class="sm ghost" onclick="iceAdd()">➕ เพิ่ม/แก้ประเด็นเอง</button><button class="sm ${dirty ? 'pri' : 'ghost'}" onclick="iceSave()">💾 บันทึกรายการ</button></div>` : ''}</div></div>
+    <details class="s9det" ${rows.length ? '' : 'open'}><summary>🤖 Master Prompt: สรุปปรากฏการณ์ภูเขาน้ำแข็งเป็น Red Zone (${icePhen().length} ปรากฏการณ์)</summary>
+      <div class="row" style="gap:8px;margin:8px 0"><button class="pri" onclick="navigator.clipboard.writeText($('#icePrompt').value).then(()=>toast('คัดลอกแล้ว'))">📋 คัดลอก Prompt</button><a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a></div>
+      <textarea id="icePrompt" class="prompt" rows="8">${esc(p)}</textarea>
+      ${ed ? `<textarea id="icePaste" rows="4" placeholder="วางคำตอบจาก AI ที่นี่" style="margin-top:8px"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="pri" onclick="iceImport()">⬇️ นำเข้ารายการ Red Zone</button></div>` : ''}</details></section>
+  <div class="s9h" style="margin:4px 0 -4px"><span class="s9n">ข</span><div><h4 style="margin:0">หลังระดมความคิด: สรุป Red Zone/KPI ปีที่ 2</h4><div class="s9sub">ใช้ผลการเลือกของครู (อันดับตามความถี่) และ KPI ที่ครูเสนอ</div></div></div></div>`;
 }
 function copyPrompt() { const t = $('#promptBox'); t.select(); navigator.clipboard.writeText(t.value).then(() => toast('คัดลอกแล้ว นำไปวางใน AI ได้เลย'), () => { document.execCommand('copy'); toast('คัดลอกแล้ว'); }); }
 function importAI(key) {
@@ -2456,6 +2564,7 @@ function openSettings() {
     <div class="row"><div class="grow">${fld('วันที่จัด', `<input id="setDate" value="${esc(s.date || '')}">`)}</div><div class="grow">${fld('สถานที่', `<input id="setVenue" value="${esc(s.venue || '')}">`)}</div></div>
     ${fld('กลุ่มย่อย (บรรทัดละ 1 กลุ่ม เช่น "กลุ่ม 1 ฝ่ายบริหาร-วิชาการ")', `<textarea id="setGroups" rows="5">${esc(groups().map(g => g.name).join('\n'))}</textarea>`)}
     ${fld('เปิดเมนู "ระดมความคิด" ในขั้นที่ปิดไว้ (ค่าเริ่มต้น: ปิด)', `<div class="row" style="gap:14px;flex-wrap:wrap">${STEPS.filter(x => x.noBoard && x.cats.length).map(x => `<label class="row small" style="gap:6px"><input type="checkbox" class="setBoard" data-s="${x.id}" style="width:auto" ${(s.board_on || {})[x.id] ? 'checked' : ''}> Step ${x.no}</label>`).join('')}</div>`)}
+    ${fld('Step 4: จำนวน Red Zone ที่ครูแต่ละคนเลือก (ลงกรอบสำคัญมาก-เร่งด่วนมาก)', `<input id="setPick" type="number" min="1" max="8" value="${s4N()}" style="width:90px">`)}
     ${fld('เปลี่ยน PIN ผู้ดำเนินการ (เว้นว่าง = ไม่เปลี่ยน)', `<input id="setPin" type="password" inputmode="numeric">`)}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="setOk">บันทึกตั้งค่า</button></div>
     <hr><h4>📂 ข้อมูลแผนปฏิบัติการ ปีงบ ${FY}</h4><p class="small mute" style="margin:2px 0 8px">ใช้ร่วมกับ Step 4 และ Step 9 — นำเข้าจากที่นี่หรือจาก Step 9 ก็แทนที่ข้อมูลชุดเดียวกัน</p><div id="setAplan">${aplanBoxes(true).html}</div>
@@ -2465,7 +2574,7 @@ function openSettings() {
     <button class="danger" onclick="hideAll()">ซ่อนการ์ดทดสอบทั้งหมด</button></div>`);
   $('#setOk').onclick = async () => {
     const names = toList($('#setGroups').value).slice(0, 10);
-    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), groups: names.map((n, i) => ({ no: i + 1, name: n })), board_on: Object.fromEntries(Array.from(document.querySelectorAll('.setBoard')).map(c => [c.dataset.s, c.checked])) };
+    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), groups: names.map((n, i) => ({ no: i + 1, name: n })), s4_pick: Math.max(1, Math.min(8, +$('#setPick').value || 3)), board_on: Object.fromEntries(Array.from(document.querySelectorAll('.setBoard')).map(c => [c.dataset.s, c.checked])) };
     if ($('#setPin').value.trim()) patch.pin_hash = await sha($('#setPin').value.trim());
     await saveSettings(patch); closeModal(); toast('บันทึกตั้งค่าแล้ว');
   };
@@ -2619,6 +2728,7 @@ function renderJoin() {
       <div class="join"><div class="panel" style="text-align:center;padding:28px 18px"><div style="font-size:46px">🎧</div><h3 class="k" style="color:var(--pri)">ขั้นนี้ไม่มีการระดมความคิดบนมือถือ</h3><p class="mute">ร่วมฟังและอภิปรายกับวิทยากรหน้าห้อง เมื่อถึงขั้นที่ต้องเขียน หน้านี้จะเปลี่ยนให้เอง</p><ol class="qs" style="text-align:left;margin-top:12px">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol></div></div>`;
     app.dataset.jsig = ''; renderDot(); return;
   }
+  if (s.id === 's4') return s4Join(app, s);
   st.jdraft = st.jdraft || {}; st.jrzs = st.jrzs || {}; st.jmon = st.jmon || {}; st.jsrz = st.jsrz || {}; st.jl = st.jl || {}; st.jq = st.jq || {}; st.jm = st.jm || {};
   if (st.jshow == null) st.jshow = localStorage.getItem('de_jshow') !== '0';
   document.querySelectorAll('.pnote textarea').forEach(t => st.jdraft[s.id + ':' + t.dataset.cat] = t.value);
@@ -2711,6 +2821,79 @@ function padScroll() {
   }
 }
 // โพสต์อิทยืดตามความยาวข้อความที่พิมพ์
+// ---------- Step 4 (มือถือ): ผัง สำคัญ × เร่งด่วน → ลาก Red Zone ลงกรอบขวาบน → เขียน KPI ----------
+function s4Mine() { return s4Picks().find(i => (i.meta || {}).cid === CID); }
+function s4Join(app, s) {
+  if (st.jshow == null) st.jshow = localStorage.getItem('de_jshow') !== '0';
+  const N = s4N(), cs = s4Cands(), mineP = s4Mine();
+  if (!st.s4sel) { st.s4sel = mineP ? L(mineP.meta.picks).filter(n => cs.some(c => c.name === n)) : []; }
+  if (!st.s4phase) st.s4phase = mineP ? 'kpi' : 'pick';
+  const kmine = stepItems('s4').filter(i => i.cat === 'kpi' && (i.meta || {}).cid === CID);
+  const sig = 's4|' + st.s4phase + '|' + st.s4sel.join('¦') + '|' + cs.map(c => c.name).join('¦') + '|' + N + '|' + (mineP ? mineP.id : '');
+  const kList = n => kmine.filter(i => i.meta.rz === n).map(i => `<li>${esc(i.content)}</li>`).join('');
+  if (app.dataset.jsig === sig && !render.force) { st.s4sel.forEach((n, k) => { const e = document.getElementById('s4k' + k); if (e) e.innerHTML = kList(n); }); renderDot(); return; }
+  render.force = false; app.dataset.jsig = sig;
+  const col = n => { const c = cs.find(x => x.name === n) || {}; return (S4FROM[c.from] || ['', '#64748b'])[1]; };
+  const chip = (c, placed, k) => `<button class="s4chip ${placed ? 'in' : ''} ${st.s4tap === c.name ? 'tap' : ''}" data-n="${esc(c.name)}" style="--cc:${(S4FROM[c.from] || ['', '#64748b'])[1]}">${placed ? `<b class="s4no">${k + 1}</b>` : ''}<span>${esc(c.name)}</span><small>${(S4FROM[c.from] || [''])[0]}</small>${placed ? '<i class="s4x">✕</i>' : ''}</button>`;
+  const head = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div><button onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button></div>`;
+  let body;
+  if (st.s4phase === 'pick') {
+    const left = cs.filter(c => !st.s4sel.includes(c.name));
+    body = `<div class="s4intro"><b>ขั้นที่ 1</b> ลาก Red Zone ที่ <b>สำคัญมาก-เร่งด่วนมาก</b> ไปวางในกรอบขวาบนให้ครบ <b>${N}</b> เรื่อง <span class="mute">(หรือแตะการ์ด แล้วแตะกรอบ)</span></div>
+      <div class="s4xy"><div class="s4ylab">สำคัญมาก ▲</div><div class="s4grid"><div class="q q2"><span>2</span><em>สำคัญมาก<br>เร่งด่วนน้อย</em></div><div class="q q1" id="s4drop"><span>1</span><div class="s4dh">สำคัญมาก · เร่งด่วนมาก <b>${st.s4sel.length}/${N}</b></div>${st.s4sel.map((n, k) => chip(cs.find(c => c.name === n) || { name: n }, true, k)).join('') || '<div class="s4ph">วาง Red Zone ที่นี่</div>'}</div><div class="q q3"><span>3</span><em>สำคัญน้อย<br>เร่งด่วนน้อย</em></div><div class="q q4"><span>4</span><em>สำคัญน้อย<br>เร่งด่วนมาก</em></div></div><div class="s4xlab"><span>เร่งด่วนน้อย</span><span>เร่งด่วนมาก ▶</span></div></div>
+      <div class="s4pool"><div class="s4ph2">Red Zone ทั้งหมด (${cs.length}) — <span style="color:${S4FROM.down[1]}">■</span> ร่างปรับจาก DE ปลายน้ำ 68 · <span style="color:${S4FROM.ice[1]}">■</span> จากภูเขาน้ำแข็ง</div>${left.map(c => chip(c, false)).join('') || '<div class="mute small">เลือกครบทุกข้อแล้ว</div>'}</div>
+      ${cs.length ? '' : '<div class="panel mute">ยังไม่มีรายการ Red Zone — รอผู้ดำเนินการเตรียมข้อมูล</div>'}
+      <button class="pstick s4send" ${st.s4sel.length === N ? '' : 'disabled'} onclick="s4Send()">${st.s4sel.length === N ? `📤 ส่ง ${N} Red Zone ที่เลือก` : `เลือกให้ครบ ${N} เรื่อง (อีก ${N - st.s4sel.length})`}</button>
+      ${mineP ? `<div class="small mute" style="text-align:center;margin-top:6px">คุณเคยส่งไว้แล้ว — ส่งใหม่จะแทนที่ชุดเดิม · <a href="#" onclick="st.s4phase='kpi';st.s4sel=null;render.force=true;render();return false">กลับไปเขียน KPI</a></div>` : ''}`;
+  } else {
+    body = `<div class="s4intro"><b>ขั้นที่ 2</b> เขียน KPI ของ Red Zone ที่คุณเลือก <span class="mute">(1 บรรทัด = 1 KPI ใส่ร้อยละ/จำนวนที่นับได้)</span><button class="sm ghost" style="float:right" onclick="st.s4phase='pick';render.force=true;render()">↩ แก้การเลือก</button></div>
+      ${st.s4sel.map((n, k) => `<div class="pnote s4pad" style="--pc:${PADS[k % PADS.length]};--ac:${col(n)}"><div class="tape"></div><div class="prz7" style="background:${col(n)}">${k + 1}. ${esc(n)}</div>
+        <textarea data-cat="s4k${k}" oninput="(st.jdraft=st.jdraft||{})['s4k:'+st.s4sel[${k}]]=this.value" placeholder="เช่น ร้อยละ 80 ของนักเรียน…\nพิมพ์ KPI ละ 1 บรรทัด">${esc((st.jdraft || {})['s4k:' + n] || '')}</textarea>
+        <button class="pstick" onclick="s4SendKpi(${k})">📌 แปะ KPI</button><ul class="s4kl" id="s4k${k}">${kList(n)}</ul></div>`).join('')}
+      ${st.me.name ? `<label class="pname" style="justify-content:center"><input type="checkbox" ${st.jshow !== false ? 'checked' : ''} onchange="setJShow(this.checked)"> 👤 แสดงชื่อ “${esc(st.me.name)}” บนโพสต์อิท</label>` : ''}`;
+  }
+  app.innerHTML = head + `<div class="join pjoin s4j"><details class="q" ${st.jqOpen === false ? '' : 'open'} ontoggle="st.jqOpen=this.open"><summary class="qn">โจทย์ (แตะเพื่อย่อ/ขยาย)</summary><ol class="qs" style="margin:6px 0 0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol></details>${body}</div>`;
+  renderDot(); if (st.s4phase === 'pick') s4Wire(); else requestAnimationFrame(padGrowAll);
+}
+function s4Place(n) { const N = s4N(); if (st.s4sel.includes(n)) return; if (st.s4sel.length >= N) return toast(`เลือกได้ ${N} เรื่อง — แตะ ✕ เพื่อเอาออกก่อน`); st.s4sel.push(n); st.s4tap = null; render.force = true; render(); }
+function s4Remove(n) { st.s4sel = st.s4sel.filter(x => x !== n); render.force = true; render(); }
+function s4Wire() {
+  const drop = $('#s4drop'); if (!drop) return;
+  drop.onclick = e => { if (e.target.closest('.s4chip')) return; if (st.s4tap) s4Place(st.s4tap); };
+  document.querySelectorAll('.s4chip').forEach(b => {
+    const n = b.dataset.n, placed = b.classList.contains('in');
+    if (placed) { b.onclick = () => s4Remove(n); return; }
+    let sx, sy, gh = null, moved = false;
+    b.onpointerdown = e => { sx = e.clientX; sy = e.clientY; moved = false; b.setPointerCapture(e.pointerId); };
+    b.onpointermove = e => { if (sx == null) return; if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return;
+      if (!moved) { moved = true; gh = b.cloneNode(true); gh.className = 's4chip ghost'; document.body.appendChild(gh); }
+      gh.style.left = e.clientX + 'px'; gh.style.top = e.clientY + 'px';
+      const r = drop.getBoundingClientRect(); drop.classList.toggle('over', e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom); e.preventDefault(); };
+    b.onpointerup = e => { const r = drop.getBoundingClientRect(); const inBox = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+      if (gh) gh.remove(); gh = null; drop.classList.remove('over'); sx = null;
+      if (moved) { if (inBox) s4Place(n); } else { st.s4tap = st.s4tap === n ? null : n; document.querySelectorAll('.s4chip').forEach(x => x.classList.toggle('tap', x.dataset.n === st.s4tap)); drop.classList.toggle('want', !!st.s4tap); } };
+    b.onpointercancel = () => { if (gh) gh.remove(); gh = null; sx = null; drop.classList.remove('over'); };
+  });
+}
+async function s4Send() {
+  const N = s4N(); if (st.s4sel.length !== N) return;
+  const meta = { cid: CID, picks: st.s4sel.slice() }; if (st.jshow === false) meta.anon = true;
+  try {
+    const old = stepItems('s4', true).filter(i => i.cat === 'pick' && (i.meta || {}).cid === CID && !i.hidden);
+    await addItems([{ step: 's4', cat: 'pick', group_no: st.me.g, author: st.me.name, content: st.s4sel.map((n, k) => `${k + 1}. ${n}`).join(' | '), meta }]);
+    old.forEach(i => patchItem(i.id, { hidden: true }));
+    if (navigator.vibrate) navigator.vibrate(30);
+    st.s4phase = 'kpi'; render.force = true; render(); toast('📤 ส่งแล้ว — เขียน KPI ของแต่ละ Red Zone ต่อได้เลย');
+  } catch (e) { }
+}
+async function s4SendKpi(k) {
+  const n = st.s4sel[k]; const ta = document.querySelector(`textarea[data-cat="s4k${k}"]`); const rows = String(ta.value || '').split('\n').map(x => x.trim()).filter(Boolean);
+  if (!rows.length) { ta.focus(); return toast('พิมพ์ KPI อย่างน้อย 1 ข้อ'); }
+  const meta = { cid: CID, rz: n }; if (st.jshow === false) meta.anon = true;
+  const note = ta.closest('.pnote'); note.classList.add('fly');
+  try { await addItems(rows.map(t => ({ step: 's4', cat: 'kpi', group_no: st.me.g, author: st.me.name, content: t, meta: Object.assign({}, meta) }))); ta.value = ''; (st.jdraft = st.jdraft || {})['s4k:' + n] = ''; toast(`📌 แปะ KPI แล้ว ${rows.length} ข้อ`); } catch (e) { }
+  setTimeout(() => { note.classList.remove('fly'); render(); }, 450);
+}
 function padGrow(ta) { if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight + 4, 150) + 'px'; }
 document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('.pnote textarea')) padGrow(e.target); });
 function padGrowAll() { document.querySelectorAll('.pnote textarea').forEach(padGrow); }
