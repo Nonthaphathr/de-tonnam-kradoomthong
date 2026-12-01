@@ -360,6 +360,11 @@ body.present .owntag{font-size:.65em}
 .stepsep::after{content:'';flex:1;height:1px;background:#e2e8f0}
 .credit{margin:18px 6px 4px;padding-top:10px;border-top:1px dashed #e2e8f0;font-size:11.5px;line-height:1.5;color:#94a3b8;text-align:center}
 .mcredit{display:none;border-top:0;margin:24px 0 8px}@media (max-width:900px){.mcredit{display:block}}body.present .credit{display:none}
+.owntg+.owntg{margin-left:6px}.srctg{margin-left:auto}.srctg+.owntg{margin-left:6px}
+.srctag{display:inline-block;font-size:.72em;font-weight:500;color:#7c2d12;background:#ffedd5;border:1px solid #fdba74;border-radius:999px;padding:0 .5em;margin-left:.25em;line-height:1.45;vertical-align:.08em;cursor:pointer;white-space:nowrap}.srctag:hover{background:#fed7aa}.srctag.none{color:#94a3b8;background:#f1f5f9;border-color:#e2e8f0;cursor:default}
+.modal.mini .box{max-width:480px}.ksrc h3{margin:0 0 8px}.ksrc .kq{background:#f8fafc;border-left:4px solid #1d4ed8;padding:8px 10px;border-radius:8px;margin-bottom:10px}
+.ksrc ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.ksrc li{display:flex;gap:10px;align-items:flex-start;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px}
+.ksrc .sic{font-size:20px;line-height:1}.ksrc .slab{font-size:13px;color:#475569}.ksrc .stx{font-size:14px;margin-top:2px}.ksrc .kwhy{margin-top:10px;font-size:14px;background:#fffbeb;border-radius:8px;padding:8px 10px}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -860,7 +865,7 @@ const SCHEMA = {
   iceberg_y2: '{"phenomenon":{"asis":["..."],"tobe":["..."]},"pattern":{"asis":[],"tobe":[]},"structure":{"asis":[],"tobe":[]},"values":{"asis":[],"tobe":[]}}',
   vision_y2: '{"text":"**นักเรียน**… **วลีสำคัญ**… **ครู**… **ผู้บริหาร**… **ชุมชนและผู้ปกครอง**…","links":{"วลีสำคัญ":["ข้อความประเด็นจากรายการ ICE (คัดลอกตรงตัว)"],"ครู":["ครู: …"]}}',
   redzone_review: '{"items":[{"redzone":"...","status":"บรรลุ|บรรลุบางส่วน|ยังไม่บรรลุ","quant":"...","qual":"...","gap":"..."}]}',
-  redzones_y2: '{"items":[{"name":"ขาด...","type":"คงเดิม|ต่อยอด|ใหม่","from":"ชื่อ Red Zone ปลายน้ำที่ต่อยอดมา (ถ้าเป็นข้อใหม่ใส่ \\"\\")","reason":"ที่มาจากภูเขาน้ำแข็ง/Vision/ผลการเปลี่ยนแปลง (สั้น)","kpis":["KPI 1.1 นักเรียน... (เชิงคุณภาพ ไม่มีตัวเลข)","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน... (วัดได้)","KPI 1.1.2 ..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}]}',
+  redzones_y2: '{"items":[{"name":"ขาด...","type":"คงเดิม|ต่อยอด|ใหม่","from":"ชื่อ Red Zone ปลายน้ำที่ต่อยอดมา (ถ้าเป็นข้อใหม่ใส่ \\"\\")","reason":"ที่มาจากภูเขาน้ำแข็ง/Vision/ผลการเปลี่ยนแปลง (สั้น)","kpis":["KPI 1.1 นักเรียน... (เชิงคุณภาพ ไม่มีตัวเลข)","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน... (วัดได้)","KPI 1.1.2 ..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}],"kpi_src":[{"kpi":"KPI 1.1.1","from":[{"type":"card|vision|iceberg|y1|project|ai","ref":"C12 หรือ P3 หรือ ชื่อชั้น (ถ้ามี)","text":"ข้อความต้นทางสั้น ๆ"}],"why":"เหตุผลที่สังเคราะห์เป็น KPI นี้ (1 บรรทัด)"}]}',
   plan_y2: '{"items":[{"redzone":"...","kpis":["..."],"activities":[{"text":"...","existing":true}],"quality":["กิจกรรม...: ระดับ 3 ..."],"measure":["..."]}]}',
   roles_y2: '{"items":[{"redzone":"...","teacher_ability":["..."],"teacher_gap":["..."],"admin":["..."],"parent":["..."]}],"summary":{"teacher":["..."],"admin":["..."],"parent":["..."]}}',
   timeline_y2: '{"rows":[{"redzone":"...","activity":"...","months":[11,12,1]}]}  (เดือนใช้เลข 11=พ.ย. 12=ธ.ค. 1=ม.ค. … 7=ก.ค.)',
@@ -911,6 +916,14 @@ const MP = {
 - การ์ดที่ซ้ำ/คล้ายกัน → รวมเป็นข้อเดียว เลือกค่าเป้าหมายที่สมเหตุสมผลที่สุด
 - ถ้าต้องเดาค่าเป้าหมายหรือกลุ่มเป้าหมายเอง ให้ต่อท้าย (ข้อเสนอ AI) เพื่อให้ทีมยืนยัน ถ้าตัวเลขมาจากการ์ดให้คงตัวเลขเดิม
 - ใช้หลักเดียวกันกับ KPI ของครู/ผู้บริหาร/ผู้ปกครอง (KPI 2.x/3.x/4.x) ทุกข้อต้องวัดได้
+ขั้นที่ 3.2 — ใช้เป้าหมายโครงการในแผนปฏิบัติการเป็น KPI (ลดการเก็บข้อมูลซ้ำซ้อน)
+- ไฟล์แนบ "ไฟล์โครงการ.xlsx" (และรายการโครงการด้านล่าง) มีโครงการรหัส P1, P2, … พร้อม เป้าหมาย (เชิงปริมาณ/เชิงคุณภาพ) และการติดตามประเมินผล (ข้อ 12)
+- ถ้ามีเป้าหมาย/ตัวชี้วัดของโครงการที่วัด**พฤติกรรมเดียวกัน**กับ KPI ของ Red Zone และกลุ่มเป้าหมายตรงกัน ให้ใช้ค่าเป้าหมายและถ้อยคำนั้นเป็น KPI 3 หลักได้เลย (ปรับถ้อยคำให้ตามรูปแบบ KPI) เพื่อให้โรงเรียนเก็บข้อมูลชุดเดียวใช้ได้ทั้งสองแผน
+- **ห้ามฝืน**: ถ้าเป้าหมายโครงการวัดคนละเรื่อง คนละกลุ่ม หรือเป็นตัวชี้วัดเชิงกิจกรรม (เช่น จำนวนครั้งที่จัด) ไม่ต้องใช้ — ไม่มีก็คือไม่มี ห้ามบิดความหมายให้เข้ากัน
+- KPI ที่ใช้เป้าหมายโครงการ ให้ระบุใน kpi_src เป็น type "project" พร้อม ref = รหัสโครงการ และ text = เป้าหมายเดิมของโครงการ
+ขั้นที่ 5 — แหล่งที่มาของ KPI (kpi_src): ทุก KPI (ทั้ง 2 หลัก 3 หลัก และ KPI 2.x–4.x) ต้องมี 1 แถว ระบุว่าสังเคราะห์จากอะไร
+- from = รายการแหล่ง แต่ละแหล่งมี type: "card" (การ์ดผู้เข้าร่วม ref = รหัสการ์ด เช่น C12) · "vision" (Vision 1 ปี) · "iceberg" (ภูเขาน้ำแข็ง ref = ชั้น) · "y1" (Red Zone/KPI ปีที่ 1 หรือผลการเปลี่ยนแปลง DE ปลายน้ำ) · "project" (ref = รหัสโครงการ P#) · "ai" (AI เสนอเอง)
+- text = ข้อความต้นทางสั้น ๆ (คัดลอกจากต้นทาง ไม่เกิน 1 บรรทัด) · why = เหตุผลที่สังเคราะห์เป็น KPI นี้ 1 บรรทัด (เช่น ปรับค่าเป้าหมายจากฐานเดิม…)
 ขั้นที่ 4 — KRA ผู้เกี่ยวข้อง: ครู (KPI 2.x) ผู้บริหาร (KPI 3.x) ผู้ปกครองและชุมชน (KPI 4.x) กลุ่มละ 1–3 KPI ที่สนับสนุน Red Zone โดยตรง
 ในส่วนสรุป: บอกว่า Red Zone ใดต่อยอด/คงเดิม/ใหม่ เพราะอะไร (1 บรรทัดต่อข้อ)` },
   s9: { title: 'เชื่อมแผน DE กับแผนปฏิบัติการปีงบ 2570 + โครงการ + เครื่องมือวัด', why: 'ต้องอ่านโครงการทั้งแผนแล้วจับคู่กับ Red Zone/KPI/กิจกรรมของ DE ให้คะแนนความสอดคล้อง และวางเครื่องมือวัด KPI ให้ผูกกับโครงการและผู้รับผิดชอบ',
@@ -963,6 +976,7 @@ function ctxBlock(sid) {
   if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
   if (sid === 's2c') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ICE — ภูเขาน้ำแข็งปีที่ 2 ด้านสิ่งที่อยากให้เกิด (ใช้คัดลอกตรงตัวใน links)', LAYERS.map(([k, l]) => `### ${l}\n` + L((vi[k] || {}).tobe).map(t => `- ${DEPPTX.plain(T(t))}`).join('\n')).join('\n')); }
+  if (sid === 's4') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (รายละเอียดเต็มในไฟล์โครงการ.xlsx ที่แนบ)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · เป้าหมาย: ${String(p.target || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 260)} · ติดตามประเมินผล (ข้อ 12): ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการในระบบ — ข้ามขั้นที่ 3.2 ได้)'); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
   if (sid === 's9') { const ap = R('aplan_' + FY); out.push('\n## วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ของแผนปฏิบัติการประจำปี (ชีต 8)', planText(ap.plan) || '(ยังไม่ได้นำเข้าในระบบ — อ่านจากไฟล์แผนที่แนบ)'); if (R('vision_y2').text) out.push('\n## Vision 1 ปี ของแผน DE', DEPPTX.plain(T(R('vision_y2').text))); const ps = L(ap.projects); out.push('\n## รายชื่อโครงการในแผนปฏิบัติการ (รายละเอียดเต็มอยู่ในไฟล์แนบ ชีต 7)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || 'ไม่ระบุ'}`).join('\n') : '(ยังไม่ได้นำเข้าในระบบ — ใช้ไฟล์แผนที่แนบ)'); }
   const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s9: ['redzones_y2', 'plan_y2'] }[sid] || [];
@@ -1133,6 +1147,29 @@ function ownStrip(o) {
     return v;
   };
   walk(o); return map;
+}
+// ---- แหล่งที่มาของ KPI (Step 4) ----
+st.showSrc = localStorage.getItem('de_kpisrc') === '1';
+const SRC_T = { card: ['🗂', 'การ์ดผู้เข้าร่วม'], vision: ['🎯', 'Vision 1 ปี'], iceberg: ['🧊', 'ภูเขาน้ำแข็ง'], y1: ['📂', 'ข้อมูลปีที่ 1 / DE ปลายน้ำ'], project: ['📁', 'โครงการในแผนปฏิบัติการ'], ai: ['🤖', 'AI เสนอ'] };
+function srcToggle() { return `<label class="owntg srctg noprint" title="แสดงว่า KPI แต่ละข้อสังเคราะห์จากอะไร"><input type="checkbox" ${st.showSrc ? 'checked' : ''} onchange="setSrc(this.checked)"><span>📚 แสดงแหล่งที่มา KPI</span></label>`; }
+function setSrc(v) { st.showSrc = v; localStorage.setItem('de_kpisrc', v ? '1' : '0'); render.force = true; render(); }
+const kpiCode = t => (DEPPTX.plain(T(t)).match(/^\s*KPI\s*(\d+(?:\.\d+)+)/i) || [])[1] || '';
+function kpiSrcData() { const d = st.editing && st.draftKey === 'redzones_y2' && st.draft ? st.draft : st.results.redzones_y2; return L(d && d.kpi_src); }
+function kpiSrcOf(code) { return kpiSrcData().find(x => kpiCode(x.kpi) === code); }
+function srcTag(t) {
+  if ((st._ownStep || st.step) !== 's4') return ''; const c = kpiCode(t); if (!c) return '';
+  const x = kpiSrcOf(c);
+  if (!x) return kpiSrcData().length ? ` <span class="srctag none" title="ไม่มีข้อมูลแหล่งที่มา">📚 —</span>` : '';
+  const ty = Array.from(new Set(L(x.from).map(f => (SRC_T[f.type] || SRC_T.ai)[0])));
+  return ` <span class="srctag" role="button" onclick="event.stopPropagation();kpiSrcModal('${c}')" title="ดูแหล่งที่มาของ KPI ${c}">📚 ${ty.join('')}</span>`;
+}
+function kpiSrcModal(code) {
+  const x = kpiSrcOf(code); if (!x) return; const its = stepItems('s4'), ps = L(R('aplan_' + FY).projects);
+  const row = f => { const [ic, lab] = SRC_T[f.type] || SRC_T.ai; let ref = esc(f.ref || ''), body = esc(f.text || '');
+    if (f.type === 'card') { const ids = String(f.ref || '').match(/C[0-9a-z]+/gi) || []; const cs = ids.map(id => its.find(i => cardCode(i) === id)).filter(Boolean); if (cs.length) { ref = cs.map(i => esc(((i.meta || {}).anon || !i.author ? '' : i.author + ' · ') + gname(i.group_no))).join(', '); if (!body) body = cs.map(i => esc(i.content)).join('<br>'); } }
+    if (f.type === 'project') { const m = /P(\d+)/i.exec(f.ref || ''); const p = m && ps[+m[1] - 1]; if (p) { ref = esc(p.name); if (!body) body = esc(p.target || ''); } }
+    return `<li><span class="sic">${ic}</span><div><div class="slab">${lab}${ref ? ` · <b>${ref}</b>` : ''}</div>${body ? `<div class="stx">${body}</div>` : ''}</div></li>`; };
+  modal(`<div class="ksrc"><h3>📚 ที่มาของ KPI ${esc(code)}</h3><div class="kq">${rich((() => { const d = st.editing && st.draftKey === 'redzones_y2' && st.draft ? st.draft : st.results.redzones_y2 || {}; return [...L(d.items), ...L(d.kra_other)].flatMap(r => L(r.kpis)).find(k => kpiCode(k) === code) || x.kpi; })(), { own: false })}</div><ul>${L(x.from).map(row).join('') || '<li class="mute">ไม่ระบุ</li>'}</ul>${x.why ? `<div class="kwhy">💡 ${esc(x.why)}</div>` : ''}<div class="row" style="justify-content:flex-end;margin-top:10px"><button onclick="closeModal()">ปิด</button></div></div>`, 'mini');
 }
 function setOwners(v) { st.showOwners = v; localStorage.setItem('de_owners', v ? '1' : '0'); render.force = true; render(); }
 const ownNorm = t => DEPPTX.plain(T(t)).replace(/\(ข้อเสนอ AI\)/g, '').replace(/[\s"'“”‘’()\[\]{}.,:;!?…\-–—•*/|]+/g, '').toLowerCase();
@@ -1351,7 +1388,7 @@ function resultView(s) {
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="guardNav(()=>{render.force=true;render()})">ยกเลิก</button>`
       : `${viewToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' && boardOn(STEP[st.step]) && STEP[st.step].cats.length ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
-    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span>${data ? ownToggle() : ''}</div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}<span class="grow"></span>${ownToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}</div>` : '');
+    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span>${data && key === 'redzones_y2' ? srcToggle() : ''}${data ? ownToggle() : ''}</div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}<span class="grow"></span>${key === 'redzones_y2' ? srcToggle() : ''}${ownToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}</div>` : '');
   if (st.editing) return tools + `<div class="savebar noprint"><span class="sbt">✏️ กำลังแก้ไขผลสรุป · Step ${s.no}</span><button class="ghost" onclick="guardNav(()=>{render.force=true;render()})">ยกเลิก</button><button class="pri big" onclick="saveDraft()">💾 บันทึกผลสรุป</button></div>` + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">✏️ ชี้ที่ข้อความบนสไลด์แล้วกด <b>แก้ไข / ลบ</b> ได้ทันที — หน้าตาเดียวกับไฟล์ PPT · เสร็จแล้วกด 💾 บันทึกผลสรุป</div><div id="preview">${show(key, st.draft || {})}</div></div><details class="edform" ${st.formOpen ? 'open' : ''} ontoggle="st.formOpen=this.open"><summary>📝 แบบฟอร์มแก้ไขทั้งหมด (เพิ่ม/ลบ/เรียงรายการ หรือกรอกช่องที่ยังว่าง)</summary><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div></details>`;
   if (key === 'projects_y2') return tools + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — ไปที่ <b>Step 9 › Master Prompt</b> นำเข้าไฟล์แผนปฏิบัติการ ส่งออก .xlsx แนบให้ AI แล้วนำผลเข้า (หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง)</div>`) + (data ? projView(data) : '');
   if (key === 'tools_y2') { const d = data || compose('s9b'); return tools + (data ? '' : `<div class="small mute" style="margin-bottom:8px">ร่างจากข้อมูล Step 4–5 และโครงการที่เลือกใน 9.1 (ยังไม่บันทึก) — แก้ไขแล้วกดบันทึก หรือนำผลจาก Master Prompt ของ Step 9</div>`) + toolView(d, !!data); }
@@ -1362,7 +1399,7 @@ function resultView(s) {
 /* ---- ภาพผลลัพธ์บนพื้นหลังสไลด์ต้นแบบ (ตำแหน่งเดียวกับไฟล์ PPT) ---- */
 const DL = DEPPTX.LAYOUT, SW = 12192000, SH = 6858000;
 const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
-function rich(t, o = {}) { return richBase(t, o) + (st.showOwners && o.own !== false ? ownerTag(t) : ''); }
+function rich(t, o = {}) { return richBase(t, o) + (st.showSrc && o.own !== false ? srcTag(t) : '') + (st.showOwners && o.own !== false ? ownerTag(t) : ''); }
 function richBase(t, o = {}) { return DEPPTX.tokens(T(t), o).map(g => g.k === 'col' ? `<span class="${g.hl ? 'k-hl' : ''}" style="color:#${g.color};${g.b ? 'font-weight:600' : ''}">${esc(g.t)}</span>` : g.k ? `<span class="k-${g.k}${g.k === 'hl' && g.b ? ' k-mark' : ''}">${esc(g.t)}</span>` : esc(g.t)).join(''); }
 // o.path = 'key:path.to.array' → ทำให้แต่ละข้อแก้/ลบได้จากหน้าสไลด์ (ชี้เมาส์)
 const P = (list, o = {}) => { const raw = Array.isArray(list) ? list : []; const out = []; raw.forEach((t, idx) => { if (t == null || String(T(t)).trim() === '') return; out.push({ text: T(t), bullet: o.bullet !== false, existing: !!(t && t.existing), who: o.who, path: o.path ? o.path + '.' + idx : null }); }); return out; };
@@ -1536,28 +1573,28 @@ async function aplanImport(files, append, mode) {
     data.projects.forEach((p, i) => p.no = String(i + 1));
     await saveResult('aplan_' + FY, data); toast(`นำเข้าแล้ว ${data.projects.length} โครงการ${data.plan.vision ? ' · มีวิสัยทัศน์' : ''}${L(data.plan.strategies).length ? ` · ยุทธศาสตร์ ${L(data.plan.strategies).length}` : ''}`);
   } catch (e) { console.error(e); toast('อ่านไฟล์ไม่สำเร็จ: ' + e.message); }
-  bClose(); render.force = true; render();
+  bClose(); render.force = true; render(); refreshAplanUI();
 }
-function apView(i) {
+function apView(i, back) {
   const p = L(R('aplan_' + FY).projects)[i]; if (!p) return;
   modal(`<h3>📁 ${esc(p.name)}</h3><div class="small mute">จากไฟล์: ${esc(p.src || '')}</div>${AP_F.slice(2).map(([k, l]) => `<div class="fld"><label>${l}</label><div class="apv">${esc(p[k] || '—').replace(/\n/g, '<br>')}</div></div>`).join('')}
-    <div class="row" style="justify-content:flex-end"><button onclick="closeModal()">ปิด</button></div>`, 'wide');
+    <div class="row" style="justify-content:flex-end"><button onclick="${back ? 'openSettings()' : 'closeModal()'}">${back ? '← กลับไปตั้งค่า' : 'ปิด'}</button></div>`, 'wide');
 }
-function apPlanEdit() {
+function apPlanEdit(back) {
   const a = R('aplan_' + FY), p = a.plan || planBlank();
   const sg = L(p.strategies).map(x => x.name + (L(x.tactics).length ? '\n' + L(x.tactics).map(t => '- ' + t).join('\n') : '')).join('\n');
   modal(`<h3>🎯 วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ของแผนปฏิบัติการปีงบ ${FY}</h3>
     ${fld('วิสัยทัศน์ (จำเป็น — ใช้เทียบข้อ 1)', `<textarea id="apV" rows="3">${esc(p.vision)}</textarea>`)}
     <div class="row"><div class="grow">${fld('พันธกิจ', `<textarea id="apM" rows="3">${esc(p.mission)}</textarea>`)}</div><div class="grow">${fld('เป้าประสงค์', `<textarea id="apG" rows="3">${esc(p.goals)}</textarea>`)}</div></div>
     ${fld('ยุทธศาสตร์และกลยุทธ์ (ใช้เทียบข้อ 2) — บรรทัดที่ขึ้นต้นด้วย - คือกลยุทธ์ของยุทธศาสตร์ด้านบน', `<textarea id="apS" rows="9" placeholder="ยุทธศาสตร์ที่ 1 …\n- กลยุทธ์ที่ 1.1 …\n- กลยุทธ์ที่ 1.2 …\nยุทธศาสตร์ที่ 2 …">${esc(sg)}</textarea>`)}
-    <div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="apSave">💾 บันทึก</button></div>`, 'wide');
+    <div class="row" style="justify-content:flex-end"><button class="ghost" onclick="${back ? 'openSettings()' : 'closeModal()'}">ยกเลิก</button><button class="pri" id="apSave">💾 บันทึก</button></div>`, 'wide');
   $('#apSave').onclick = async () => {
     const st2 = []; $('#apS').value.split('\n').map(x => x.trim()).filter(Boolean).forEach(l => { if (/^[-•*]/.test(l) || /^กลยุทธ/.test(l)) { if (!st2.length) st2.push({ name: '', tactics: [] }); st2[st2.length - 1].tactics.push(l.replace(/^[-•*]\s*/, '')); } else st2.push({ name: l, tactics: [] }); });
     const d = JSON.parse(JSON.stringify(a.projects || a.raw ? a : { files: [], projects: [], raw: [] })); d.plan = { vision: $('#apV').value.trim(), mission: $('#apM').value.trim(), goals: $('#apG').value.trim(), strategies: st2 }; d.at = new Date().toISOString();
-    if (await saveResult('aplan_' + FY, d)) { closeModal(); render.force = true; render(); toast('บันทึกข้อมูลแผนแล้ว'); }
+    if (await saveResult('aplan_' + FY, d)) { closeModal(); render.force = true; render(); toast('บันทึกข้อมูลแผนแล้ว'); if (back) openSettings(); }
   };
 }
-async function apClear() { if (!confirm('ล้างข้อมูลแผนปฏิบัติการที่นำเข้าไว้?')) return; await saveResult('aplan_' + FY, {}); render.force = true; render(); }
+async function apClear() { if (!confirm('ล้างข้อมูลโครงการที่นำเข้าไว้? (วิสัยทัศน์/ยุทธศาสตร์ยังอยู่)')) return; const a = R('aplan_' + FY); await saveResult('aplan_' + FY, { files: [], projects: [], raw: [], plan: a.plan || planBlank(), at: new Date().toISOString() }); render.force = true; render(); refreshAplanUI(); }
 function aplanPanel() {
   const a = R('aplan_' + FY); const ps = L(a.projects); const has = ps.length || L(a.raw).length;
   const miss = k => ps.filter(p => !p[k]).length;
@@ -1576,6 +1613,16 @@ function aplanPanel() {
         <div class="small mute">แผน DE (.pdf) = ผลสรุปจาก Step 8 ไม่รวมข้อมูล DE เดิม (Step 3.1–3.2) · ในหน้าต่างพิมพ์เลือก “บันทึกเป็น PDF”</div></li>
       <li><b>คัดลอก Master Prompt ด้านล่าง</b> ไปวางใน AI พร้อม<b>แนบไฟล์ .pdf และ .xlsx</b> จากข้อ 2</li>
       <li><b>วางคำตอบจาก AI</b> ที่ช่องด้านล่าง แล้วกดนำเข้า — ได้ผลความสอดคล้อง (Step 9) ตารางโครงการ (9.1) และเครื่องมือวัด (9.2) พร้อมกัน</li></ol></div>`;
+}
+async function exportProjXlsx() {
+  const a = R('aplan_' + FY), ps = L(a.projects); if (!ps.length) return toast('ยังไม่มีโครงการในระบบ — นำเข้าที่ ⚙️ ตั้งค่า หรือ Step 9');
+  bOverlay('กำลังสร้างไฟล์โครงการ.xlsx…'); try {
+    const X = await loadLib(XLSX_URL, 'XLSX'); const wb = X.utils.book_new();
+    const ws = X.utils.aoa_to_sheet([['รหัส', ...AP_F.slice(1).map(f => f[1])], ...ps.map((p, i) => ['P' + (i + 1), ...AP_F.slice(1).map(([k]) => p[k] || '')])]); ws['!cols'] = [7, 40, 22, 26, 26, 45, 45, 45, 45, 45, 45].map(w => ({ wch: w }));
+    X.utils.book_append_sheet(wb, ws, 'โครงการ ปีงบ ' + FY);
+    const pl = a.plan || {}; if (pl.vision || L(pl.strategies).length) { const w2 = X.utils.aoa_to_sheet([['หัวข้อ', 'ข้อความ'], ['วิสัยทัศน์', pl.vision || ''], ['พันธกิจ', pl.mission || ''], ['เป้าประสงค์', pl.goals || ''], [], ['ยุทธศาสตร์', 'กลยุทธ์'], ...L(pl.strategies).flatMap(x => (L(x.tactics).length ? L(x.tactics) : ['']).map((t, j) => [j ? '' : x.name, t]))]); w2['!cols'] = [{ wch: 40 }, { wch: 100 }]; X.utils.book_append_sheet(wb, w2, 'วิสัยทัศน์-ยุทธศาสตร์'); }
+    dl(`ไฟล์โครงการ ปีงบ ${FY}.xlsx`, new Blob([X.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); toast('ดาวน์โหลดแล้ว — แนบไฟล์นี้ไปพร้อม Master Prompt');
+  } catch (e) { toast(e.message); } bClose();
 }
 async function exportPlanXlsx() {
   bOverlay('กำลังสร้างไฟล์ .xlsx…'); try {
@@ -2089,9 +2136,9 @@ async function exportDEPdf() {
   const ks = DE_PDF_KEYS.filter(k => hasData(st.results[k]));
   if (!ks.length) return toast('ยังไม่มีผลสรุปสำหรับทำแผน DE');
   bOverlay('กำลังเตรียมแผน DE (.pdf)…', ks.length + ' ส่วน');
-  const sv = st.view, ul = st.unlocked, so = st.showOwners; st.view = 'slide'; st.unlocked = false; st.showOwners = false; st._gantt = true;
+  const sv = st.view, ul = st.unlocked, so = st.showOwners; st.view = 'slide'; st.unlocked = false; st.showOwners = false; st._gantt = true; const sS = st.showSrc; st.showSrc = false;
   let html = '';
-  try { html = ks.map(k => visual(k, JSON.parse(JSON.stringify(st.results[k])))).join(''); } finally { st.unlocked = ul; st.view = sv; st.showOwners = so; st._gantt = false; }
+  try { html = ks.map(k => visual(k, JSON.parse(JSON.stringify(st.results[k])))).join(''); } finally { st.unlocked = ul; st.view = sv; st.showOwners = so; st._gantt = false; st.showSrc = sS; }
   const sc = settings().school || 'โรงเรียนกระดุมทองวิทยา';
   const cover = `<div class="slide pdfcover"><div><div class="pc1">แผนพัฒนาผู้เรียนด้วยกระบวนการ DE ช่วงต้นน้ำ ปีที่ 2</div><div class="pc2">${esc(sc)}</div><div class="pc3">ปีการศึกษา/ปีงบประมาณ ${FY}</div>${R('vision_y2').text ? `<div class="pc4">${rich(R('vision_y2').text)}</div>` : ''}</div></div>`;
   let box = $('#pdfx'); if (box) box.remove(); box = document.createElement('div'); box.id = 'pdfx'; box.innerHTML = cover + html; document.body.appendChild(box);
@@ -2282,7 +2329,8 @@ function promptView(s) {
   if (!m) return '<div class="panel mute">ขั้นนี้ไม่ต้องใช้ Master Prompt</div>';
   if (s.id === 's9') return s9PromptView();
   const p = buildPrompt(s.id);
-  return (s.id === 's9' ? aplanPanel() : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
+  const nP = L(R('aplan_' + FY).projects).length;
+  return (s.id === 's4' ? `<div class="attachbar ${nP ? '' : 'warn'}"><span class="grow">📎 <b>แนบไฟล์โครงการ.xlsx ไปพร้อม Prompt</b> — ให้ AI ดูเป้าหมายโครงการที่ใช้เป็น KPI ได้ (ไม่ต้องเก็บข้อมูลซ้ำ)${nP ? ` · มี ${nP} โครงการ` : ' · ยังไม่มีโครงการในระบบ (นำเข้าได้ที่ ⚙️ ตั้งค่า หรือ Step 9) — ข้ามได้'}</span>${nP ? `<button class="pri sm" onclick="exportProjXlsx()">📥 ดาวน์โหลดไฟล์โครงการ.xlsx</button>` : `<button class="sm" onclick="openSettings()">⚙️ ไปที่ตั้งค่า</button>`}</div>` : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
     <textarea id="promptBox" class="prompt" rows="14">${esc(p)}</textarea>
     <div class="row" style="margin-top:8px"><button class="pri" onclick="copyPrompt()">📋 คัดลอก Prompt</button>
       <a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a>
@@ -2292,24 +2340,29 @@ function promptView(s) {
       <div class="row" style="margin-top:8px"><button class="pri" onclick="importAI('${key}')">⬇️ นำผลเข้า "สรุปผล" (ดูตัวอย่างบนสไลด์ก่อนบันทึก)</button></div></div>` : ''}`;
 }
 // ---- Step 9: หน้า Master Prompt แบบ 4 ขั้น ----
-function s9PromptView() {
+function aplanBoxes(set) {
   const a = R('aplan_' + FY), ps = L(a.projects), raw = L(a.raw), pl = a.plan || {}, ed = canEdit();
   const ns = L(pl.strategies).length, nt = L(pl.strategies).reduce((n, x) => n + L(x.tactics).length, 0);
-  const okPlan = !!pl.vision && ns > 0, okProj = ps.length > 0, done = hasData(st.results.alignment);
-  const p = buildPrompt('s9'); const miss = ps.filter(x => !x.owner).length;
-  const up = (label, fn, cls = '') => `<label class="btnlike ${cls}">${label}<input type="file" multiple accept=".xlsx,.xls,.csv,.ods,.docx,.pdf,.txt" style="display:none" onchange="${fn}"></label>`;
-  const stp = (n, ok, title, sub, body) => `<section class="s9c ${ok ? 'ok' : ''}"><div class="s9h"><span class="s9n">${ok ? '✓' : n}</span><div><h4>${title}</h4>${sub ? `<div class="s9sub">${sub}</div>` : ''}</div></div><div class="s9b">${body}</div></section>`;
+  const okPlan = !!pl.vision && ns > 0, okProj = ps.length > 0; const miss = ps.filter(x => !x.owner).length; const bk = set ? 'true' : 'false';
   const planBox = `<div class="s9box ${okPlan ? 'ok' : 'warn'}"><div class="s9bt">🎯 วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ <span class="s9tag">ใช้เทียบข้อ 1–2</span></div>
       <div class="s9st">${pl.vision ? `<div class="s9v">“${esc(pl.vision)}”</div>` : '<div class="s9miss">⚠️ ยังไม่มีวิสัยทัศน์</div>'}<div class="small">${ns ? `ยุทธศาสตร์ <b>${ns}</b> · กลยุทธ์ <b>${nt}</b>` : '<span class="s9miss">⚠️ ยังไม่มียุทธศาสตร์/กลยุทธ์</span>'}</div></div>
-      <div class="s9btns"><button class="sm ghost" onclick="aplanTemplate('plan')">📄 Template .xlsx</button>${ed ? up('📤 นำเข้า', "aplanImport(this.files,false,'plan')", 'sm pri') + `<button class="sm ghost" onclick="apPlanEdit()">✏️ กรอกเอง</button>` : ''}</div>
+      <div class="s9btns"><button class="sm ghost" onclick="aplanTemplate('plan')">📄 Template .xlsx</button>${ed ? up('📤 นำเข้า (แทนที่)', "aplanImport(this.files,false,'plan')", 'sm pri') + `<button class="sm ghost" onclick="apPlanEdit(${bk})">✏️ กรอกเอง</button>` : ''}</div>
       <div class="s9hint">นำเข้าได้ทั้ง template .xlsx หรือไฟล์เล่มแผนปฏิบัติการ .docx/.pdf (ระบบดึงวิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ให้เอง)</div></div>`;
-  const projBox = `<div class="s9box ${okProj ? 'ok' : 'warn'}"><div class="s9bt">📁 โครงการ ปีงบ ${FY} <span class="s9tag">ใช้เทียบข้อ 3 และ Step 9.1–9.2</span></div>
+  const projBox = `<div class="s9box ${okProj ? 'ok' : 'warn'}"><div class="s9bt">📁 โครงการ ปีงบ ${FY} <span class="s9tag">ใช้ใน Step 4 · 9 · 9.1–9.2</span></div>
       <div class="s9st">${okProj ? `<div><b style="font-size:20px">${ps.length}</b> โครงการ${miss ? ` · <span class="s9miss">⚠️ ไม่มีผู้รับผิดชอบ ${miss}</span>` : ''}</div>` : '<div class="s9miss">⚠️ ยังไม่มีโครงการ</div>'}${raw.length ? `<div class="small mute">📎 ไฟล์ประกอบ ${raw.length} ไฟล์ (แนบใน .xlsx ให้ AI)</div>` : ''}</div>
-      <div class="s9btns"><button class="sm ghost" onclick="aplanTemplate('proj')">📄 Template .xlsx</button>${ed ? up('📤 นำเข้า', 'aplanImport(this.files,false)', 'sm pri') + (okProj ? up('➕ เพิ่มไฟล์', 'aplanImport(this.files,true)', 'sm ghost') + `<button class="sm ghost" onclick="apClear()">🗑 ล้าง</button>` : '') : ''}</div>
+      <div class="s9btns"><button class="sm ghost" onclick="aplanTemplate('proj')">📄 Template .xlsx</button>${ed ? up('📤 นำเข้า (แทนที่)', 'aplanImport(this.files,false)', 'sm pri') + (okProj ? up('➕ เพิ่มไฟล์', 'aplanImport(this.files,true)', 'sm ghost') + `<button class="sm ghost" onclick="exportProjXlsx()">📥 ไฟล์โครงการ.xlsx</button><button class="sm ghost" onclick="apClear()">🗑 ล้าง</button>` : '') : ''}</div>
       <div class="s9hint">template .xlsx (1 แถว = 1 โครงการ) หรือเอกสารโครงการ .docx/.pdf หลายไฟล์พร้อมกัน</div></div>`;
-  const projTbl = ps.length ? `<details class="s9det"><summary>ดูรายชื่อโครงการ (${ps.length}) — คลิกแถวเพื่อดูรายละเอียด</summary><div class="aptbl"><table><thead><tr><th>#</th><th>ชื่อโครงการ</th><th>ผู้รับผิดชอบ</th><th>ข้อมูลที่ได้</th></tr></thead><tbody>${ps.map((x, i) => `<tr onclick="apView(${i})"><td>${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.owner || '—')}</td><td class="small">${['rationale', 'objective', 'target', 'method', 'budget', 'eval'].map(k => `<span class="apk ${x[k] ? 'ok' : ''}">${{ rationale: 'ข้อ 3', objective: 'วัตถุฯ', target: 'เป้าหมาย', method: 'ข้อ 7', budget: 'งบฯ', eval: 'ประเมินผล' }[k]}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div></details>` : '';
+  const projTbl = ps.length ? `<details class="s9det"><summary>ดูรายชื่อโครงการ (${ps.length}) — คลิกแถวเพื่อดูรายละเอียด</summary><div class="aptbl"><table><thead><tr><th>#</th><th>ชื่อโครงการ</th><th>ผู้รับผิดชอบ</th><th>ข้อมูลที่ได้</th></tr></thead><tbody>${ps.map((x, i) => `<tr onclick="apView(${i},${bk})"><td>${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.owner || '—')}</td><td class="small">${['rationale', 'objective', 'target', 'method', 'budget', 'eval'].map(k => `<span class="apk ${x[k] ? 'ok' : ''}">${{ rationale: 'ข้อ 3', objective: 'วัตถุฯ', target: 'เป้าหมาย', method: 'ข้อ 7', budget: 'งบฯ', eval: 'ประเมินผล' }[k]}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div></details>` : '';
+  return { html: `<div class="s9grid">${planBox}${projBox}</div>${projTbl}`, ok: okPlan && okProj };
+}
+const up = (label, fn, cls = '') => `<label class="btnlike ${cls}">${label}<input type="file" multiple accept=".xlsx,.xls,.csv,.ods,.docx,.pdf,.txt" style="display:none" onchange="${fn}"></label>`;
+function refreshAplanUI() { const b = $('#setAplan'); if (b) b.innerHTML = aplanBoxes(true).html; }
+function s9PromptView() {
+  const ed = canEdit(), done = hasData(st.results.alignment); const AB = aplanBoxes(false);
+  const p = buildPrompt('s9');
+  const stp = (n, ok, title, sub, body) => `<section class="s9c ${ok ? 'ok' : ''}"><div class="s9h"><span class="s9n">${ok ? '✓' : n}</span><div><h4>${title}</h4>${sub ? `<div class="s9sub">${sub}</div>` : ''}</div></div><div class="s9b">${body}</div></section>`;
   return `<div class="s9wrap">
-    ${stp(1, okPlan && okProj, 'นำเข้าข้อมูลแผนปฏิบัติการ ปีงบ ' + FY, 'ต้องมีทั้ง 2 ส่วน เพื่อให้ AI เทียบความสอดคล้องได้ครบ', `<div class="s9grid">${planBox}${projBox}</div>${projTbl}`)}
+    ${stp(1, AB.ok, 'นำเข้าข้อมูลแผนปฏิบัติการ ปีงบ ' + FY, 'ต้องมีทั้ง 2 ส่วน เพื่อให้ AI เทียบความสอดคล้องได้ครบ · ใช้ข้อมูลชุดเดียวกับ ⚙️ ตั้งค่า', `<div id="s9Aplan">${AB.html}</div>`)}
     ${stp(2, false, 'ส่งออกไฟล์แนบให้ AI', 'ดาวน์โหลดทั้ง 2 ไฟล์', `<div class="s9grid"><button class="s9big" onclick="exportDEPdf()"><span>📕</span><b>แผน DE (.pdf)</b><small>ผลสรุป Step 8 ไม่รวม Step 3.1–3.2 · เลือก “บันทึกเป็น PDF”</small></button><button class="s9big" onclick="exportPlanXlsx()"><span>📊</span><b>ข้อมูลแผน DE + แผนปฏิบัติการ (.xlsx)</b><small>Red Zone/KPI แผนกิจกรรม Timeline วิสัยทัศน์ ยุทธศาสตร์ โครงการ</small></button></div>`)}
     ${stp(3, false, 'คัดลอก Master Prompt ไปวางใน AI', 'แนบไฟล์ .pdf และ .xlsx จากขั้นที่ 2 ไปด้วย', `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="pri" onclick="copyPrompt()">📋 คัดลอก Prompt</button><a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a><span class="small mute grow" style="text-align:right">${p.length.toLocaleString()} ตัวอักษร</span></div>
       <details class="s9det"><summary>ดู/แก้ข้อความ Prompt</summary><textarea id="promptBox" class="prompt" rows="12">${esc(p)}</textarea></details>`)}
@@ -2329,7 +2382,7 @@ function importAI(key) {
       delete o.projects; delete o.tools; toast('นำเข้าตารางโครงการ (9.1) และเครื่องมือวัด (9.2) แล้ว');
     }
     if (o[key]) o = o[key];
-    const own = ownStrip(o);
+    const ksrc = o.kpi_src; if (ksrc) delete o.kpi_src; const own = ownStrip(o); if (ksrc) o.kpi_src = ksrc;
     o = normalize(key, o); o._src = 'ai'; if (Object.keys(own).length) o._own = own;
     st.draft = o; st.draftKey = key; st.editing = true; st.tab = 'result'; render.force = true; render();
     toast('นำเข้าแล้ว ตรวจทานแล้วกด "บันทึกผลสรุป"');
@@ -2370,6 +2423,7 @@ function openSettings() {
     ${fld('เปิดเมนู "ระดมความคิด" ในขั้นที่ปิดไว้ (ค่าเริ่มต้น: ปิด)', `<div class="row" style="gap:14px;flex-wrap:wrap">${STEPS.filter(x => x.noBoard && x.cats.length).map(x => `<label class="row small" style="gap:6px"><input type="checkbox" class="setBoard" data-s="${x.id}" style="width:auto" ${(s.board_on || {})[x.id] ? 'checked' : ''}> Step ${x.no}</label>`).join('')}</div>`)}
     ${fld('เปลี่ยน PIN ผู้ดำเนินการ (เว้นว่าง = ไม่เปลี่ยน)', `<input id="setPin" type="password" inputmode="numeric">`)}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="setOk">บันทึกตั้งค่า</button></div>
+    <hr><h4>📂 ข้อมูลแผนปฏิบัติการ ปีงบ ${FY}</h4><p class="small mute" style="margin:2px 0 8px">ใช้ร่วมกับ Step 4 และ Step 9 — นำเข้าจากที่นี่หรือจาก Step 9 ก็แทนที่ข้อมูลชุดเดียวกัน</p><div id="setAplan">${aplanBoxes(true).html}</div>
     <hr><h4>สำรอง/จัดการข้อมูล</h4>
     <div class="row" style="margin-top:8px"><button onclick="exportJSON()">⬇️ สำรองข้อมูล (JSON)</button><button onclick="exportCSV()">⬇️ การ์ดทั้งหมด (CSV/Excel)</button>
     <label class="ghost" style="border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer">⬆️ กู้คืนผลสรุป (JSON)<input type="file" accept=".json" style="display:none" onchange="importJSON(this.files[0])"></label>
