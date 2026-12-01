@@ -356,6 +356,8 @@ body.present .owntag{font-size:.65em}
 .s9det{margin-top:10px}.s9det summary{cursor:pointer;font-size:14px;color:var(--pri,#0f766e);padding:4px 0}.s9det textarea{margin-top:6px}
 .s9big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer;transition:.15s}.s9big:hover{border-color:var(--pri,#0f766e);box-shadow:0 4px 14px rgba(15,118,110,.15);transform:translateY(-1px)}
 .s9big span{font-size:24px}.s9big b{font-size:15px;color:#0f172a}.s9big small{color:#64748b;font-size:12px;line-height:1.4}
+.stepsep{display:flex;align-items:center;gap:8px;margin:14px 6px 6px;font-size:12px;font-weight:600;color:#64748b;letter-spacing:.02em;white-space:nowrap}.stepsep.first{margin-top:2px}
+.stepsep::after{content:'';flex:1;height:1px;background:#e2e8f0}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1056,7 +1058,7 @@ function renderFac() {
     <button class="cur" onclick="openSteps()"><small>Step ${s.no} · ${s.time} น.${settings().current_step === s.id ? ' · <span class="lv">มือถือ</span>' : ''}</small><b>${esc(s.title)}</b><i>▾</i></button>
     <button onclick="stepNav(1)" aria-label="ขั้นถัดไป">›</button></div>
   <div class="wrap">
-    <nav class="steps">${STEPS.map(x => `<button class="stepbtn ${x.id === st.step ? 'act' : ''}" onclick="go('${x.id}')">
+    <nav class="steps">${STEPS.map(x => `${stepSep(x)}<button class="stepbtn ${x.id === st.step ? 'act' : ''}" onclick="go('${x.id}')">
       ${settings().current_step === x.id ? '<span class="live">มือถือ</span>' : ''}<span class="cnt">${stepItems(x.id).length || ''}</span>
       <b>Step ${x.no}</b> ${esc(x.title)}<div class="t">${x.time} น.</div>${canEdit() && boardOn(x) ? ` <span class="pushq ${settings().current_step === x.id ? 'on' : ''}" role="button" title="${settings().current_step === x.id ? 'โจทย์นี้อยู่บนมือถือแล้ว' : 'ส่งโจทย์ Step ' + x.no + ' ขึ้นมือถือ'}" onclick="event.stopPropagation();${settings().current_step === x.id ? '' : `askPush('${x.id}')`}"><span class="pi">📲</span>${settings().current_step === x.id ? 'อยู่บนมือถือ' : 'ส่งโจทย์'}</span>` : ''}</button>`).join('')}</nav>
     <main id="main">${stepHead(s)}
@@ -1099,7 +1101,7 @@ function openMenu() {
   modal(`<div class="sheet-grip"></div><h3>เมนู</h3><div class="menugrid">${headerActions().map(a => `<button onclick="closeModal();${a.fn.replace(/"/g, '&quot;')}"><span>${a.icon}</span>${a.label}</button>`).join('')}</div>`, 'sheet');
 }
 function openSteps() {
-  modal(`<div class="sheet-grip"></div><h3>เลือกขั้นตอน</h3><div class="steplist">${STEPS.map(x => `<button class="${x.id === st.step ? 'act' : ''}" onclick="closeModal();go('${x.id}')"><span class="no">${x.no}</span><span class="grow"><b>${esc(x.title)}</b><small>${x.time} น.${settings().current_step === x.id ? ' · <span class="lv">มือถือ</span>' : ''}</small></span><span class="pill">${stepItems(x.id).length || ''}</span></button>`).join('')}</div>`, 'sheet');
+  modal(`<div class="sheet-grip"></div><h3>เลือกขั้นตอน</h3><div class="steplist">${STEPS.map(x => `${stepSep(x)}<button class="${x.id === st.step ? 'act' : ''}" onclick="closeModal();go('${x.id}')"><span class="no">${x.no}</span><span class="grow"><b>${esc(x.title)}</b><small>${x.time} น.${settings().current_step === x.id ? ' · <span class="lv">มือถือ</span>' : ''}</small></span><span class="pill">${stepItems(x.id).length || ''}</span></button>`).join('')}</div>`, 'sheet');
 }
 function stepNav(d) { const i = STEPS.findIndex(x => x.id === st.step) + d; if (i >= 0 && i < STEPS.length) go(STEPS[i].id); }
 document.addEventListener('keydown', e => {
@@ -1154,6 +1156,8 @@ function ownerTag(t) {
   const who = []; hit.forEach(i => { const m = i.meta || {}; const w = (!m.anon && i.author ? i.author + ' · ' : '') + gname(i.group_no); if (!who.includes(w)) who.push(w); });
   return ` <span class="owntag" title="${esc(who.join('\n'))}">🏷 ${esc(who.slice(0, 2).join(', '))}${who.length > 2 ? ` +${who.length - 2}` : ''}</span>`;
 }
+// เส้นแบ่งกลุ่ม step ในแถบข้าง: Step โรงเรียน (1–9) / Step โครงการ (9.1–9.2)
+function stepSep(x) { const i = STEPS.indexOf(x); const lab = i === 0 ? '🏫 Step โรงเรียน' : x.id === 's9a' ? '📁 Step โครงการ' : ''; return lab ? `<div class="stepsep ${i === 0 ? 'first' : ''}"><span>${lab}</span></div>` : ''; }
 function nameToggle() { return `<label class="small row noprint nametg"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> 🏷 แสดงป้ายชื่อผู้เขียน</label>`; }
 function setHideNames(v) { st.hideNames = v; localStorage.setItem('de_hidenames', v ? '1' : '0'); render.force = true; render(); }
 document.addEventListener('click', e => {
