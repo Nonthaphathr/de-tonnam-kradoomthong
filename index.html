@@ -510,7 +510,7 @@ const STEPS = [
     cats: [C('quant', 'เชิงปริมาณ', '#2563eb', { rz: 'y1' }), C('qual', 'เชิงคุณภาพ', '#16a34a', { rz: 'y1' }), C('gap', 'สิ่งที่ยังไปไม่ถึง (Gap)', '#dc2626', { rz: 'y1' })] },
   { id: 's4', no: '4', title: 'ภาพเป้าหมายใหม่ในปีที่ 2', time: '10.40–12.00', result: 'redzones_y2',
     qs: ['Red Zone ที่บรรลุเป้าหมายแล้ว จะต่อยอดให้ผู้เรียนพัฒนาไปอีกขั้นอย่างไร และจะปรับ KPI อย่างไร', 'มีประเด็นใดที่ควรเพิ่มเป็น Red Zone ใหม่ และจะกำหนด KPI อย่างไร'],
-    cats: [C('extend', 'ต่อยอด/ปรับ Red Zone เดิม', '#2563eb', { rz: 'y1' }), C('new', 'เสนอ Red Zone ใหม่', '#dc2626'), C('kpi', 'KPI ที่เสนอ', '#7c3aed', { rz: 'any' })] },
+    cats: [C('extend', 'ต่อยอด/ปรับ Red Zone เดิม', '#2563eb', { rz: 'rev' }), C('new', 'เสนอ Red Zone ใหม่', '#dc2626'), C('kpi', 'KPI ที่เสนอ', '#7c3aed', { rz: 'any' })] },
   { id: 's5', no: '5', title: 'ออกแบบแผนการดำเนินงาน', time: '13.00–14.00', result: 'plan_y2',
     qs: ['ออกแบบกิจกรรมพัฒนานักเรียนให้บรรลุ KPI (กิจกรรมที่ทำอยู่แล้ว และกิจกรรมที่จะทำเพิ่ม)', 'วิเคราะห์ระดับคุณภาพของกิจกรรมที่ทำอยู่แล้ว ได้ผลมากน้อยแค่ไหน ต้องปรับอะไร'],
     cats: [C('act_old', 'กิจกรรมที่ทำอยู่แล้ว/ทำต่อ', '#16a34a', { rz: 'y2' }), C('act_new', 'กิจกรรมที่จะทำใหม่', '#2563eb', { rz: 'y2' }), C('quality', 'วิเคราะห์คุณภาพกิจกรรมเดิม (ระดับ 1–5)', '#f59e0b', { rz: 'y2' }), C('measure', 'การวัดประเมินผล/เครื่องมือ', '#7c3aed', { rz: 'y2' })],
@@ -555,6 +555,9 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('s
 const canEdit = () => st.unlocked;
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
 
+// ชื่อ Red Zone เดิม (ปี 1) ↔ ชื่อที่ปรับตอน DE ปลายน้ำ
+function rzOld(n) { const r = L(y1().redzones_revised).find(x => x.name === n); return r && r.from ? r.from : n; }
+function rzRev(n) { const r = L(y1().redzones_revised).find(x => x.from === n); return r ? r.name : ''; }
 function rzList(kind) {
   if (kind === 'tl') {
     const a = Array.from(new Set(L(R('plan_y2').items).map(p => String(p.redzone || '').trim()).filter(Boolean)));
@@ -563,6 +566,7 @@ function rzList(kind) {
   }
   if (kind === 'y2') { const a = L(R('redzones_y2').items).map(r => r.name); if (a.length) return a; }
   const rv = L(y1().redzones_revised).map(r => r.name);
+  if (kind === 'y1') { const o = L(y1().redzones).map(r => r.name); if (o.length) return o; }
   if (kind === 'any') return Array.from(new Set([...rv, ...L(R('redzones_y2').items).map(r => r.name)]));
   return rv.length ? rv : L(y1().redzones).map(r => r.name);
 }
@@ -629,7 +633,7 @@ const uniqBy = (a, f) => { const seen = new Set(); return a.filter(x => { const 
 function compose(sid) {
   const its = stepItems(sid);
   const by = c => its.filter(i => i.cat === c).map(i => i.content);
-  const byRz = (c, rz) => its.filter(i => i.cat === c && (i.meta || {}).rz === rz).map(i => i.content);
+  const byRz = (c, rz) => its.filter(i => i.cat === c && ((i.meta || {}).rz === rz || ((sid === 's3a' || sid === 's3b') && rzOld((i.meta || {}).rz) === rz))).map(i => i.content);
   switch (sid) {
     case 's2a': return { knowledge: by('knowledge'), attribute: by('attribute'), ability: by('ability') };
     case 's2b': return Object.fromEntries(LAYERS.map(([k]) => [k, { asis: by(k + '_asis'), tobe: by(k + '_tobe') }]));
@@ -736,7 +740,8 @@ function ctxBlock(sid) {
   const y = y1(), out = [], j = o => JSON.stringify(o);
   out.push('## ข้อมูลปีที่ 1 ของโรงเรียน');
   if (['s2a', 's2b', 's2c'].includes(sid)) out.push('- ภูเขาน้ำแข็งปีที่ 1: ' + j(y.iceberg), '- Vision ปีที่ 1 (ปรับแล้ว): ' + (y.vision_revised || y.vision));
-  out.push('- Red Zone/KPI ปีที่ 1 (ปรับหลัง DE ปลายน้ำ): ' + j(y.redzones_revised));
+  out.push('- Red Zone/KPI เดิม ปีที่ 1: ' + j(y.redzones));
+  out.push('- Red Zone/KPI ที่ปรับหลัง DE ปลายน้ำ: ' + j(y.redzones_revised));
   if (['s4', 's5'].includes(sid)) out.push('- ผลการเปลี่ยนแปลงของนักเรียน (DE ปลายน้ำ): ' + j(y.changes), '- KRA อื่นปีที่ 1: ' + j(y.kra_other));
   if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
@@ -970,10 +975,10 @@ function reviewY1(s) {
   const y = y1();
   const lm = viewMode() === 'list';
   if (s.review === 'rz') {
-    if (lm) return viewToggle() + `<div class="lview">${L(y.redzones_revised).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, `<div class="small mute">ปรับจาก: ${esc(r.from || '')}</div>` + lst(r.kpis), 'c-rz')).join('')}<h4 class="lsub">ผลการเปลี่ยนแปลง (DE ปลายน้ำ)</h4>${listView('redzone_review', { items: y.changes })}<h4 class="lsub">KRA อื่น</h4>${L(y.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('')}</div>`;
+    if (lm) return viewToggle() + `<div class="lview">${L(y.redzones).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, (rzRev(r.name) ? `<div class="small mute">ปลายน้ำปรับเป็น: ${esc(rzRev(r.name))}</div>` : '') + lst(r.kpis), 'c-rz')).join('')}<h4 class="lsub">ผลการเปลี่ยนแปลง (DE ปลายน้ำ)</h4>${listView('redzone_review', { items: y.changes })}<h4 class="lsub">KRA อื่น</h4>${L(y.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('')}</div>`;
     return viewToggle() + rzOldSlide(y) + reviewSlide(y.changes) + `<div class="rzgrid">${L(y.kra_other).map(k => `<div class="panel"><h4>KRA ${esc(k.kra)}</h4><ul>${L(k.kpis).map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   }
-  const top = lm ? `<div class="lview">${lcard('🎯 Vision ปีที่ 1 (ปรับหลัง DE ปลายน้ำ)', `<div class="lquote">${rich(y.vision_revised || y.vision || '', { who: true })}</div>`)}<h4 class="lsub">🧊 ภูเขาน้ำแข็งปีที่ 1</h4>${iceList(y.iceberg || {})}<h4 class="lsub">🔴 Red Zone ปีที่ 1</h4>${L(y.redzones_revised).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, lst(r.kpis), 'c-rz')).join('')}</div>`
+  const top = lm ? `<div class="lview">${lcard('🎯 Vision ปีที่ 1 (ปรับหลัง DE ปลายน้ำ)', `<div class="lquote">${rich(y.vision_revised || y.vision || '', { who: true })}</div>`)}<h4 class="lsub">🧊 ภูเขาน้ำแข็งปีที่ 1</h4>${iceList(y.iceberg || {})}<h4 class="lsub">🔴 Red Zone ปีที่ 1 (เดิม)</h4>${L(y.redzones).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, (rzRev(r.name) ? `<div class="small mute">ปลายน้ำปรับเป็น: ${esc(rzRev(r.name))}</div>` : '') + lst(r.kpis), 'c-rz')).join('')}</div>`
     : `${visionSlide(y.vision_revised || y.vision, y.iceberg)}${iceSlide(y.iceberg || {})}${rzOldSlide(y)}`;
   return `<div class="row" style="margin-bottom:8px"><h3 class="k grow" style="color:var(--pri);margin:4px 0">ข้อมูลปีที่ 1</h3>${viewToggle()}</div>${top}
   <div class="y1grid">
@@ -1077,8 +1082,9 @@ function reviewSlide(items, ed) {
     ...L(items).map((r, ri) => ({ cells: [[H(r.redzone || ''), ...(r.status ? [{ text: r.status, b: true, color: /ยังไม่/.test(r.status) ? 'DC2626' : /บางส่วน/.test(r.status) ? 'D97706' : '15803D', path: pp(ri, 'status') }] : [])], [{ text: r.quant || '', path: r.quant ? pp(ri, 'quant') : null }], [{ text: r.qual || '', path: r.qual ? pp(ri, 'qual') : null }], [{ text: r.gap || '', path: r.gap ? pp(ri, 'gap') : null }]] }))], { max: 13, opaque: false }));
 }
 function rzOldSlide(y) {
-  const rz = L(y.redzones_revised).length ? L(y.redzones_revised) : L(y.redzones);
-  return slide('s29', ovTable(DL.rzold.box, DL.rzold.colW, [redHdr(['Red Zone (เดิม)', 'KPI เดิม']), ...rz.map((r, i) => ({ cells: [[H(`${i + 1}. ${r.name}`), ...(r.from ? [{ text: `(เดิม: ${r.from})`, color: '6B7280' }] : [])], P(r.kpis, { bullet: false })] }))], { max: 15, opaque: false }));
+  const rz = L(y.redzones).length ? L(y.redzones) : L(y.redzones_revised);
+  const rv = n => (L(y.redzones_revised).find(x => x.from === n) || {}).name;
+  return slide('s29', ovTable(DL.rzold.box, DL.rzold.colW, [redHdr(['Red Zone (เดิม)', 'KPI เดิม']), ...rz.map((r, i) => ({ cells: [[H(`${i + 1}. ${r.name}`), ...(rv(r.name) ? [{ text: `(ปลายน้ำปรับเป็น: ${rv(r.name)})`, color: '6B7280' }] : [])], P(r.kpis, { bullet: false })] }))], { max: 15, opaque: false }));
 }
 function planSlides(d, ed) {
   return (Array.isArray(d.items) ? d.items : []).map((p, pi) => slide('s36',

@@ -449,8 +449,9 @@
     // ----- Step 3 -----
     {
       const d = await S(29);
-      const rz = arr(y1.redzones_revised).length ? arr(y1.redzones_revised) : arr(y1.redzones);
-      const body = rz.map((r, i) => [[head(`${i + 1}. ${r.name}`), ...(r.from ? [{ text: `(เดิม: ${r.from})`, color: '6B7280' }] : [])], bullets(r.kpis, { bullet: false })]);
+      const rz = arr(y1.redzones).length ? arr(y1.redzones) : arr(y1.redzones_revised);
+      const rv = n => (arr(y1.redzones_revised).find(x => x.from === n) || {}).name;
+      const body = rz.map((r, i) => [[head(`${i + 1}. ${r.name}`), ...(rv(r.name) ? [{ text: `(ปลายน้ำปรับเป็น: ${rv(r.name)})`, color: '6B7280' }] : [])], bullets(r.kpis, { bullet: false })]);
       addTable(ctx, d, { ...B(LAYOUT.rzold.box), colW: LAYOUT.rzold.colW, header: ['Red Zone (เดิม)', 'KPI เดิม'], body, max: 15 });
     }
     {
