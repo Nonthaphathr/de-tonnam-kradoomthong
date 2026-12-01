@@ -481,8 +481,8 @@ body.present .note{font-size:19px}
 .bovl .prog{width:220px;height:6px;border-radius:9px;background:#e2e8f0;overflow:hidden}.bovl .prog i{display:block;height:100%;width:40%;border-radius:9px;background:#14b8a6;animation:pg 1.2s ease-in-out infinite}
 @keyframes pg{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 /* ---------- iceberg boxed items ---------- */
-.ov.boxed{overflow:visible}.ov.boxed ul{padding-left:0;list-style:none}
-.ov.boxed li{background:rgba(255,255,255,.92);border:1px solid #93c5fd;border-left:4px solid #3b82f6;border-radius:.45em;padding:.12em .45em;margin:0 0 .28em;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ov.boxed{padding:0}.ov.boxed ul{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:calc(var(--pt) * .3 * 100cqw / 960);align-items:stretch}
+.ov.boxed li{background:rgba(255,255,255,.94);border:1px solid #93c5fd;border-left:4px solid #3b82f6;border-radius:.45em;padding:.12em .45em;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.08);color:var(--zc,#1f2937);line-height:1.25;display:flex;align-items:center}
 .ov.boxed.asis li{border-color:#fca5a5;border-left-color:#ef4444}
 </style>
 </head>
@@ -1107,8 +1107,10 @@ function parasHtml(ps) {
 function slide(bg, inner, cls = '') { return `<div class="slide ${cls}" style="background-image:url(bg/${bg}.jpg)">${inner}</div>`; }
 function ov(a, ps, o = {}) {
   if (!ps.length && !o.always) return '';
-  const sz = o.sz || DEPPTX.fit(ps, a[2] - (o.boxed ? 320000 : 180000), (a[3] - 90000) * (o.boxed ? 1 - Math.min(.45, ps.length * .07) : 1), o.max || 18, o.min || 9);
-  return `<div class="ov${o.boxed ? ' boxed' + (o.boxed === 'asis' ? ' asis' : '') : ''}" style="left:${pc(a[0], SW)};top:${pc(a[1], SH)};width:${pc(a[2], SW)};height:${pc(a[3], SH)};--pt:${sz};${o.style || ''}">${parasHtml(ps)}</div>`;
+  let sz, extra = '';
+  if (o.boxed) { const F = DEPPTX.boxFit(ps.map(p => p.text), a[2], a[3], o.max || 13, o.min || 7); sz = F.sz; extra = `--cols:${F.cols};${o.zc ? '--zc:#' + o.zc + ';' : ''}`; }
+  else sz = o.sz || DEPPTX.fit(ps, a[2] - 180000, a[3] - 90000, o.max || 18, o.min || 9);
+  return `<div class="ov${o.boxed ? ' boxed' + (o.boxed === 'asis' ? ' asis' : '') : ''}" style="left:${pc(a[0], SW)};top:${pc(a[1], SH)};width:${pc(a[2], SW)};height:${pc(a[3], SH)};--pt:${sz};${extra}${o.style || ''}">${parasHtml(ps)}</div>`;
 }
 // ตารางทับพื้นที่ body ของตารางต้นแบบ
 function ovTable(a, colW, rows, o = {}) {
@@ -1123,14 +1125,14 @@ function dreamSlide(d, ed) {
   return slide('s21', two(d.knowledge, DL.dream.knowledge, 'knowledge') + two(d.attribute, DL.dream.attribute, 'attribute') + two(d.ability, DL.dream.ability, 'ability'));
 }
 function iceSlide(d, onlyTobe, ed) {
-  return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null }), { max: 13, min: 8.5, boxed: 'asis' })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 8.5, boxed: true })).join(''));
+  return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null }), { max: 13, min: 7, boxed: 'asis', zc: DEPPTX.ZCOL[k] })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7, boxed: true, zc: DEPPTX.ZCOL[k] })).join(''));
 }
 // ภูเขาน้ำแข็ง (สิ่งที่อยากให้เกิด) สำหรับหน้า Vision: ใช้ผลสรุป Step 2.2 ถ้าไม่มีใช้ร่างจากการ์ด
 function visionIce() { const r = st.results.iceberg_y2; return hasData(r) ? r : (stepItems('s2b').length ? compose('s2b') : {}); }
 function visionSlide(text, ice, ed) {
   ice = ice || {}; const ip = ed && ice === st.results.iceberg_y2;
   const ps = [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${settings().school || ''})`, b: true, align: 'ctr', sz: 16 }, { text: text || '', who: true, path: ed ? 'vision_y2:text' : null }];
-  return slide('s26', ov(DL.vision.box, ps, { max: 17 }) + LAYERS.map(([k]) => ov(DL.vision.right[k], P((ice[k] || {}).tobe, { path: ip ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 8.5, boxed: true })).join(''));
+  return slide('s26', ov(DL.vision.box, ps, { max: 17 }) + LAYERS.map(([k]) => ov(DL.vision.right[k], P((ice[k] || {}).tobe, { path: ip ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7, boxed: true, zc: DEPPTX.ZCOL[k] })).join(''));
 }
 function rzSlides(d, ed) {
   const items = L(d.items), kra = L(d.kra_other);

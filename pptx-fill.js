@@ -37,10 +37,10 @@
   const LAYOUT = {
     dream: { slide: 21, bg: 's21', knowledge: [650000, 1200000, 11300000, 1290000], attribute: [2750000, 3010000, 9200000, 1500000], ability: [300000, 5040000, 11650000, 1720000] },
     iceberg: { slide: 23, bg: 's23',
-      left: { phenomenon: [3150000, 1470000, 2400000, 880000], pattern: [1950000, 2420000, 3600000, 1720000], structure: [1300000, 4220000, 4250000, 1300000], values: [800000, 5590000, 4750000, 1200000] },
-      right: { phenomenon: [5660000, 1470000, 2390000, 880000], pattern: [5660000, 2420000, 3590000, 1720000], structure: [5660000, 4220000, 4240000, 1300000], values: [5660000, 5590000, 4440000, 1200000] } },
+      left: { phenomenon: [1350000, 1430000, 4200000, 930000], pattern: [1950000, 2420000, 3600000, 1720000], structure: [1300000, 4220000, 4250000, 1300000], values: [800000, 5590000, 4750000, 1200000] },
+      right: { phenomenon: [5660000, 1430000, 4150000, 930000], pattern: [5660000, 2420000, 3590000, 1720000], structure: [5660000, 4220000, 4240000, 1300000], values: [5660000, 5590000, 4440000, 1200000] } },
     vision: { slide: 26, bg: 's26', box: [252217, 855332, 5082719, 5801312],
-      right: { phenomenon: [5560000, 1450000, 2390000, 1000000], pattern: [5560000, 2550000, 3890000, 1600000], structure: [5560000, 4240000, 4190000, 1320000], values: [5560000, 5650000, 4190000, 1150000] } },
+      right: { phenomenon: [5560000, 1450000, 4190000, 1000000], pattern: [5560000, 2550000, 3890000, 1600000], structure: [5560000, 4240000, 4190000, 1320000], values: [5560000, 5650000, 4190000, 1150000] } },
     rzold: { slide: 29, bg: 's29', box: [520000, 1420000, 11150000, 4700000], colW: [3, 8] },
     review: { slide: 30, bg: 's30', box: [520000, 1560000, 11150000, 4600000], colW: [2.2, 3.2, 3.6, 3] },
     rzlist: { slide: 32, bg: 's32', box: [6200000, 1950000, 5750000, 4150000] },
@@ -155,16 +155,36 @@
     }
     return false;
   }
+  // จัดกล่องรองข้อความ (ภูเขาน้ำแข็ง): หาขนาดอักษร/จำนวนคอลัมน์ที่ไม่ล้นโซน
+  // คืน { sz, cols, hs:[ความสูงแต่ละกล่อง EMU], gap }
+  function boxFit(texts, w, h, max = 13, min = 7) {
+    const items = texts.map(t => ({ text: t }));
+    const boxH = (p, cw, sz) => needH([p], cw - 120000, sz) - 10 * EMU + sz * 0.55 * EMU;
+    const tryC = (cols, sz) => {
+      const gap = sz * 0.3 * EMU, cw = (w - gap * (cols - 1)) / cols;
+      const hs = items.map(p => boxH(p, cw, sz));
+      let tot = 0; for (let i = 0; i < hs.length; i += cols) tot += Math.max(...hs.slice(i, i + cols));
+      tot += gap * (Math.ceil(hs.length / cols) - 1);
+      return { ok: tot <= h, sz, cols, hs, gap, cw };
+    };
+    const best = cols => { for (let sz = max; sz >= min; sz -= 0.5) { const r = tryC(cols, sz); if (r.ok) return r; } return null; };
+    const b1 = best(1), b2 = items.length > 1 ? best(2) : null;
+    if (b1 && (!b2 || b1.sz >= Math.min(9.5, b2.sz))) return b1;
+    if (b2) return b2;
+    return tryC(items.length > 1 ? 2 : 1, min);
+  }
   // รายการแบบมีกล่องรองข้อความทีละข้อ (ภูเขาน้ำแข็ง)
   function addBoxList(ctx, doc, r, list, o = {}) {
-    const items = arr(list).map(t => ({ text: txt(t) })).filter(p => p.text.trim()); if (!items.length) return;
-    const gap = 45000, pad = 40000, iw = r.w - 144000;
-    let sz = o.max || 13;
-    const tot = z => items.reduce((a, p) => a + needH([p], iw, z) + pad, 0) + gap * (items.length - 1);
-    while (sz > (o.min || 8.5) && tot(sz) > r.h) sz -= 0.5;
+    const items = arr(list).map(t => ({ text: txt(t), color: o.color })).filter(p => p.text.trim()); if (!items.length) return;
+    const F = boxFit(items.map(p => p.text), r.w, r.h, o.max || 13, o.min || 7);
     let y = r.y;
-    items.forEach(p => { const h = needH([p], iw, sz) + pad; addTextBox(ctx, doc, { x: r.x, y, w: r.w, h, paras: [p], sz, fill: 'FFFFFF', line: o.line || '93C5FD', anchor: 'ctr', prst: 'roundRect' }); y += h + gap; });
+    for (let i = 0; i < items.length; i += F.cols) {
+      const rowH = Math.max(...F.hs.slice(i, i + F.cols));
+      items.slice(i, i + F.cols).forEach((p, j) => addTextBox(ctx, doc, { x: r.x + j * (F.cw + F.gap), y, w: F.cw, h: rowH, paras: [p], sz: F.sz, fill: 'FFFFFF', line: o.line || '93C5FD', anchor: 'ctr', prst: 'roundRect' }));
+      y += rowH + F.gap;
+    }
   }
+  const ZCOL = { phenomenon: '1D4ED8', pattern: '15803D', structure: '7C3AED', values: 'B45309' };
   // ล้างข้อความตัวอย่างในตาราง (ข้อมูลยังไม่มีจากระบบ ให้เว้นว่าง)
   function clearTable(ctx, doc, frame, fromRow = 1, cols = null, hdrCol0 = false) {
     if (!frame) return; const tbl = tblOf(frame); if (!tbl) return;
@@ -433,8 +453,8 @@
     {
       const d = await S(23);
       for (const [k] of LAYERS) {
-        addBoxList(ctx, d, B(LAYOUT.iceberg.left[k]), L(k).asis, { line: 'FCA5A5' });
-        addBoxList(ctx, d, B(LAYOUT.iceberg.right[k]), L(k).tobe);
+        addBoxList(ctx, d, B(LAYOUT.iceberg.left[k]), L(k).asis, { line: 'FCA5A5', color: ZCOL[k] });
+        addBoxList(ctx, d, B(LAYOUT.iceberg.right[k]), L(k).tobe, { color: ZCOL[k] });
       }
     }
     if (hideEx) hide(await S(25));
@@ -444,7 +464,7 @@
       const v = (res.vision_y2 && res.vision_y2.text) || '';
       const vi = res._vision_ice || ice;
       setShapeText(ctx, d, shapeById(d, 14), [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${school})`, b: true, align: 'ctr', sz: 16 }, { text: v, who: true }], { max: 17, anchor: 't' });
-      for (const [k] of LAYERS) addBoxList(ctx, d, B(LAYOUT.vision.right[k]), (vi[k] || {}).tobe);
+      for (const [k] of LAYERS) addBoxList(ctx, d, B(LAYOUT.vision.right[k]), (vi[k] || {}).tobe, { color: ZCOL[k] });
     }
     if (hideEx) hide(await S(27));
 
@@ -640,6 +660,6 @@
     return pkg.zip.generateAsync({ type: deps.outType || 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   }
 
-  const api = { build, fit, needH, layoutTable, widenTable, LAYOUT, tokens, plain, KCOL, monthsOf, yearsLabel, TH_M };
+  const api = { build, fit, needH, layoutTable, widenTable, boxFit, ZCOL, LAYOUT, tokens, plain, KCOL, monthsOf, yearsLabel, TH_M };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DEPPTX = api;
 })(typeof window !== 'undefined' ? window : globalThis);
