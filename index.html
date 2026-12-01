@@ -332,6 +332,8 @@ body.present .note{font-size:19px}
 @keyframes fly{0%{transform:rotate(-1deg)}40%{transform:translateY(-14px) rotate(-3deg) scale(1.02)}100%{transform:translateY(-140px) rotate(8deg) scale(.6);opacity:0}}
 .parrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;padding:0;font-size:26px;background:#fff;color:var(--pri);box-shadow:0 2px 8px rgba(0,0,0,.18);display:none}
 .parrow.l{left:4px}.parrow.r{right:4px}
+.pwrap.single .parrow{display:none!important}
+.pwrap.single .ptrack{padding-left:4%;padding-right:4%;justify-content:center}.pwrap.single .pslot{flex-basis:100%;max-width:560px}
 .pdots{display:flex;justify-content:center;gap:8px;margin-top:-6px}
 .pdots button{width:12px;height:12px;border-radius:50%;padding:0;background:var(--pc);border:1px solid rgba(0,0,0,.2);transition:.2s}
 .pdots button.act{width:28px;border-radius:7px;border-color:rgba(0,0,0,.45)}
@@ -418,7 +420,7 @@ const STEPS = [
     cats: [C('teacher_ability', 'ความรู้ความสามารถของครู', '#2563eb', { rz: 'y2' }), C('teacher_gap', 'Gap ครูที่ต้องพัฒนาเพิ่ม', '#dc2626', { rz: 'y2' }), C('admin', 'บทบาทผู้บริหาร/ฝ่ายวิชาการ', '#7c3aed', { rz: 'y2' }), C('parent', 'บทบาทผู้ปกครอง/ชุมชน', '#16a34a', { rz: 'y2' })] },
   { id: 's7', no: '7', title: 'กำหนด Timeline การดำเนินงาน', time: '15.15–15.30', result: 'timeline_y2',
     qs: ['ร่วมกันกำหนด Timeline ในการดำเนินกิจกรรม (พ.ย. 2569 – ก.ค. 2570)'],
-    cats: [C('tl', 'กิจกรรม + ช่วงเวลา', '#ea580c', { rz: 'y2', tl: true }), C('note', 'ข้อเสนอเรื่องช่วงเวลา', '#f59e0b')] },
+    cats: [C('tl', 'กิจกรรม + ช่วงเวลา', '#ea580c', { rz: 'tl', tl: true })] },
   { id: 's8', no: '8', title: 'สรุปแผนงานทั้งหมดและนำเสนอ', time: '15.30–16.00', result: null, summary: true,
     qs: ['นำเสนอภาพเด็กที่อยากเห็นฉบับปรับปรุง และ Red Zone ปีที่ 2', 'นำเสนอ KPI และบทบาทของผู้ที่เกี่ยวข้อง', 'นำเสนอแผนกิจกรรม Timeline และการเก็บข้อมูลการเปลี่ยนแปลงของนักเรียน'],
     cats: [C('feedback', 'ข้อเสนอแนะจากกลุ่มใหญ่', '#0ea5e9')] },
@@ -437,6 +439,7 @@ const ALIGN_ROWS = ['เป้าหมายการพัฒนานัก�
 function TODAY() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function loadMe() { try { const m = JSON.parse(localStorage.getItem('de_me_' + SID) || 'null'); return m && m.day === TODAY() ? m : null; } catch (e) { return null; } }
 const st = { session: null, items: new Map(), results: {}, step: localStorage.getItem('de_step') || 's1', tab: 'board', gfilter: 'all',
+  hideNames: localStorage.getItem('de_hidenames') === '1',
   unlocked: IS_DEMO || localStorage.getItem('de_unlock_' + SID) === TODAY(), live: 'wait', editing: false, draft: null,
   me: loadMe() };
 const $ = (s, el = document) => el.querySelector(s);
@@ -453,6 +456,13 @@ const canEdit = () => st.unlocked;
 async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
 
 function rzList(kind) {
+  if (kind === 'tl') {
+    const fromTl = L((R('timeline_y2') || {}).rows).map(r => r.redzone);
+    const fromPlan = L(R('plan_y2').items).map(p => p.redzone);
+    const a = Array.from(new Set([...fromPlan, ...fromTl].map(x => String(x || '').trim()).filter(Boolean)));
+    if (a.length) return a;
+    kind = 'y2';
+  }
   if (kind === 'y2') { const a = L(R('redzones_y2').items).map(r => r.name); if (a.length) return a; }
   const rv = L(y1().redzones_revised).map(r => r.name);
   if (kind === 'any') return Array.from(new Set([...rv, ...L(R('redzones_y2').items).map(r => r.name)]));
@@ -761,6 +771,8 @@ const isMobile = () => window.innerWidth <= 760;
 function viewMode() { return st.view || localStorage.getItem('de_view') || (isMobile() ? 'list' : 'slide'); }
 function setView(v) { st.view = v; localStorage.setItem('de_view', v); render.force = true; render(); }
 function viewToggle() { const v = viewMode(); return `<div class="seg noprint"><button class="${v === 'slide' ? 'act' : ''}" onclick="setView('slide')">🖼 แบบสไลด์</button><button class="${v === 'list' ? 'act' : ''}" onclick="setView('list')">📋 แบบรายการ</button></div>`; }
+function nameToggle() { return `<label class="small row noprint nametg"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> 🏷 แสดงป้ายชื่อผู้เขียน</label>`; }
+function setHideNames(v) { st.hideNames = v; localStorage.setItem('de_hidenames', v ? '1' : '0'); render.force = true; render(); }
 document.addEventListener('click', e => {
   const sl = e.target.closest('.slide');
   if (!sl || !isMobile() || e.target.closest('.zoombox') || e.target.closest('.gt.edit')) return;
@@ -794,7 +806,7 @@ function boardView(s) {
   const f = st.gfilter;
   const vis = its.filter(i => f === 'all' || i.group_no == f);
   return `<div class="gf noprint">${gs.map(g => `<button class="${String(f) === String(g.no) ? 'act' : ''}" onclick="st.gfilter='${g.no}';render()">${g.no !== 'all' ? `<span class="sw" style="background:${GCOL[g.no] || '#fff'}"></span> ` : ''}${esc(g.name)} <span class="mute small">${g.no === 'all' ? its.length : its.filter(i => i.group_no == g.no).length}</span></button>`).join('')}
-    <label class="small row" style="margin-left:auto"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="st.hideNames=!this.checked;render.force=true;render()"> แสดงชื่อผู้เขียน</label>
+    <label class="small row" style="margin-left:auto"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
     ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}</div>
   <div class="board">${s.cats.map(c => {
     const xs = vis.filter(i => i.cat === c.k);
@@ -876,8 +888,8 @@ function resultView(s) {
   const data = st.editing ? st.draft : st.results[key];
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
-      : `${viewToggle()}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
-    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}</div>` : '');
+      : `${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
+    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}</div>` : '');
   if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${show(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
@@ -978,7 +990,7 @@ function timelineSlides(d, edit) {
     let prev = i > 0 ? rows[i - 1].redzone : null;
     const H = h0 + h1 + Math.max(ch.length, 1) * rh;
     const body = ch.map((r, k) => { const show = r.redzone !== prev; prev = r.redzone; const ri = i + k; const on = L(r.months).map(Number);
-      return `<tr style="height:${(rh / H * 100).toFixed(2)}%" class="${r._card ? 'fromcard' : ''}"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}${r._card ? ` <span class="cardtag">📱${r._by ? ' ' + esc(r._by) : ''}</span>` : ''}</td>${ms.map(m => `<td class="m ${on.includes(m.m) ? 'on' : ''}" ${edit ? `onclick="tlToggle(${ri},${m.m})" title="${m.label}"` : ''}></td>`).join('')}</tr>`; }).join('');
+      return `<tr style="height:${(rh / H * 100).toFixed(2)}%" class="${r._card || r.fromCard ? 'fromcard' : ''}"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}${(r._card || r.fromCard) && !st.hideNames ? ` <span class="cardtag">📱${(r._by || r.by) ? ' ' + esc(r._by || r.by) : ''}</span>` : ''}</td>${ms.map(m => `<td class="m ${on.includes(m.m) ? 'on' : ''}" ${edit ? `onclick="tlToggle(${ri},${m.m})" title="${m.label}"` : ''}></td>`).join('')}</tr>`; }).join('');
     out.push(slide('s43', `<div class="ov tbl gt ${edit ? 'edit' : ''}" style="left:${pc(f[0], SW)};top:${pc(f[1], SH)};width:${pc(f[2], SW)};height:${pc(H, SH)};--pt:11;background:#fff">
       <table><colgroup>${cols.map(c => `<col style="width:${c}">`).join('')}</colgroup>
       <tr class="th0" style="height:${(h0 / H * 100).toFixed(2)}%"><td rowspan="2" class="thg">ประเด็น<br>Red Zone</td><td rowspan="2" class="thg">กิจกรรม</td><td colspan="${ms.length}" class="thl">ช่วงเดือนในปี พ.ศ. ${DEPPTX.yearsLabel(ms)}</td></tr>
@@ -1002,7 +1014,7 @@ function tlEffective(d) {
 function tlMaterialize() {
   const cards = tlCards(); if (!cards.length) return;
   const d = tlData(); const eff = tlEffective(d);
-  d.rows = eff.rows.map(r => { const o = Object.assign({}, r); delete o._card; delete o._by; delete o._g; return o; });
+  d.rows = eff.rows.map(r => { const o = Object.assign({}, r); if (o._card) { o.fromCard = true; o.by = o._by || ''; } delete o._card; delete o._by; delete o._g; return o; });
   cards.forEach(i => patchItem(i.id, { meta: Object.assign({}, i.meta, { merged: true }) }));
 }
 // ---- แก้ Timeline ได้โดยตรงจากหน้าสรุปผล ----
@@ -1079,7 +1091,7 @@ function listView(key, d) {
       + (d.summary && (L(d.summary.teacher).length + L(d.summary.admin).length + L(d.summary.parent).length) ? lcard('สรุปบทบาทรวม', `<div class="lgrid"><div><small>ครู</small>${lst(d.summary.teacher)}</div><div><small>ผอ.และฝ่ายวิชาการ</small>${lst(d.summary.admin)}</div><div><small>ผู้ปกครอง</small>${lst(d.summary.parent)}</div></div>`) : '');
     case 'timeline_y2': { d = tlEffective(d); const ed = canEdit(); let prev = null; const MS = DEPPTX.monthsOf(d.range);
       return `<div class="ltl">${L(d.rows).map((r, ri) => { const show = r.redzone !== prev; prev = r.redzone; const ms = L(r.months).map(Number);
-        return `${show ? `<div class="ltlrz">${esc(r.redzone)}</div>` : ''}<div class="ltlrow"><div class="act">${esc(r.activity)}</div><div class="mons" style="grid-template-columns:repeat(${MS.length},minmax(0,1fr))">${MS.map(m => `<span class="${ms.includes(m.m) ? 'on' : ''}" ${ed ? `onclick="tlToggle(${ri},${m.m})"` : ''}>${m.label}</span>`).join('')}</div></div>`; }).join('') || '<p class="mute">ยังไม่มีกิจกรรม</p>'}</div>`; }
+        return `${show ? `<div class="ltlrz">${esc(r.redzone)}</div>` : ''}<div class="ltlrow"><div class="act">${esc(r.activity)}${(r._card || r.fromCard) && !st.hideNames ? ` <span class="cardtag">📱${(r._by || r.by) ? ' ' + esc(r._by || r.by) : ''}</span>` : ''}</div><div class="mons" style="grid-template-columns:repeat(${MS.length},minmax(0,1fr))">${MS.map(m => `<span class="${ms.includes(m.m) ? 'on' : ''}" ${ed ? `onclick="tlToggle(${ri},${m.m})"` : ''}>${m.label}</span>`).join('')}</div></div>`; }).join('') || '<p class="mute">ยังไม่มีกิจกรรม</p>'}</div>`; }
     case 'alignment': { const rf = st.results.__rf || R('reflection');
       return ALIGN_ROWS.map((t, i) => { const r = L(d.rows)[i] || {}; return lcard(`${i + 1}. ${t}`, `<div class="score-big">${r.score ? `${r.score}<small>/3</small> ${'●'.repeat(+r.score)}${'○'.repeat(3 - r.score)}` : '<span class="mute">ยังไม่ให้คะแนน</span>'}</div><div>${rich(r.reason || '')}</div>`); }).join('')
         + (L(rf.learned).length + L(rf.apply).length ? lcard('🪞 Reflection', `<div class="lgrid"><div><small>สิ่งที่ได้เรียนรู้</small>${lst(rf.learned)}</div><div><small>สิ่งที่จะนำไปใช้</small>${lst(rf.apply)}</div></div>`) : ''); }
@@ -1098,7 +1110,7 @@ async function markRefined(key) { const d = Object.assign({}, st.results[key], {
 function show(key, d) { return viewMode() === 'list' ? `<div class="lview">${listView(key, d)}</div>` : visual(key, d); }
 function summaryView() {
   const ks = ['dream_y2', 'iceberg_y2', 'vision_y2', 'redzone_review', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2'];
-  return viewToggle() + (ks.map(k => st.results[k] ? rawTag(k, st.results[k]) + show(k, st.results[k]) : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>');
+  return `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}${nameToggle()}</div>` + (ks.map(k => st.results[k] ? rawTag(k, st.results[k]) + show(k, st.results[k]) : '').join('') || '<div class="panel mute">ยังไม่มีผลสรุปจากขั้นก่อนหน้า</div>');
 }
 
 /* ---- editor ---- */
@@ -1310,8 +1322,8 @@ function renderJoin() {
   <div class="join pjoin">
     <details class="q" ${st.jqOpen === false ? '' : 'open'} ontoggle="st.jqOpen=this.open"><summary class="qn">โจทย์ (แตะเพื่อย่อ/ขยาย)</summary><ol class="qs" style="margin:6px 0 0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</details>
     ${s.id === 's1' || s.id === 's3a' ? `<details style="margin:10px 0"><summary class="k">ดูข้อมูลปีที่ 1</summary><div style="margin-top:8px">${reviewY1(s)}</div></details>` : ''}
-    <div class="padhint"><span>👈 ปัดเพื่อเลือกหมวด 👉</span><span class="pcount"><b id="pnum">${cur + 1}</b> / ${s.cats.length}</span></div>
-    <div class="pwrap">
+    <div class="padhint ${s.cats.length < 2 ? 'hidden' : ''}"><span>👈 ปัดเพื่อเลือกหมวด 👉</span><span class="pcount"><b id="pnum">${cur + 1}</b> / ${s.cats.length}</span></div>
+    <div class="pwrap ${s.cats.length < 2 ? 'single' : ''}">
       <button class="parrow l" onclick="padGo(-1)" aria-label="แผ่นก่อนหน้า">‹</button>
       <div class="ptrack" id="ptrack" onscroll="padScroll()">
         ${s.cats.map((c, i) => `<div class="pslot"><div class="pnote" style="--pc:${PADS[i % PADS.length]};--ac:${c.color}">
@@ -1328,7 +1340,7 @@ function renderJoin() {
       </div>
       <button class="parrow r" onclick="padGo(1)" aria-label="แผ่นถัดไป">›</button>
     </div>
-    <div class="pdots">${s.cats.map((c, i) => `<button class="${i === cur ? 'act' : ''}" style="--pc:${PADS[i % PADS.length]}" onclick="padGo(0,${i})" aria-label="${esc(c.label)}"></button>`).join('')}</div>
+    <div class="pdots ${s.cats.length < 2 ? 'hidden' : ''}">${s.cats.map((c, i) => `<button class="${i === cur ? 'act' : ''}" style="--pc:${PADS[i % PADS.length]}" onclick="padGo(0,${i})" aria-label="${esc(c.label)}"></button>`).join('')}</div>
     <h4 class="k wallh">โพสต์อิทของ${esc(gname(st.me.g))} (<span id="jCount">${mine.length}</span>)</h4>
     <div class="wall" id="jList">${wall}</div>
   </div>`;
