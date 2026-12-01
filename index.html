@@ -248,6 +248,7 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .pushq.on{background:#e2e8f0;color:#475569;cursor:default}.pushq.on .pi{animation:none!important}
 @keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) translateY(-1px)}75%{transform:rotate(14deg) translateY(-1px)}}
 @media (hover:none){.pushq{display:none}}
+.sortsel{gap:6px;align-items:center}.sortsel select{width:auto;padding:4px 28px 4px 10px;font-size:14px;border-radius:999px;min-height:0;background-color:#fff}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -966,6 +967,24 @@ function togglePresent() { document.body.classList.toggle('present'); if (docume
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present')) document.body.classList.remove('present'); });
 
 /* ---- board ---- */
+// การเรียงการ์ดบนบอร์ด
+const SORTS = [['star', '★ สำคัญก่อน'], ['new', '🕒 ใหม่ล่าสุด'], ['old', '🕐 เก่าสุดก่อน'], ['vote', '❤️ โหวตมากสุด'], ['group', '👥 ตามกลุ่ม'], ['author', '🔤 ตามชื่อผู้เขียน'], ['rz', '📍 ตาม Red Zone'], ['text', '🔤 ตามข้อความ (ก–ฮ)']];
+function sortCards(xs) {
+  const k = st.sort || localStorage.getItem('de_sort') || 'star';
+  const t = i => i.created_at || '', th = (a, b) => String(a || '').localeCompare(String(b || ''), 'th');
+  const by = {
+    star: (a, b) => (b.starred - a.starred) || (t(a) < t(b) ? -1 : 1),
+    new: (a, b) => t(a) < t(b) ? 1 : -1,
+    old: (a, b) => t(a) < t(b) ? -1 : 1,
+    vote: (a, b) => ((b.votes || 0) - (a.votes || 0)) || (b.starred - a.starred) || (t(a) < t(b) ? -1 : 1),
+    group: (a, b) => ((+a.group_no || 99) - (+b.group_no || 99)) || (t(a) < t(b) ? -1 : 1),
+    author: (a, b) => th(a.author, b.author) || (t(a) < t(b) ? -1 : 1),
+    rz: (a, b) => th((a.meta || {}).rz, (b.meta || {}).rz) || (t(a) < t(b) ? -1 : 1),
+    text: (a, b) => th(a.content, b.content)
+  }[k] || ((a, b) => 0);
+  return xs.slice().sort(by);
+}
+function setSort(k) { st.sort = k; localStorage.setItem('de_sort', k); render.force = true; render(); }
 function boardView(s) {
   const its = stepItems(s.id, canEdit() && st.showHidden);
   const gs = [{ no: 'all', name: 'ทุกกลุ่ม' }, { no: 0, name: 'กลุ่มใหญ่' }, ...groups()];
@@ -975,11 +994,12 @@ function boardView(s) {
   const rf = st.rzf && st.rzf[s.id] || 'all';
   const vis = its.filter(i => (f === 'all' || i.group_no == f) && (rf === 'all' || (i.meta || {}).rz === rf));
   return `<div class="gf noprint">${gs.map(g => `<button class="${String(f) === String(g.no) ? 'act' : ''}" onclick="st.gfilter='${g.no}';render()">${g.no !== 'all' ? `<span class="sw" style="background:${GCOL[g.no] || '#fff'}"></span> ` : ''}${esc(g.name)} <span class="mute small">${g.no === 'all' ? its.length : its.filter(i => i.group_no == g.no).length}</span></button>`).join('')}
-    <label class="small row" style="margin-left:auto"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
+    <label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="small row"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
     ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}</div>
   ${hasRz && rzAll.length ? `<div class="gf rzf noprint"><span class="small mute" style="align-self:center">📍 Red Zone:</span><button class="${rf === 'all' ? 'act' : ''}" onclick="setRzf('all')">ทั้งหมด</button>${rzAll.map((r, k) => `<button class="${rf === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setRzf(${k})"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${its.filter(i => (i.meta || {}).rz === r).length}</span></button>`).join('')}</div>` : ''}
   <div class="board">${s.cats.map(c => {
-    const xs = vis.filter(i => i.cat === c.k);
+    const xs = sortCards(vis.filter(i => i.cat === c.k));
     return `<div class="col" style="--cc:${c.color}"><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
   }).join('')}</div>`;
 }
