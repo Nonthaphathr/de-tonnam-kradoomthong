@@ -252,6 +252,38 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .pushm{text-align:center;padding:4px 6px}.pushm h3{margin:6px 0}.pushm .pmi{font-size:42px;animation:wig 1s ease-in-out infinite;display:inline-block}
 .edform{margin-top:12px}.edform>summary{cursor:pointer;font-family:'Kanit';color:var(--pri);background:#f0fdfa;border:1px dashed #5eead4;border-radius:12px;padding:10px 14px;list-style:none}.edform>summary::before{content:'▸ ';}.edform[open]>summary::before{content:'▾ '}.edform[open]>summary{margin-bottom:10px}
 .addln{color:#94a3b8;font-style:italic}
+.vlbtn{background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border:0;box-shadow:0 4px 12px rgba(124,58,237,.35)}
+.vlov{position:fixed;inset:0;z-index:9000;background:radial-gradient(1200px 700px at 20% 20%,#134e4a,#0f172a);color:#e2e8f0;opacity:0;transition:opacity .25s;font-family:'Kanit',sans-serif;overflow:hidden}
+.vlov.in{opacity:1}body.vlon{overflow:hidden}
+.vlx{position:absolute;right:18px;top:14px;z-index:3;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:18px}
+.vlwrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4vw;height:100%;padding:4vh 4vw;box-sizing:border-box}
+.vlv{display:flex;flex-direction:column;justify-content:center;transform:translateY(20px);opacity:0;transition:.5s .1s}
+.vlov.in .vlv{transform:none;opacity:1}
+.vlh{font-size:clamp(22px,2.4vw,36px);color:#5eead4;font-weight:600;margin-bottom:1.2vh}.vlh small{font-size:.5em;color:#94a3b8;font-weight:300;margin-left:8px}
+.vlt{font-size:clamp(20px,2.05vw,34px);line-height:1.75;font-weight:300;color:#f1f5f9}
+.vlt .k-mark,.vlt .k-hl,.vlt .k-col{background:none}
+.vlk{cursor:pointer;border:2px solid rgba(250,204,21,.65);border-radius:10px;padding:0 .25em;margin:0 .08em;transition:.2s;box-shadow:0 0 0 0 rgba(250,204,21,.4);animation:vlpulse 2.4s infinite}
+.vlk.k-mark{color:#fca5a5;font-weight:500}.vlk.k-who{color:#5eead4;font-weight:500;border-color:rgba(94,234,212,.7)}.vlk.k-hl{color:#fde047}
+.vlk:hover{background:rgba(250,204,21,.15)}
+.vlk.act{background:#facc15;color:#0f172a!important;border-color:#facc15;animation:none;box-shadow:0 0 24px rgba(250,204,21,.6)}
+@keyframes vlpulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.0)}50%{box-shadow:0 0 0 4px rgba(250,204,21,.18)}}
+.vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
+.vli{cursor:pointer}
+.vlhint{margin-top:2.5vh;color:#94a3b8;font-size:14px}.vlinfo{margin-top:1.2vh;color:#fde68a;font-size:17px;min-height:1.5em}
+.vlice{overflow:auto;padding:1vh 4px 4vh;transform:translateX(30px);opacity:0;transition:.5s .2s;scrollbar-width:thin}
+.vlov.in .vlice{transform:none;opacity:1}
+.vlih{font-size:20px;color:#bae6fd;margin:2vh 0 1vh}
+.vll{border-left:4px solid var(--zc);background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.vll h5{margin:0 0 6px;color:var(--zc);filter:brightness(1.6);font-size:15px;font-weight:500}
+.vlc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vlc small{display:block;color:#64748b;font-size:11px;margin-bottom:3px}
+.vli{background:rgba(255,255,255,.92);color:#1e293b;border-radius:8px;padding:4px 8px;margin-bottom:5px;font-size:13.5px;line-height:1.35;font-family:'Sarabun','Kanit',sans-serif;border-left:4px solid var(--zc);transition:transform .35s var(--d,0s),opacity .3s,box-shadow .3s}
+.vli.asis{background:rgba(255,255,255,.75);border-left-color:#ef4444}
+.vlov.picked .vli{opacity:.25}
+.vlov.picked .vli.hit{opacity:1;transform:translateX(-6px) scale(1.03);box-shadow:0 0 0 3px var(--zc),0 10px 24px rgba(0,0,0,.4);transition-delay:var(--d,0s)}
+.vlsvg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.vlsvg path{fill:none;stroke-width:2.5;opacity:.85;stroke-dasharray:1;stroke-dashoffset:1;animation:vldraw .7s ease forwards}
+@keyframes vldraw{to{stroke-dashoffset:0}}
+@media (max-width:760px){.vlwrap{grid-template-columns:1fr;overflow:auto;display:block}.vlsvg{display:none}.vlt{font-size:20px}.vlc{grid-template-columns:1fr}}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1082,8 +1114,8 @@ function resultView(s) {
   const data = st.editing ? st.draft : (hasData(st.results[key]) ? st.results[key] : null);
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
-      : `${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
-    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}</div>` : '');
+      : `${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
+    <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}</div>` : '');
   if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">✏️ ชี้ที่ข้อความบนสไลด์แล้วกด <b>แก้ไข / ลบ</b> ได้ทันที — หน้าตาเดียวกับไฟล์ PPT · เสร็จแล้วกด 💾 บันทึกผลสรุป</div><div id="preview">${show(key, st.draft || {})}</div></div><details class="edform" ${st.formOpen ? 'open' : ''} ontoggle="st.formOpen=this.open"><summary>📝 แบบฟอร์มแก้ไขทั้งหมด (เพิ่ม/ลบ/เรียงรายการ หรือกรอกช่องที่ยังว่าง)</summary><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div></details>`;
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
@@ -1131,6 +1163,79 @@ function iceSlide(d, onlyTobe, ed) {
 }
 // ภูเขาน้ำแข็ง (สิ่งที่อยากให้เกิด) สำหรับหน้า Vision: ใช้ผลสรุป Step 2.2 ถ้าไม่มีใช้ร่างจากการ์ด
 function visionIce() { const r = st.results.iceberg_y2; return hasData(r) ? r : (stepItems('s2b').length ? compose('s2b') : {}); }
+/* ===== ดูความเชื่อมโยง Vision ↔ ภูเขาน้ำแข็ง (เต็มหน้า) ===== */
+const WHO = [['นักเรียน', /^(?!ครู|ผอ|ผู้บริหาร|ผู้ปกครอง|ชุมชน)/, ['phenomenon']], ['ครู', /^ครู/, ['pattern', 'values', 'structure']], ['ผู้บริหาร', /^(ผอ|ผู้บริหาร|ผู้อำนวยการ)/, ['pattern', 'values', 'structure']], ['ผู้อำนวยการ', /^(ผอ|ผู้บริหาร|ผู้อำนวยการ)/, ['pattern', 'values', 'structure']], ['ผู้ปกครอง', /^(ผู้ปกครอง|ชุมชน)/, ['pattern', 'values', 'structure']], ['ชุมชน', /^(ผู้ปกครอง|ชุมชน)/, ['pattern', 'values', 'structure']]];
+const TH_STOP = /การเรียนรู้|การเรียน|นักเรียน|ผู้เรียน|อย่างต่อเนื่อง|อย่างสม่ำเสมอ|อย่าง|ความ|การ|ของ|และ|ให้|ที่|ได้|มี|เป็น|ใน|กับ|เพื่อ|จาก|ด้วย|ต่อ|แบบ|โดย/g;
+const normTh = t => DEPPTX.plain(String(t || '')).replace(/^(ครู|ผอ\.?|ผู้บริหาร|ผู้ปกครอง|ชุมชน)\s*[:：]\s*/, '').replace(TH_STOP, ' ').replace(/[\s.,:;()\[\]"'“”\-–\/]+/g, '');
+const tri = t => { const s = normTh(t), o = new Set(); for (let i = 0; i + 3 <= s.length; i++) o.add(s.slice(i, i + 3)); return o; };
+function vlMatch(key, ice) {
+  const out = [];
+  const kt = key.t.trim(); const who = WHO.find(w => kt.startsWith(w[0]) && kt.length <= w[0].length + 14);
+  const man = (R('vision_y2').links || {})[kt];
+  if (man) { const out2 = []; LAYERS.forEach(([lk]) => ['tobe', 'asis'].forEach(side => L((ice[lk] || {})[side]).forEach((it, i) => { if (man.includes(T(it))) out2.push({ id: `${lk}-${side}-${i}`, sc: 1 }); }))); out2.manual = true; return out2; }
+  const K = tri(key.t);
+  LAYERS.forEach(([lk]) => ['tobe', 'asis'].forEach(side => L((ice[lk] || {})[side]).forEach((it, i) => {
+    const txt = T(it); let sc = 0;
+    if (who) { if (who[2].includes(lk) && who[1].test(txt.trim())) sc = 1; }
+    else { const I = tri(txt); let c = 0; K.forEach(g => { if (I.has(g)) c++; }); sc = K.size ? c / Math.min(K.size, Math.max(4, I.size)) : 0; }
+    if (sc >= (who ? 1 : 0.5)) out.push({ id: `${lk}-${side}-${i}`, sc });
+  })));
+  return out.sort((a, b) => b.sc - a.sc).slice(0, 8);
+}
+function visionLink() {
+  const v = R('vision_y2').text || ''; const ice = visionIce();
+  if (!v) return toast('ยังไม่มี Vision');
+  let ki = 0; const keys = [];
+  const html = DEPPTX.tokens(v, { who: true }).map(g => {
+    if (g.k && g.k !== 'num' && g.k !== 'code') { keys.push({ t: g.t, k: g.k }); return `<span class="vlk k-${g.k}" data-k="${ki++}" onclick="vlPick(${ki - 1})">${esc(g.t)}</span>`; }
+    return esc(g.t);
+  }).join('');
+  st.vl = { keys, ice };
+  const col = k => '#' + DEPPTX.ZCOL[k];
+  const lay = LAYERS.map(([lk, ln]) => `<section class="vll" style="--zc:${col(lk)}"><h5>${esc(ln)}</h5><div class="vlc"><div><small>สิ่งที่เป็นอยู่</small>${L((ice[lk] || {}).asis).map((it, i) => `<div class="vli asis" id="vl-${lk}-asis-${i}" data-t="${esc(T(it))}" onclick="vlToggle(this)">${rich(it)}</div>`).join('') || '<div class="mute small">—</div>'}</div><div><small>สิ่งที่อยากให้เกิด</small>${L((ice[lk] || {}).tobe).map((it, i) => `<div class="vli" id="vl-${lk}-tobe-${i}" data-t="${esc(T(it))}" onclick="vlToggle(this)">${rich(it)}</div>`).join('') || '<div class="mute small">—</div>'}</div></div></section>`).join('');
+  const d = document.createElement('div'); d.id = 'vlov'; d.className = 'vlov';
+  d.innerHTML = `<svg class="vlsvg" id="vlsvg"></svg><button class="vlx" onclick="vlClose()" title="ปิด (Esc)">✕</button>
+    <div class="vlwrap"><div class="vlv"><div class="vlh">🎯 Vision 1 ปี <small>${esc(settings().school || '')}</small></div><div class="vlt">${html}</div>
+      <div class="vlhint">👆 คลิกคำสำคัญในกรอบ เพื่อดูประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยง · ← → เลื่อนทีละคำ · Esc ปิด</div><div class="vlinfo" id="vlinfo"></div></div>
+      <div class="vlice"><div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2</div>${lay}</div></div>`;
+  document.body.appendChild(d); document.body.classList.add('vlon');
+  requestAnimationFrame(() => d.classList.add('in'));
+  st.vl.cur = -1;
+  st.vl.key = e => { if (e.key === 'Escape') vlClose(); else if (e.key === 'ArrowRight') vlPick(Math.min(keys.length - 1, st.vl.cur + 1)); else if (e.key === 'ArrowLeft') vlPick(Math.max(0, st.vl.cur - 1)); };
+  document.addEventListener('keydown', st.vl.key); window.addEventListener('resize', vlLines);
+  d.querySelector('.vlice').addEventListener('scroll', vlLines);
+}
+function vlPick(i) {
+  if (!st.vl || i < 0) return; st.vl.cur = i;
+  const k = st.vl.keys[i]; const m = vlMatch(k, st.vl.ice);
+  document.querySelectorAll('.vlk').forEach(e => e.classList.toggle('act', +e.dataset.k === i));
+  document.querySelectorAll('.vli').forEach(e => { e.classList.remove('hit'); e.style.removeProperty('--d'); });
+  document.getElementById('vlov').classList.toggle('picked', true);
+  m.forEach((x, n) => { const e = document.getElementById('vl-' + x.id); if (e) { e.style.setProperty('--d', n * 80 + 'ms'); e.classList.add('hit'); } });
+  const first = m.length && document.getElementById('vl-' + m[0].id); if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  $('#vlinfo').innerHTML = (m.length ? `<b>“${esc(k.t)}”</b> เชื่อมโยงกับ ${m.length} ประเด็นในภูเขาน้ำแข็ง` : `<b>“${esc(k.t)}”</b> ยังไม่พบประเด็นที่ตรงกันในภูเขาน้ำแข็ง`) + ` <span class="vltag">${m.manual ? '✋ กำหนดเอง' : '✨ จับคู่อัตโนมัติ'}</span>` + (canEdit() ? `<div class="vlsub">คลิกกล่องประเด็นทางขวาเพื่อเพิ่ม/เอาออกจากความเชื่อมโยง${m.manual ? ` · <a href="#" onclick="vlReset();return false">กลับไปใช้อัตโนมัติ</a>` : ''}</div>` : '');
+  setTimeout(vlLines, 30); setTimeout(vlLines, 450);
+}
+async function vlToggle(el) {
+  if (!st.vl || st.vl.cur < 0 || !canEdit()) return;
+  const kt = st.vl.keys[st.vl.cur].t.trim(); const v = JSON.parse(JSON.stringify(R('vision_y2'))); v.links = v.links || {};
+  if (!v.links[kt]) v.links[kt] = Array.from(document.querySelectorAll('.vli.hit')).map(e => e.dataset.t);
+  const t = el.dataset.t; v.links[kt] = v.links[kt].includes(t) ? v.links[kt].filter(x => x !== t) : [...v.links[kt], t];
+  await saveResult('vision_y2', v); vlPick(st.vl.cur);
+}
+async function vlReset() { const v = JSON.parse(JSON.stringify(R('vision_y2'))); if (v.links) delete v.links[st.vl.keys[st.vl.cur].t.trim()]; await saveResult('vision_y2', v); vlPick(st.vl.cur); }
+function vlLines() {
+  const svg = $('#vlsvg'); if (!svg || !st.vl) return;
+  const a = document.querySelector('.vlk.act'); if (!a) { svg.innerHTML = ''; return; }
+  const ra = a.getBoundingClientRect(); const x1 = ra.right, y1 = ra.top + ra.height / 2;
+  const box = document.querySelector('.vlice').getBoundingClientRect();
+  svg.innerHTML = Array.from(document.querySelectorAll('.vli.hit')).map((e, n) => {
+    const r = e.getBoundingClientRect(); if (r.bottom < box.top || r.top > box.bottom) return '';
+    const x2 = r.left - 4, y2 = r.top + r.height / 2, c = getComputedStyle(e.closest('.vll')).getPropertyValue('--zc');
+    return `<path pathLength="1" d="M${x1},${y1} C${x1 + 80},${y1} ${x2 - 80},${y2} ${x2},${y2}" stroke="${c}" style="animation-delay:${n * 80}ms"/><circle cx="${x2}" cy="${y2}" r="4" fill="${c}"/>`;
+  }).join('');
+}
+function vlClose() { const d = $('#vlov'); if (!d) return; document.removeEventListener('keydown', st.vl.key); window.removeEventListener('resize', vlLines); d.classList.remove('in'); document.body.classList.remove('vlon'); setTimeout(() => d.remove(), 250); st.vl = null; }
 function visionSlide(text, ice, ed) {
   ice = ice || {}; const ip = ed && ice === st.results.iceberg_y2;
   const ps = [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${settings().school || ''})`, b: true, align: 'ctr', sz: 16 }, { text: text || '', who: true, path: ed ? 'vision_y2:text' : null }];
