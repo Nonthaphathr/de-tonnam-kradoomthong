@@ -185,10 +185,13 @@ header.top.demo{background:linear-gradient(90deg,#b45309,#d97706)}
 .wallrz{grid-column:1/-1;font-family:'Kanit';color:var(--rc);border-bottom:2px solid var(--rc);padding-bottom:2px;margin-top:6px}
 .ov li.ed,.ov div.ed,.ll li.ed{position:relative;border-radius:4px;cursor:default}
 .ov li.ed:hover,.ov div.ed:hover,.ll li.ed:hover{background:rgba(250,204,21,.25);outline:1px dashed #eab308}
-.iacts{display:none;position:absolute;right:0;top:0;background:#1f2937;border-radius:8px;padding:2px 4px;gap:2px;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.iacts b{cursor:pointer;font-size:14px;padding:2px 5px;border-radius:6px;font-weight:400;line-height:1.3}
-.iacts b:hover{background:rgba(255,255,255,.2)}
+.iacts{display:none;position:absolute;right:0;top:-26px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;z-index:20;box-shadow:0 4px 10px rgba(0,0,0,.2);white-space:nowrap}
+.iacts b{cursor:pointer;font:500 13px 'Kanit',sans-serif;padding:2px 8px;border-radius:6px;line-height:1.5;color:#0f766e}
+.iacts b:last-child{color:#dc2626}
+.iacts b:hover{background:#f1f5f9}
 li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
+.ov .iacts,.ll .iacts{top:auto;bottom:100%}
+.ov li.ed:first-child>.iacts,.ov div.ed:first-child>.iacts,.ov ul:first-child>li.ed:first-child>.iacts,.ll li.ed:first-child>.iacts{bottom:auto;top:100%}
 .ov.tbl td{overflow:visible}
 @media (hover:none){.iacts{display:inline-flex;position:static;transform:none;margin-left:4px;padding:0 2px}.iacts b{font-size:12px;padding:1px 3px}}
 .nlist{display:flex;flex-direction:column;gap:2px;flex:1;min-height:150px}
@@ -953,7 +956,7 @@ const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
 function rich(t, o = {}) { return DEPPTX.tokens(T(t), o).map(g => g.k ? `<span class="k-${g.k}">${esc(g.t)}</span>` : esc(g.t)).join(''); }
 // o.path = 'key:path.to.array' → ทำให้แต่ละข้อแก้/ลบได้จากหน้าสไลด์ (ชี้เมาส์)
 const P = (list, o = {}) => { const raw = Array.isArray(list) ? list : []; const out = []; raw.forEach((t, idx) => { if (t == null || String(T(t)).trim() === '') return; out.push({ text: T(t), bullet: o.bullet !== false, existing: !!(t && t.existing), who: o.who, path: o.path ? o.path + '.' + idx : null }); }); return out; };
-const IACT = p => p && canEdit() ? `<span class="iacts noprint"><b title="แก้ไข" onclick="event.stopPropagation();itemEdit('${p}')">✏️</b><b title="ลบ" onclick="event.stopPropagation();itemDel('${p}')">🗑</b></span>` : '';
+const IACT = p => p && canEdit() ? `<span class="iacts noprint"><b title="แก้ไข" onclick="event.stopPropagation();itemEdit('${p}')">✏️ แก้ไข</b><b title="ลบ" onclick="event.stopPropagation();itemDel('${p}')">🗑 ลบ</b></span>` : '';
 function parasHtml(ps) {
   let h = '', open = false;
   for (const p of ps) {
@@ -985,10 +988,10 @@ function dreamSlide(d, ed) {
 function iceSlide(d, onlyTobe, ed) {
   return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null }), { max: 13, min: 7.5 })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7.5 })).join(''));
 }
-function visionSlide(text, ice) {
-  ice = ice || {};
-  const ps = [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${settings().school || ''})`, b: true, align: 'ctr', sz: 16 }, { text: text || '', who: true }];
-  return slide('s26', ov(DL.vision.box, ps, { max: 17 }) + LAYERS.map(([k]) => ov(DL.vision.right[k], P((ice[k] || {}).tobe), { max: 13, min: 7.5 })).join(''));
+function visionSlide(text, ice, ed) {
+  ice = ice || {}; const ip = ed && ice === st.results.iceberg_y2;
+  const ps = [{ text: 'Vision 1 ปี', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(เป้าหมาย${settings().school || ''})`, b: true, align: 'ctr', sz: 16 }, { text: text || '', who: true, path: ed ? 'vision_y2:text' : null }];
+  return slide('s26', ov(DL.vision.box, ps, { max: 17 }) + LAYERS.map(([k]) => ov(DL.vision.right[k], P((ice[k] || {}).tobe, { path: ip ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7.5 })).join(''));
 }
 function rzSlides(d, ed) {
   const items = L(d.items), kra = L(d.kra_other);
@@ -1004,10 +1007,11 @@ function rzSlides(d, ed) {
   return h;
 }
 const redHdr = (labels) => ({ header: true, cells: labels.map(t => [{ text: t, b: true, color: 'FFFFFF', align: 'ctr' }]), fills: labels.map(() => 'C00000') });
-function reviewSlide(items) {
+function reviewSlide(items, ed) {
+  const pp = (ri, f) => ed ? `redzone_review:items.${ri}.${f}` : null;
   const a = DL.review.box;
   return slide('s30', ovTable(a, DL.review.colW, [redHdr(['Red Zone', 'การเปลี่ยนแปลงเชิงปริมาณ', 'การเปลี่ยนแปลงเชิงคุณภาพ', 'สิ่งที่ยังไปไม่ถึง (Gap)']),
-    ...L(items).map(r => ({ cells: [[H(r.redzone || ''), ...(r.status ? [{ text: r.status, b: true, color: /ยังไม่/.test(r.status) ? 'DC2626' : /บางส่วน/.test(r.status) ? 'D97706' : '15803D' }] : [])], [{ text: r.quant || '' }], [{ text: r.qual || '' }], [{ text: r.gap || '' }]] }))], { max: 13, opaque: false }));
+    ...L(items).map((r, ri) => ({ cells: [[H(r.redzone || ''), ...(r.status ? [{ text: r.status, b: true, color: /ยังไม่/.test(r.status) ? 'DC2626' : /บางส่วน/.test(r.status) ? 'D97706' : '15803D', path: pp(ri, 'status') }] : [])], [{ text: r.quant || '', path: r.quant ? pp(ri, 'quant') : null }], [{ text: r.qual || '', path: r.qual ? pp(ri, 'qual') : null }], [{ text: r.gap || '', path: r.gap ? pp(ri, 'gap') : null }]] }))], { max: 13, opaque: false }));
 }
 function rzOldSlide(y) {
   const rz = L(y.redzones_revised).length ? L(y.redzones_revised) : L(y.redzones);
@@ -1027,12 +1031,13 @@ function rolesSlides(d, ed) {
       ovTable(DL.roles.body, DL.roles.colW, [{ cells: [P(L(it.kpis).length ? it.kpis : (L(pl.kpis).length ? pl.kpis : rz.kpis), { bullet: false }), P(L(it.activities).length ? it.activities : pl.activities), P(it.teacher_ability, { path: ed ? `roles_y2:items.${ii}.teacher_ability` : null }), P(it.teacher_gap, { path: ed ? `roles_y2:items.${ii}.teacher_gap` : null }), P(it.admin, { path: ed ? `roles_y2:items.${ii}.admin` : null }), P(it.parent, { path: ed ? `roles_y2:items.${ii}.parent` : null })] }], { max: 12, min: 7.5 }));
   }).join('');
 }
-function rolesSummarySlide(d) {
+function rolesSummarySlide(d, ed) {
   const ri = L(d.items), sm = d.summary || {}, u = l => Array.from(new Set(l.map(T)));
   const t = L(sm.teacher).length ? sm.teacher : u(ri.flatMap(r => L(r.teacher_ability)));
   const a = L(sm.admin).length ? sm.admin : u(ri.flatMap(r => L(r.admin)));
   const p = L(sm.parent).length ? sm.parent : u(ri.flatMap(r => L(r.parent)));
-  return slide('s44', ovTable(DL.summary.body, DL.summary.colW, [{ cells: [P(t), P(a), P(p)] }], { max: 13, min: 8 }));
+  const sp = (k, src) => ed && src === sm[k] ? `roles_y2:summary.${k}` : null;
+  return slide('s44', ovTable(DL.summary.body, DL.summary.colW, [{ cells: [P(t, { path: sp('teacher', t) }), P(a, { path: sp('admin', a) }), P(p, { path: sp('parent', p) })] }], { max: 13, min: 8 }));
 }
 function timelineSlides(d, edit) {
   const rows = L(d.rows), per = DL.timeline.perSlide, out = [], ms = DEPPTX.monthsOf(d.range);
@@ -1120,24 +1125,24 @@ function tlEditor(d) {
       ${x.manual ? `<span class="pill" style="background:#fde68a">✋ กำหนดเอง</span><button class="sm ghost" onclick="tlAuto(${i})">↺ ใช้ตามการ์ด${x._n ? ` (${x._n})` : ''}</button>` : `<span class="pill" style="background:#dcfce7">📱 ตามการ์ด ${x._n} เสียง</span>`}</div>`).join('')}</div>`
       : '<p class="mute">ยังไม่มีกิจกรรม — สรุปแผนกิจกรรมใน Step 5 ก่อน แล้วกิจกรรมจะขึ้นที่นี่เอง</p>'}</div>`;
 }
-function alignSlide(d, rf) {
+function alignSlide(d, rf, ed) {
   const rows = ALIGN_ROWS.map((t, i) => (L(d.rows)[i]) || { score: 0, reason: '' });
   rf = rf || {};
-  return slide('s49', ovTable(DL.align.body, DL.align.colW, rows.map((r, i) => ({ cells: [[{ text: String(i + 1), b: true }], [{ text: ALIGN_ROWS[i], b: true }], [{ text: r.score ? r.score + ' คะแนน' : '', b: true, color: 'B91C1C', align: 'ctr' }], [{ text: r.reason || '' }]] })), { max: 12, min: 8 })) +
+  return slide('s49', ovTable(DL.align.body, DL.align.colW, rows.map((r, i) => ({ cells: [[{ text: String(i + 1), b: true }], [{ text: ALIGN_ROWS[i], b: true }], [{ text: r.score ? r.score + ' คะแนน' : '', b: true, color: 'B91C1C', align: 'ctr' }], [{ text: r.reason || '', path: ed && r.reason && L(d.rows)[i] ? `alignment:rows.${i}.reason` : null }]] })), { max: 12, min: 8 })) +
     (L(rf.learned).length + L(rf.apply).length ? slide('s50', ov(DL.reflect.learned, [H('สิ่งสำคัญที่ได้เรียนรู้', '1D4ED8'), ...P(rf.learned)], { max: 15, style: 'background:#EFF6FF;border:1px solid #93C5FD' }) + ov(DL.reflect.apply, [H('สิ่งที่จะนำไปปรับใช้', '15803D'), ...P(rf.apply)], { max: 15, style: 'background:#F0FDF4;border:1px solid #86EFAC' })) : '');
 }
 function visual(key, d) {
-  const ed = canEdit() && d === st.results[key];
+  const ed = canEdit() && (d === st.results[key] || (st.editing && d === st.draft));
   switch (key) {
     case 'dream_y2': return dreamSlide(d, ed);
     case 'iceberg_y2': return iceSlide(d, false, ed);
-    case 'vision_y2': return visionSlide(d.text, R('iceberg_y2'));
-    case 'redzone_review': return reviewSlide(d.items);
+    case 'vision_y2': return visionSlide(d.text, R('iceberg_y2'), ed);
+    case 'redzone_review': return reviewSlide(d.items, ed);
     case 'redzones_y2': return rzSlides(d, ed);
     case 'plan_y2': return `<p class="small noprint"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว/ทำต่อ · <span class="k-mark">แดง</span> = คำสำคัญ · <span class="k-num">น้ำเงิน</span> = ค่าเป้าหมาย${ed ? ' · ชี้ที่ข้อความแล้วกด ✏️ แก้ไข / 🗑 ลบ ได้ทันที' : ''}</p>` + planSlides(d, ed);
-    case 'roles_y2': return rolesSlides(d, ed) + rolesSummarySlide(d);
+    case 'roles_y2': return rolesSlides(d, ed) + rolesSummarySlide(d, ed);
     case 'timeline_y2': return timelineSlides(tlEffective(d), canEdit());
-    case 'alignment': return alignSlide(d, R('reflection'));
+    case 'alignment': return alignSlide(d, R('reflection'), ed);
   }
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
 }
@@ -1180,22 +1185,28 @@ function rawTag(key, d, inEditor) {
 async function markRefined(key) { const d = Object.assign({}, st.results[key], { _src: 'edited' }); await saveResult(key, d); render.force = true; render(); }
 function show(key, d) { return viewMode() === 'list' ? `<div class="lview">${listView(key, d)}</div>` : visual(key, d); }
 function itemRef(path) {
-  const [key, p] = path.split(':'); const parts = p.split('.'); const idx = +parts.pop();
-  let o = st.results[key]; for (const k of parts) o = o[isNaN(k) ? k : +k];
-  return { key, arr: o, idx };
+  const [key, p] = path.split(':'); const parts = p.split('.'); const last = parts.pop(); const idx = isNaN(last) ? last : +last;
+  const draft = st.editing && st.draftKey === key;
+  if (draft && $('#editor')) readEditor(key, $('#editor'));
+  let o = draft ? st.draft : st.results[key]; for (const k of parts) o = o[isNaN(k) ? k : +k];
+  return { key, arr: o, idx, draft };
+}
+async function itemCommit(key, draft) {
+  if (draft) { refreshEditor(); toast('แก้ในร่างแล้ว — กด 💾 บันทึกผลสรุป เมื่อเสร็จ'); return; }
+  await saveResult(key, st.results[key]); render.force = true; render();
 }
 function itemEdit(path) {
-  const { key, arr, idx } = itemRef(path); const it = arr[idx]; const isObj = it && typeof it === 'object';
+  const { key, arr, idx, draft } = itemRef(path); const it = arr[idx]; const isObj = it && typeof it === 'object';
   modal(`<h3>✏️ แก้ไขข้อความ</h3><textarea id="ie" rows="4">${esc(T(it))}</textarea>${isObj && 'existing' in it ? `<label class="row small" style="margin-top:6px"><input type="checkbox" id="iex" style="width:auto" ${it.existing ? 'checked' : ''}> กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</label>` : ''}
     <p class="small mute">ใช้ **คำ** เพื่อเน้นคำสำคัญ</p><div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="ieok">บันทึก</button></div>`);
-  setTimeout(() => $('#ie').focus(), 50);
-  $('#ieok').onclick = async () => { const v = $('#ie').value.trim(); if (!v) return toast('ข้อความว่าง — ถ้าต้องการลบให้กด 🗑'); if (isObj) { it.text = v; if ($('#iex')) it.existing = $('#iex').checked; } else arr[idx] = v; closeModal(); await saveResult(key, st.results[key]); render.force = true; render(); };
+  setTimeout(() => { const e = $('#ie'); if (e) e.focus(); }, 50);
+  $('#ieok').onclick = async () => { const v = $('#ie').value.trim(); if (!v) return toast('ข้อความว่าง — ถ้าต้องการลบให้กด 🗑'); if (isObj) { it.text = v; if ($('#iex')) it.existing = $('#iex').checked; } else arr[idx] = v; closeModal(); await itemCommit(key, draft); };
 }
 async function itemDel(path) {
-  const { key, arr, idx } = itemRef(path);
+  const { key, arr, idx, draft } = itemRef(path);
   const t = T(arr[idx]);
   modal(`<h3>🗑 ลบข้อนี้?</h3><p>${esc(t)}</p><div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="danger" id="idok">ลบ</button></div>`);
-  $('#idok').onclick = async () => { arr.splice(idx, 1); closeModal(); await saveResult(key, st.results[key]); render.force = true; render(); };
+  $('#idok').onclick = async () => { if (Array.isArray(arr)) arr.splice(idx, 1); else arr[idx] = ''; closeModal(); await itemCommit(key, draft); };
 }
 function summaryView() {
   const ks = ['dream_y2', 'iceberg_y2', 'vision_y2', 'redzone_review', 'redzones_y2', 'plan_y2', 'roles_y2', 'timeline_y2'];
