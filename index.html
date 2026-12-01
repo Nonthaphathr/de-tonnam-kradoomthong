@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>เครื่องมือช่วยจัดทำ DE ต้นน้ำ รร.กระดุมทองวิทยา</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;600&family=Mali:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -36,6 +42,8 @@ textarea{resize:vertical;line-height:1.5}
 /* ---------- layout ---------- */
 header.top{position:sticky;top:0;z-index:20;background:linear-gradient(90deg,#0f766e,#0e9f8e);color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center}
 header.top h1{font-size:20px}
+.hlogo{width:46px;height:46px;flex:none;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25));transition:transform .2s}.hlogo:hover{transform:rotate(-8deg) scale(1.06)}
+.jlogo{width:120px;height:120px;display:block;margin:0 auto 6px;filter:drop-shadow(0 6px 14px rgba(15,23,42,.25))}
 header.top .sub{font-size:13px;opacity:.85}
 header.top button{background:rgba(255,255,255,.16);color:#fff}
 header.top button.pri{background:#fff;color:var(--pri)}
@@ -312,6 +320,7 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .pjtbl .tcell .iacts{top:auto;bottom:100%}.pjdel{cursor:pointer;font-size:13px;opacity:.6}.pjdel:hover{opacity:1}
 .tcell.ed:hover>.iacts{display:inline-flex}
 .tpg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.tpg summary{cursor:pointer;display:flex;gap:8px;align-items:center}.tpg summary button{margin-left:auto}
+@media (max-width:760px){.hlogo{width:36px;height:36px}}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -987,7 +996,7 @@ function renderFac() {
   app.dataset.step = st.step; app.dataset.tab = st.tab;
   app.innerHTML = `
   <header class="top ${IS_DEMO ? 'demo' : ''}">
-    <div class="brand grow"><h1><span class="t-full">${IS_DEMO ? '🧪 โหมดซ้อม · ' : ''}เครื่องมือช่วยจัดทำ DE ต้นน้ำ</span><span class="t-short">${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ</span> <span class="small">ปีที่ 2</span></h1>
+    <img class="hlogo" src="logo-mark.png" alt="โลโก้ระบบช่วยทำ DE ต้นน้ำ" onclick="go('s1')"><div class="brand grow"><h1><span class="t-full">${IS_DEMO ? '🧪 โหมดซ้อม · ' : ''}เครื่องมือช่วยจัดทำ DE ต้นน้ำ</span><span class="t-short">${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ</span> <span class="small">ปีที่ 2</span></h1>
       <div class="sub"><span class="dot" id="live"></span> ${esc(settings().school || '')} · ${esc(settings().date || '')}</div></div>
     <div class="hacts">${headerActions().map(a => `<button class="${a.pri ? 'pri' : ''}" onclick="${a.fn}">${a.icon} ${a.label}</button>`).join('')}</div>
     <button class="menubtn" onclick="openMenu()" aria-label="เมนู">☰</button>
@@ -2249,7 +2258,7 @@ function renderJoin() {
   const app = $('#app');
   if (!st.me) {
     app.innerHTML = `<div class="jbar"><div class="t"><b>${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ ปีที่ 2</b><small>${esc(settings().school || '')}</small></div><span class="dot" id="live"></span></div>
-      <div class="join"><div class="jwelcome"><div class="logo">🗒️</div><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">เขียนลงโพสต์อิท แล้วแปะขึ้นจอได้ทันที</p></div>
+      <div class="join"><div class="jwelcome"><img class="jlogo" src="logo-192.png" alt="โลโก้"><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">เขียนลงโพสต์อิท แล้วแปะขึ้นจอได้ทันที</p></div>
       <div class="panel">${fld('ชื่อเล่น (ไม่บังคับ)', `<input id="jName" placeholder="เช่น ครูนนท์">`)}<label class="k" style="display:block;margin:12px 0 4px">เลือกกลุ่มของคุณ</label>
       <div class="jgroups">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button onclick="setMe(${g.no})"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px"></span> ${esc(g.name)}</button>`).join('')}</div></div></div>`;
     renderDot(); return;
@@ -2498,7 +2507,7 @@ async function demoReset() {
 
 /* ================= start ================= */
 (async () => {
-  $('#app').innerHTML = '<div class="boot"><div class="ic">🌊</div><div>กำลังโหลดเครื่องมือ DE ต้นน้ำ</div><div class="dots"><span></span><span></span><span></span></div><div class="skel"><i></i><i></i><i></i></div></div>';
+  $('#app').innerHTML = '<div class="boot"><img class="ic" src="logo-192.png" alt="" style="width:110px;height:110px"><div>กำลังโหลดเครื่องมือ DE ต้นน้ำ</div><div class="dots"><span></span><span></span><span></span></div><div class="skel"><i></i><i></i><i></i></div></div>';
   try { await loadAll(); render.force = true; render(); subscribe(); presenceInit(); }
   catch (e) { $('#app').innerHTML = `<div style="padding:40px" class="k">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message || e)}<br><button onclick="location.reload()">ลองใหม่</button></div>`; }
 })();
