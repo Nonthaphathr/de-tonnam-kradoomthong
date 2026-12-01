@@ -49,7 +49,7 @@
     roles: { slide: 39, bg: 's39', hdr0: [245362, 1244002, 1888284, 1369658], body: [245362, 2613660, 11701274, 4120346], colW: [1888284, 2331654, 2229428, 1420124, 1915892, 1915892] },
     timeline: { slide: 43, bg: 's43', frame: [261763, 1208797, 11603300], hdrH: [363405, 500825], rowH: 500825, perSlide: 8, colW: [1022995, 2517499, 839413, 847039, 910272, 946241, 992029, 963686, 878654, 878655, 806817] },
     summary: { slide: 44, bg: 's44', body: [185928, 1752600, 11814048, 5046692], colW: [3986719, 4153702, 3673627] },
-    align: { slide: 49, bg: 's49', body: [691954, 3939166, 11084408, 1600000], hdrH: 1250000, colW: [847845, 2772557, 4580184, 2883822] },
+    align: { slide: 49, bg: 's49', body: [691954, 3939166, 11084408, 1600000], hdrH: 1250000, colW: [847845, 2772557, 4580184, 2883822], colW2: [640000, 2250000, 2900000, 5294408], bodyH2: 2380000 },
     reflect: { slide: 50, bg: 's50', learned: [900000, 2850000, 5150000, 3400000], apply: [6200000, 2850000, 5150000, 3400000] }
   };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -274,6 +274,26 @@
     // 3) กว้างสุดแล้วยังไม่พอ ลดขนาดอักษรลงจนพอดี
     const w = right - leftMin; r = tryW(w, hMax, min);
     return { x: leftMin, y: y0, w, h: hMax, colW: r.cw, L: r.L, widened: true };
+  }
+  // Step 9: แบ่งตารางความสอดคล้องเป็นหลายสไลด์ (ฟอร์แมตเดิม) เมื่อข้อความยาว
+  function alignPages(rows, o = {}) {
+    const a = LAYOUT.align, cw = a.colW2, W = a.body[2], H = o.h || a.bodyH2, min = o.min || 11, max = o.max || 14;
+    const cellsOf = r => [[{ text: String(r.no) }], [{ text: r.label, b: true }], [{ text: r.score ? r.score + ' คะแนน' : '' }], String(r.reason || '').split('\n').filter(Boolean).map(t => ({ text: t }))];
+    const fits = rs => layoutTable(rs.map(r => ({ cells: cellsOf(r) })), cw, W, H, max, min).ok;
+    const pages = []; let cur = [];
+    const queue = rows.map(r => Object.assign({}, r));
+    while (queue.length) {
+      const r = queue.shift();
+      if (fits([...cur, r])) { cur.push(r); continue; }
+      // ข้อความยาวเกิน: ตัดส่วนที่ใส่ได้ในหน้านี้ ที่เหลือไปหน้าถัดไป (แถวต่อเนื่อง)
+      const toks = String(r.reason || '').split(/(\n|\s+)/); let lo = 0, hi = toks.length, best = 0;
+      while (lo <= hi) { const m = (lo + hi) >> 1; const part = toks.slice(0, m).join('').trim(); if (fits([...cur, Object.assign({}, r, { reason: part })])) { best = m; lo = m + 1; } else hi = m - 1; }
+      if (best === 0) { if (cur.length) { pages.push(cur); cur = []; queue.unshift(r); continue; } best = Math.max(1, Math.floor(toks.length / 2)); }
+      cur.push(Object.assign({}, r, { reason: toks.slice(0, best).join('').trim() })); pages.push(cur); cur = [];
+      const rest = toks.slice(best).join('').trim(); if (rest) queue.unshift(Object.assign({}, r, { reason: rest, cont: true }));
+    }
+    if (cur.length) pages.push(cur);
+    return pages.map(pg => ({ rows: pg, L: layoutTable(pg.map(r => ({ cells: cellsOf(r) })), cw, W, H, max, min) }));
   }
   // แบ่งข้อมูลเป็นหลายสไลด์ตามความสูงที่ประมาณได้
   function chunkRows(body, colW, w, h, headerCells, max, min) {
@@ -635,18 +655,36 @@
       } else clearTable(ctx, d, shapeById(d, 8), 1);
     }
     if (hideEx) hide(await S(45));
-    // ----- Step 9 -----
+    // ----- Step 9 (ข้อความยาว → แบ่งหลายสไลด์ ฟอร์แมตเดิม) -----
     {
-      const d = await S(49);
       const al = arr(res.alignment && res.alignment.rows);
-      clearTable(ctx, d, shapeById(d, 14), 1, [2, 3]);
-      if (al.length) {
-        const tbl = tblOf(shapeById(d, 14)); const rows = rowsOf(tbl);
-        rows[0].setAttribute('h', LAYOUT.align.hdrH);
-        al.slice(0, 3).forEach((a, i) => {
-          const cs = cellsOf(rows[i + 1]);
-          setCell(ctx, d, cs[2], [{ text: a.score ? `${a.score} คะแนน` : '', b: true, align: 'ctr', color: 'B91C1C' }], 14);
-          setCell(ctx, d, cs[3], [{ text: a.reason || '' }], visLen(a.reason || '') > 120 ? 9 : 11);
+      const ALBL = ['เป้าหมายการพัฒนานักเรียน', 'จุดเน้นการพัฒนานักเรียน (Red Zone)', 'ความเชื่อมโยงของแผนกิจกรรมใน DE และกิจกรรมในแผนปฏิบัติการ'];
+      if (!al.length) { const d = await S(49); clearTable(ctx, d, shapeById(d, 14), 1, [2, 3]); }
+      else {
+        const pages = alignPages(al.slice(0, 3).map((a, i) => ({ no: i + 1, label: ALBL[i], score: a.score, reason: a.reason || '' })));
+        await perItem(ctx, pkg, 49, pages, async (d, pg) => {
+          const tbl = tblOf(shapeById(d, 14)); const rows = rowsOf(tbl);
+          rows[0].setAttribute('h', LAYOUT.align.hdrH);
+          elsNS(tbl, A, 'gridCol').forEach((g, k) => g.setAttribute('w', LAYOUT.align.colW2[k]));
+          const fr = shapeById(d, 14), g0 = getXfrm(fr); setXfrm(fr, g0.x, g0.y, LAYOUT.align.colW2.reduce((x, y) => x + y, 0), g0.h);
+          const hc = cellsOf(rows[0]);
+          setCell(ctx, d, hc[0], [{ text: 'ลำดับ', b: true, align: 'ctr' }], 13);
+          setCell(ctx, d, hc[1], [{ text: 'ประเด็น', b: true, align: 'ctr' }], 13);
+          setCell(ctx, d, hc[2], [{ text: 'ระดับความสอดคล้อง (1–3 คะแนน)', b: true, align: 'ctr' }, { text: '1 คะแนน สอดคล้องน้อย', bullet: true }, { text: '2 คะแนน สอดคล้องปานกลาง', bullet: true }, { text: '3 คะแนน สอดคล้องมากที่สุด', bullet: true }], 12);
+          setCell(ctx, d, hc[3], [{ text: 'เหตุผลประกอบการให้คะแนน', b: true, align: 'ctr' }, { text: '(สิ่งที่สอดคล้องกันคืออะไร / สิ่งที่แตกต่างกันคืออะไร)', b: true, align: 'ctr' }], 13);
+          // ข้อความ "แนบไฟล์แผนเพิ่มเติมได้" ทับตารางที่ยาวขึ้น → ลบออก
+          elsNS(d, P, 'sp').forEach(sp => { if (/แนบไฟล์แผน/.test(Array.from(sp.getElementsByTagNameNS(A, 't')).map(t => t.textContent).join(''))) removeNode(sp); });
+          const body = rows.slice(1);
+          pg.rows.forEach((r, k) => {
+            const tr = body[k]; tr.setAttribute('h', Math.round(pg.L.hs[k]));
+            const cs = cellsOf(tr);
+            setCell(ctx, d, cs[0], [{ text: String(r.no), b: true }], pg.L.sz);
+            setCell(ctx, d, cs[1], [{ text: r.label + (r.cont ? ' (ต่อ)' : ''), b: true }], pg.L.sz);
+            setCell(ctx, d, cs[2], [{ text: r.cont ? '' : (r.score ? `${r.score} คะแนน` : ''), b: true, align: 'ctr', color: 'B91C1C' }], pg.L.sz + 1);
+            setCell(ctx, d, cs[3], String(r.reason).split('\n').filter(Boolean).map(t => ({ text: t })), pg.L.sz);
+            cs.forEach(tc => { let pr = Array.from(tc.childNodes).find(n => n.localName === 'tcPr'); if (!pr) { pr = d.createElementNS(A, 'a:tcPr'); tc.appendChild(pr); } pr.setAttribute('anchor', 't'); });
+          });
+          body.slice(pg.rows.length).forEach(removeNode);
         });
       }
     }
@@ -667,6 +705,6 @@
     return pkg.zip.generateAsync({ type: deps.outType || 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   }
 
-  const api = { build, fit, needH, layoutTable, widenTable, boxFit, ZCOL, LAYOUT, tokens, plain, KCOL, monthsOf, yearsLabel, TH_M };
+  const api = { build, fit, needH, layoutTable, widenTable, boxFit, ZCOL, alignPages, LAYOUT, tokens, plain, KCOL, monthsOf, yearsLabel, TH_M };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DEPPTX = api;
 })(typeof window !== 'undefined' ? window : globalThis);
