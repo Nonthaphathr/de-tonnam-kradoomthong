@@ -300,6 +300,18 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .vlsvg circle{opacity:0;animation:vlfade .3s .45s forwards}@keyframes vlfade{to{opacity:1}}
 @keyframes vldraw{to{stroke-dashoffset:0}}
 @media (max-width:760px){.vlwrap{grid-template-columns:1fr;overflow:auto;display:block}.vlsvg{display:none}.vlt{font-size:20px}.vlc{grid-template-columns:1fr}}
+.ap9s{margin:6px 0 0;padding-left:22px;line-height:1.7}.ap9s li{margin-bottom:8px}.ap9s li.done::marker{color:#16a34a}
+.btnlike{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:5px 12px;cursor:pointer;font-size:14px;background:#fff;margin-right:4px}
+.aptbl{max-height:280px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}.aptbl table{width:100%;border-collapse:collapse;font-size:14px}.aptbl th{position:sticky;top:0;background:#f1f5f9;text-align:left;padding:5px 8px}.aptbl td{padding:5px 8px;border-top:1px solid #eef2f7;vertical-align:top}.aptbl tr:hover td{background:#f0fdfa;cursor:pointer}
+.apk{display:inline-block;font-size:11px;border-radius:6px;padding:0 5px;margin:1px;background:#fee2e2;color:#991b1b}.apk.ok{background:#dcfce7;color:#166534}
+.apv{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:15px;max-height:220px;overflow:auto}
+.pjwrap{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto}.pjt{text-align:center;font-family:'Kanit';color:#0f172a;margin:2px 0 10px;font-size:20px}
+.pjtbl{width:100%;border-collapse:collapse;font-size:15px;min-width:900px}.pjtbl th{background:#C00000;color:#fff;font-family:'Kanit';font-weight:500;padding:8px 6px;border:1px solid #a3a3a3}.pjtbl td{border:1px solid #cbd5e1;padding:6px 8px;vertical-align:top}
+.pjtbl tr.off td{opacity:.4;background:#f8fafc}.pjtbl tr.near td{background:#fffbeb}.pjnear{display:inline-block;font-size:11px;background:#fde68a;color:#92400e;border-radius:6px;padding:0 6px;margin-top:3px}
+.tcell{position:relative;min-height:1.4em;white-space:pre-line}.tcell.ed:hover{background:rgba(250,204,21,.18);outline:1px dashed #eab308;border-radius:4px}
+.pjtbl .tcell .iacts{top:auto;bottom:100%}.pjdel{cursor:pointer;font-size:13px;opacity:.6}.pjdel:hover{opacity:1}
+.tcell.ed:hover>.iacts{display:inline-flex}
+.tpg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.tpg summary{cursor:pointer;display:flex;gap:8px;align-items:center}.tpg summary button{margin-left:auto}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -592,7 +604,7 @@ const C = (k, label, color, extra) => Object.assign({ k, label, color }, extra |
 const STEPS = [
   { id: 's1', no: '1', title: 'ทบทวนภาพฝันและเป้าหมายปีที่ 1', time: '08.30–08.45',
     qs: ['จากภาพความฝันในปีที่ 1 เรามีภาพเด็กที่อยากเห็นเป็นอย่างไร', 'จากการวิเคราะห์ภูเขาน้ำแข็ง ประเด็นเร่งด่วน (Red Zone) ปีที่ 1 คืออะไรบ้าง', 'จากเป้าหมายปีที่ 1 เรากำหนดแผนกิจกรรมหลักอะไรไว้บ้าง'],
-    cats: [C('note', 'ข้อสังเกต / สิ่งที่อยากต่อยอด', '#0ea5e9')], review: true },
+    cats: [C('note', 'ข้อสังเกต / สิ่งที่อยากต่อยอด', '#0ea5e9')], review: true, noBoard: true },
   { id: 's2a', no: '2.1', title: 'ปรับภาพเด็กที่อยากเห็น', time: '08.45–09.00', result: 'dream_y2',
     qs: ['จากภาพเด็กที่อยากเห็นของปีที่ 1 เพื่อให้สอดคล้องกับสถานการณ์และบริบทของโรงเรียนในปัจจุบัน เราจะปรับอย่างไร'],
     cats: [C('knowledge', 'มีความรู้/ความเข้าใจเรื่องอะไร', '#2563eb'), C('attribute', 'มีคุณลักษณะ/ทัศนคติ/เจตคติอย่างไร', '#db2777'), C('ability', 'มีความสามารถอะไร (ทำอะไรได้)', '#16a34a')] },
@@ -605,13 +617,13 @@ const STEPS = [
     hint: 'คำถามนำ: เด็กไม่สบายใจเรื่องอะไร ผลการเรียนเป็นอย่างไร · ครู/ผอ./ผู้ปกครองทำอะไรอยู่ · กฎระเบียบ ระบบงาน หลักสูตร · มองว่า "เด็กเก่ง ครูดี โรงเรียนดี" คืออะไร' },
   { id: 's2c', no: '2.3', title: 'กำหนด Vision 1 ปี', time: '09.45–10.00', result: 'vision_y2',
     qs: ['จากภาพภูเขาน้ำแข็ง นำมากำหนดเป็นภาพ Vision ระยะ 1 ปี (นักเรียน · ครู · ผู้บริหาร · ผู้ปกครองและชุมชน)'],
-    cats: [C('student', 'นักเรียน', '#dc2626'), C('teacher', 'ครู', '#2563eb'), C('admin', 'ผู้บริหาร', '#7c3aed'), C('parent', 'ผู้ปกครองและชุมชน', '#16a34a')] },
+    cats: [C('student', 'นักเรียน', '#dc2626'), C('teacher', 'ครู', '#2563eb'), C('admin', 'ผู้บริหาร', '#7c3aed'), C('parent', 'ผู้ปกครองและชุมชน', '#16a34a')], noBoard: true },
   { id: 's3a', no: '3.1', title: 'ทบทวน Red Zone และ KPI เดิม', time: '10.00–10.20', result: null, review: 'rz',
     qs: ['จาก Red Zone มีตัวชี้วัดความสำเร็จ (KRA/KPI) ของแต่ละ Red Zone คืออะไรบ้าง'],
-    cats: [C('comment', 'ความเห็นต่อ Red Zone / KPI เดิม', '#f59e0b', { rz: 'y1' })] },
+    cats: [C('comment', 'ความเห็นต่อ Red Zone / KPI เดิม', '#f59e0b', { rz: 'y1' })], noBoard: true },
   { id: 's3b', no: '3.2', title: 'การเปลี่ยนแปลงของนักเรียน (DE ปลายน้ำ)', time: '10.20–10.40', result: 'redzone_review',
     qs: ['ในแต่ละ Red Zone นักเรียนมีการเปลี่ยนแปลงอย่างไรบ้าง (เชิงปริมาณ / เชิงคุณภาพ) และสิ่งที่ยังไปไม่ถึง'],
-    cats: [C('quant', 'เชิงปริมาณ', '#2563eb', { rz: 'y1' }), C('qual', 'เชิงคุณภาพ', '#16a34a', { rz: 'y1' }), C('gap', 'สิ่งที่ยังไปไม่ถึง (Gap)', '#dc2626', { rz: 'y1' })] },
+    cats: [C('quant', 'เชิงปริมาณ', '#2563eb', { rz: 'y1' }), C('qual', 'เชิงคุณภาพ', '#16a34a', { rz: 'y1' }), C('gap', 'สิ่งที่ยังไปไม่ถึง (Gap)', '#dc2626', { rz: 'y1' })], noBoard: true },
   { id: 's4', no: '4', title: 'ภาพเป้าหมายใหม่ในปีที่ 2', time: '10.40–12.00', result: 'redzones_y2',
     qs: ['Red Zone ที่บรรลุเป้าหมายแล้ว จะต่อยอดให้ผู้เรียนพัฒนาไปอีกขั้นอย่างไร และจะปรับ KPI อย่างไร', 'มีประเด็นใดที่ควรเพิ่มเป็น Red Zone ใหม่ และจะกำหนด KPI อย่างไร'],
     cats: [C('extend', 'ต่อยอด/ปรับ Red Zone เดิม', '#2563eb', { rz: 'rev' }), C('new', 'เสนอ Red Zone ใหม่', '#dc2626'), C('kpi', 'KPI ที่เสนอ', '#7c3aed', { rz: 'any' })] },
@@ -628,9 +640,15 @@ const STEPS = [
   { id: 's8', no: '8', title: 'สรุปแผนงานทั้งหมดและนำเสนอ', time: '15.30–16.00', result: null, summary: true,
     qs: ['นำเสนอภาพเด็กที่อยากเห็นฉบับปรับปรุง และ Red Zone ปีที่ 2', 'นำเสนอ KPI และบทบาทของผู้ที่เกี่ยวข้อง', 'นำเสนอแผนกิจกรรม Timeline และการเก็บข้อมูลการเปลี่ยนแปลงของนักเรียน'],
     cats: [C('feedback', 'ข้อเสนอแนะจากกลุ่มใหญ่', '#0ea5e9')] },
-  { id: 's9', no: '9', title: 'เชื่อมกับแผนโรงเรียนและสะท้อนผล', time: '16.00–17.00', result: 'alignment',
+  { id: 's9', no: '9', title: 'เชื่อมกับแผนปฏิบัติการปีงบ 2570 และสะท้อนผล', time: '16.00–16.20', result: 'alignment',
     qs: ['วิเคราะห์ความเชื่อมโยงระหว่างแผน DE กับแผนปฏิบัติการปี 2570 ของโรงเรียน (ให้คะแนน 1–3 พร้อมเหตุผล)', 'Reflection: หนึ่งเรื่องสำคัญที่ได้เรียนรู้วันนี้ / หนึ่งเรื่องที่จะนำไปปรับใช้'],
-    cats: [C('align', 'ความเห็นเรื่องความสอดคล้องกับแผนปฏิบัติการ', '#0ea5e9'), C('learned', 'สิ่งสำคัญที่ได้เรียนรู้', '#2563eb'), C('apply', 'สิ่งที่จะนำไปปรับใช้', '#16a34a')] }
+    cats: [C('align', 'ความเห็นเรื่องความสอดคล้องกับแผนปฏิบัติการ', '#0ea5e9'), C('learned', 'สิ่งสำคัญที่ได้เรียนรู้', '#2563eb'), C('apply', 'สิ่งที่จะนำไปปรับใช้', '#16a34a')] },
+  { id: 's9a', no: '9.1', title: 'วิเคราะห์โครงการและผู้รับผิดชอบ', time: '16.20–16.40', result: 'projects_y2', noBoard: true, aplan: true,
+    qs: ['แต่ละ Red Zone ปี 2570 เชื่อมกับโครงการใดในแผนปฏิบัติการปีงบ 2570 ใครเป็นผู้รับผิดชอบ', 'ต้องดำเนินการอะไรต่อเพื่อให้โครงการตอบ KPI ของ DE'],
+    cats: [] },
+  { id: 's9b', no: '9.2', title: 'เครื่องมือสำหรับวัด KPI', time: '16.40–17.00', result: 'tools_y2', noBoard: true,
+    qs: ['KPI แต่ละข้อจะวัดด้วยเครื่องมืออะไร ใช้ในโครงการใด ใครรับผิดชอบ'],
+    cats: [] }
 ];
 const STEP = Object.fromEntries(STEPS.map(s => [s.id, s]));
 const LAYERS = [['phenomenon', 'ปรากฏการณ์ (ของนักเรียน)'], ['pattern', 'แบบแผนพฤติกรรม (ครู ผอ. ผู้ปกครอง)'], ['structure', 'โครงสร้าง (เชิงระบบ)'], ['values', 'ค่านิยมและคุณค่า (ครู ผอ. ผู้ปกครอง)']];
@@ -780,11 +798,12 @@ function compose(sid) {
     }
     case 's6': return { items: rzList('y2').map(n => ({ redzone: n, teacher_ability: byRz('teacher_ability', n), teacher_gap: byRz('teacher_gap', n), admin: byRz('admin', n), parent: byRz('parent', n) })), summary: (R('roles_y2').summary || {}) };
     case 's7': { const e = tlEffective(R('timeline_y2')); return { rows: e.rows.map(r => ({ redzone: r.redzone, activity: r.activity, months: r.months, manual: r.manual })), range: e.range }; }
+    case 's9b': return { items: toolsCompose() };
     case 's9': return { rows: ALIGN_ROWS.map((t, i) => ((R('alignment').rows || [])[i]) || { score: 0, reason: '' }) };
   }
   return null;
 }
-const RESULT_OF = { s2a: 'dream_y2', s2b: 'iceberg_y2', s2c: 'vision_y2', s3b: 'redzone_review', s4: 'redzones_y2', s5: 'plan_y2', s6: 'roles_y2', s7: 'timeline_y2', s9: 'alignment' };
+const RESULT_OF = { s2a: 'dream_y2', s2b: 'iceberg_y2', s2c: 'vision_y2', s3b: 'redzone_review', s4: 'redzones_y2', s5: 'plan_y2', s6: 'roles_y2', s7: 'timeline_y2', s9: 'alignment', s9a: 'projects_y2', s9b: 'tools_y2' };
 
 /* ================= Master Prompt ================= */
 const SCHEMA = {
@@ -796,7 +815,7 @@ const SCHEMA = {
   plan_y2: '{"items":[{"redzone":"...","kpis":["..."],"activities":[{"text":"...","existing":true}],"quality":["กิจกรรม...: ระดับ 3 ..."],"measure":["..."]}]}',
   roles_y2: '{"items":[{"redzone":"...","teacher_ability":["..."],"teacher_gap":["..."],"admin":["..."],"parent":["..."]}],"summary":{"teacher":["..."],"admin":["..."],"parent":["..."]}}',
   timeline_y2: '{"rows":[{"redzone":"...","activity":"...","months":[11,12,1]}]}  (เดือนใช้เลข 11=พ.ย. 12=ธ.ค. 1=ม.ค. … 7=ก.ค.)',
-  alignment: '{"rows":[{"score":3,"reason":"..."},{"score":2,"reason":"..."},{"score":2,"reason":"..."}]}',
+  alignment: '{"rows":[{"score":3,"reason":"..."},{"score":2,"reason":"..."},{"score":2,"reason":"..."}],"projects":[{"redzone":"ชื่อ Red Zone ปี 2570 (ตรงตัว)","code":"P3","project":"ชื่อโครงการ (ตรงตามแผน)","owner":"ผู้รับผิดชอบ","issue":"ประเด็นที่เกี่ยวข้อง: KPI/กิจกรรม DE ที่โครงการนี้ตอบ","next":"สิ่งที่ต้องดำเนินการต่อไป","note":"หมายเหตุ","match":"ตรง|ใกล้เคียง"}],"tools":[{"redzone":"...","kpi":"KPI 1.1.1 ... (ตรงตัว)","tool":"ชื่อเครื่องมือวัด","project":"ชื่อโครงการ","owner":"ผู้รับผิดชอบ"}]}',
   reflection: '{"learned":["..."],"apply":["..."]}'
 };
 // Master Prompt ใช้เฉพาะขั้นที่ต้องคิดเรียบเรียงจริง
@@ -845,6 +864,16 @@ const MP = {
 - ใช้หลักเดียวกันกับ KPI ของครู/ผู้บริหาร/ผู้ปกครอง (KPI 2.x/3.x/4.x) ทุกข้อต้องวัดได้
 ขั้นที่ 4 — KRA ผู้เกี่ยวข้อง: ครู (KPI 2.x) ผู้บริหาร (KPI 3.x) ผู้ปกครองและชุมชน (KPI 4.x) กลุ่มละ 1–3 KPI ที่สนับสนุน Red Zone โดยตรง
 ในส่วนสรุป: บอกว่า Red Zone ใดต่อยอด/คงเดิม/ใหม่ เพราะอะไร (1 บรรทัดต่อข้อ)` },
+  s9: { title: 'เชื่อมแผน DE กับแผนปฏิบัติการปีงบ 2570 + โครงการ + เครื่องมือวัด', why: 'ต้องอ่านโครงการทั้งแผนแล้วจับคู่กับ Red Zone/KPI/กิจกรรมของ DE ให้คะแนนความสอดคล้อง และวางเครื่องมือวัด KPI ให้ผูกกับโครงการและผู้รับผิดชอบ',
+    task: `ไฟล์แนบ .xlsx มีชีต: 1 RedZone-KPI · 2 KPI ผู้เกี่ยวข้อง · 3 แผนกิจกรรม DE (มีเครื่องมือวัดที่ทีมเสนอ) · 4 Timeline · 5 บทบาทผู้เกี่ยวข้อง · 6 Vision · 7 โครงการ ปีงบ 2570 (รหัส P1, P2, … พร้อม ยุทธศาสตร์ กลยุทธ์ วัตถุประสงค์ เป้าหมาย งบประมาณ ข้อ 11 การติดตามประเมินผล ข้อ 12) · 8 ข้อมูลแผนอื่น (ถ้ามี)
+งาน A — ความสอดคล้อง (rows 3 แถว ตามลำดับ): 1) เป้าหมายการพัฒนานักเรียน 2) จุดเน้นการพัฒนานักเรียน (Red Zone) 3) ความเชื่อมโยงของแผนกิจกรรมใน DE กับกิจกรรมในแผนปฏิบัติการ — ให้คะแนน 1–3 (1 สอดคล้องน้อย 2 ปานกลาง 3 มาก) และเหตุผลสั้น ๆ ระบุสิ่งที่สอดคล้องและสิ่งที่แตกต่าง อ้างชื่อโครงการ/รหัส
+งาน B — โครงการและผู้รับผิดชอบ (projects): ทุก Red Zone ปี 2570 ต้องมีอย่างน้อย 1 โครงการ (ไม่เกิน 3)
+- เลือกโครงการที่วัตถุประสงค์/เป้าหมาย/กิจกรรมตอบ KPI หรือกิจกรรม DE ของ Red Zone นั้น ใส่ match = "ตรง"
+- ถ้าไม่มีโครงการที่ตรงเป๊ะ ให้เลือกโครงการที่ใกล้เคียงที่สุดที่ประยุกต์ได้ ใส่ match = "ใกล้เคียง" และเขียนใน note ให้ชัดว่า "ใกล้เคียง — ต้องปรับ/เพิ่ม … ในโครงการนี้" ห้ามแต่งโครงการที่ไม่มีในแผน
+- issue = KPI หรือกิจกรรม DE ที่โครงการนี้ตอบ (อ้างเลข KPI) · next = สิ่งที่ต้องดำเนินการต่อไป เช่น เพิ่มกิจกรรม/ตัวชี้วัด/งบในโครงการ ปรับข้อ 12 ให้วัด KPI ได้ · owner คัดลอกจากแผน (ถ้าไม่มีให้ใส่ "ไม่ระบุในแผน")
+- ใช้ชื่อ Red Zone และชื่อโครงการตรงตัวตามไฟล์ ใส่รหัสโครงการใน code
+งาน C — เครื่องมือวัด KPI (tools): ทุก KPI 3 หลักของนักเรียน 1 แถว — tool ใช้เครื่องมือวัดที่ทีมเสนอในชีต 3 ก่อน ถ้าไม่มีหรือไม่ตรงให้เสนอใหม่ (ต่อท้าย "(ข้อเสนอ AI)") และผูกกับโครงการ/ผู้รับผิดชอบจากงาน B ถ้าข้อ 12 การติดตามประเมินผลของโครงการมีเครื่องมือที่ใช้ร่วมกันได้ ให้ใช้ชื่อนั้น
+ในส่วนสรุป: บอกโครงการที่ "ใกล้เคียง" ต้องปรับอะไร และ KPI ใดยังไม่มีโครงการรองรับ` },
   s5: { title: 'ออกแบบแผนกิจกรรมและเครื่องมือวัด', why: 'ต้องจับคู่กิจกรรมกับ KPI วิเคราะห์คุณภาพกิจกรรมเดิม และหาเครื่องมือวัดที่ใช้ได้จริง',
     task: `แยกตาม Red Zone ปีที่ 2:
 1) กิจกรรม: ระบุว่าทำอยู่แล้ว (existing:true) หรือใหม่ รวมกิจกรรมที่ซ้ำ ตัดกิจกรรมที่ไม่ส่งผลต่อ KPI และเขียนชื่อกิจกรรมให้เห็นวิธีทำ (ใคร ทำอะไร บ่อยแค่ไหน)
@@ -878,7 +907,8 @@ function ctxBlock(sid) {
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
   if (sid === 's2c') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ICE — ภูเขาน้ำแข็งปีที่ 2 ด้านสิ่งที่อยากให้เกิด (ใช้คัดลอกตรงตัวใน links)', LAYERS.map(([k, l]) => `### ${l}\n` + L((vi[k] || {}).tobe).map(t => `- ${DEPPTX.plain(T(t))}`).join('\n')).join('\n')); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
-  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'] }[sid] || [];
+  if (sid === 's9') { const ps = L(R('aplan_' + FY).projects); out.push('\n## รายชื่อโครงการในแผนปฏิบัติการ (รายละเอียดเต็มอยู่ในไฟล์แนบ ชีต 7)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || 'ไม่ระบุ'}`).join('\n') : '(ยังไม่ได้นำเข้าในระบบ — ใช้ไฟล์แผนที่แนบ)'); }
+  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s9: ['redzones_y2', 'plan_y2'] }[sid] || [];
   const got = prior.filter(k => st.results[k]);
   if (got.length) { out.push('\n## ผลที่ทีมยืนยันแล้วในขั้นก่อนหน้า'); got.forEach(k => out.push(`- ${k}: ` + j(st.results[k]))); }
   return out.join('\n');
@@ -978,7 +1008,7 @@ function renderFac() {
     <main id="main">${stepHead(s)}
       <div class="tabs noprint">
         ${s.review ? `<button class="${st.tab === 'review' ? 'act' : ''}" onclick="setTab('review')"><span class="ti">📂</span><span>ข้อมูลปีที่ 1</span></button>` : ''}
-        <button class="${st.tab === 'board' ? 'act' : ''}" onclick="setTab('board')"><span class="ti">🗂</span><span>ระดมความคิด</span></button>
+        ${boardOn(s) ? `<button class="${st.tab === 'board' ? 'act' : ''}" onclick="setTab('board')"><span class="ti">🗂</span><span>ระดมความคิด</span></button>` : ''}
         ${RESULT_OF[s.id] || s.summary ? `<button class="${st.tab === 'result' ? 'act' : ''}" onclick="setTab('result')"><span class="ti">📈</span><span>สรุปผล</span></button>` : ''}
         ${MP[s.id] ? `<button class="${st.tab === 'prompt' ? 'act' : ''}" onclick="setTab('prompt')"><span class="ti">🤖</span><span>Master Prompt</span></button>` : ''}
       </div>
@@ -1047,13 +1077,15 @@ function stepHead(s) {
     <ol class="qs">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>`;
 }
 function tabBody(s) {
+  if (st.tab === 'board' && !boardOn(s)) st.tab = s.review ? 'review' : RESULT_OF[s.id] ? 'result' : 'board';
   if (st.tab === 'review' && s.review) return reviewY1(s);
   if (st.tab === 'result') return resultView(s);
   if (st.tab === 'prompt' && MP[s.id]) return promptView(s);
   return boardView(s);
 }
 function setTab(t) { st.tab = t; st.editing = false; render.force = true; render(); }
-function go(id) { st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = STEP[id].review ? 'review' : 'board'; render.force = true; render(); scrollTo(0, 0); }
+const boardOn = s => !s.noBoard || !!(settings().board_on || {})[s.id];
+function go(id) { const s = STEP[id]; st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = s.review ? 'review' : boardOn(s) ? 'board' : (RESULT_OF[id] || s.summary ? 'result' : 'board'); render.force = true; render(); scrollTo(0, 0); }
 function togglePresent() { document.body.classList.toggle('present'); pzReset(); laser(false); if (document.body.classList.contains('present')) { pzBar(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); } else document.exitFullscreen && document.fullscreenElement && document.exitFullscreen(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present') && !$('#modal') && !$('#vlov')) { document.body.classList.remove('present'); pzReset(); laser(false); } });
 /* ---- โหมดนำเสนอ: ซูม / ลากเลื่อน / เลเซอร์ ---- */
@@ -1217,9 +1249,11 @@ function resultView(s) {
   const data = st.editing ? st.draft : (hasData(st.results[key]) ? st.results[key] : null);
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
-      : `${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
+      : `${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' && boardOn(STEP[st.step]) && STEP[st.step].cats.length ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}</div>` : '');
   if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">✏️ ชี้ที่ข้อความบนสไลด์แล้วกด <b>แก้ไข / ลบ</b> ได้ทันที — หน้าตาเดียวกับไฟล์ PPT · เสร็จแล้วกด 💾 บันทึกผลสรุป</div><div id="preview">${show(key, st.draft || {})}</div></div><details class="edform" ${st.formOpen ? 'open' : ''} ontoggle="st.formOpen=this.open"><summary>📝 แบบฟอร์มแก้ไขทั้งหมด (เพิ่ม/ลบ/เรียงรายการ หรือกรอกช่องที่ยังว่าง)</summary><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div></details>`;
+  if (key === 'projects_y2') return tools + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — ไปที่ <b>Step 9 › Master Prompt</b> นำเข้าไฟล์แผนปฏิบัติการ ส่งออก .xlsx แนบให้ AI แล้วนำผลเข้า (หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง)</div>`) + (data ? projView(data) : '');
+  if (key === 'tools_y2') { const d = data || compose('s9b'); return tools + (data ? '' : `<div class="small mute" style="margin-bottom:8px">ร่างจากข้อมูล Step 4–5 และโครงการที่เลือกใน 9.1 (ยังไม่บันทึก) — แก้ไขแล้วกดบันทึก หรือนำผลจาก Master Prompt ของ Step 9</div>`) + toolView(d, !!data); }
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
   return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '');
@@ -1266,6 +1300,254 @@ function iceSlide(d, onlyTobe, ed) {
 }
 // ภูเขาน้ำแข็ง (สิ่งที่อยากให้เกิด) สำหรับหน้า Vision: ใช้ผลสรุป Step 2.2 ถ้าไม่มีใช้ร่างจากการ์ด
 function visionIce() { const r = st.results.iceberg_y2; return hasData(r) ? r : (stepItems('s2b').length ? compose('s2b') : {}); }
+/* ===== Step 9 / 9.1 / 9.2: แผนปฏิบัติการ ปีงบ 2570 ===== */
+const LIBS = {};
+function loadLib(url, g) { if (window[g]) return Promise.resolve(window[g]); return LIBS[url] || (LIBS[url] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = url; sc.onload = () => ok(window[g]); sc.onerror = () => no(new Error('โหลดไลบรารีไม่สำเร็จ: ' + url)); document.head.appendChild(sc); })); }
+const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', DOCX_URL = 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js', PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+const FY = '2570';
+// โครงสร้างข้อมูลโครงการ (template)
+const AP_F = [['no', 'ลำดับ', /^(ลำดับ|ที่)$/], ['name', 'ชื่อโครงการ', /ชื่อโครงการ|^โครงการ$/], ['owner', 'ผู้รับผิดชอบโครงการ', /ผู้รับผิดชอบ/], ['strategy', 'ยุทธศาสตร์', /ยุทธศาสตร์/], ['tactic', 'กลยุทธ์', /กลยุทธ/],
+  ['objective', 'วัตถุประสงค์', /วัตถุประสงค์/], ['target', 'เป้าหมาย (เชิงปริมาณ/เชิงคุณภาพ)', /เป้าหมาย/], ['budget', 'งบประมาณการดำเนินการและรายการค่าใช้จ่าย (ข้อ 11.)', /งบประมาณ|ค่าใช้จ่าย/], ['eval', 'การติดตามประเมินผล (ข้อ 12.)', /ติดตาม|ประเมินผล/]];
+async function aplanTemplate() {
+  const X = await loadLib(XLSX_URL, 'XLSX'); const wb = X.utils.book_new();
+  const ws = X.utils.aoa_to_sheet([AP_F.map(f => f[1]), ['1', 'ตัวอย่าง: โครงการพัฒนาระบบดูแลช่วยเหลือนักเรียน', 'นายสมชาย ใจดี', 'ยุทธศาสตร์ที่ 1 …', 'กลยุทธ์ที่ 1.2 …', '1. เพื่อ…\n2. เพื่อ…', 'เชิงปริมาณ: …\nเชิงคุณภาพ: …', 'งบประมาณ 15,000 บาท\n- ค่าวัสดุ 5,000 บาท\n- ค่าอาหาร 10,000 บาท', 'ตัวชี้วัด: … / วิธีการ: … / เครื่องมือ: …']]);
+  ws['!cols'] = [6, 40, 22, 26, 26, 40, 40, 40, 40].map(w => ({ wch: w }));
+  const ws2 = X.utils.aoa_to_sheet([['วิธีกรอก'], ['1. หนึ่งแถว = หนึ่งโครงการ (ลบแถวตัวอย่างออก)'], ['2. คัดลอกเนื้อหาจากเอกสารโครงการ ตามหัวข้อ ชื่อโครงการ วัตถุประสงค์ เป้าหมาย ยุทธศาสตร์ กลยุทธ์ งบประมาณ (ข้อ 11.) การติดตามประเมินผล (ข้อ 12.)'], ['3. ในเซลล์เดียวขึ้นบรรทัดใหม่ได้ด้วย Alt+Enter'], ['4. บันทึกแล้วนำเข้าที่ Step 9 › Master Prompt › นำเข้าไฟล์แผนปฏิบัติการ'], ['หมายเหตุ: นำเข้าไฟล์เอกสารโครงการ .docx (หลายไฟล์พร้อมกัน) ได้ด้วย ระบบจะดึงหัวข้อเหล่านี้ให้อัตโนมัติ']]);
+  ws2['!cols'] = [{ wch: 110 }];
+  X.utils.book_append_sheet(wb, ws, 'โครงการ ปีงบ ' + FY); X.utils.book_append_sheet(wb, ws2, 'วิธีกรอก');
+  dl(`แบบฟอร์มนำเข้าแผนปฏิบัติการ ปีงบ ${FY}.xlsx`, new Blob([X.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+}
+// ตาราง → โครงการ (หาแถวหัวตารางที่มี "ชื่อโครงการ")
+function apFromRows(rows) {
+  const h = rows.findIndex(r => r.filter(c => AP_F.some(([, , re]) => re.test(String(c).trim()) && String(c).length < 70)).length >= 3 && r.some(c => /ชื่อโครงการ|^โครงการ$/.test(String(c).trim()))); if (h < 0) return null;
+  const map = {}; rows[h].forEach((c, ci) => { const f = AP_F.find(([k, , re]) => map[k] == null && re.test(String(c).trim())); if (f) map[f[0]] = ci; });
+  return rows.slice(h + 1).map(r => Object.fromEntries(AP_F.map(([k]) => [k, map[k] != null ? String(r[map[k]] || '').trim() : '']))).filter(p => p.name && !/^ตัวอย่าง/.test(p.name));
+}
+// เอกสารโครงการ (.docx/.pdf) → ดึงหัวข้อ
+function apFromLines(lines, file) {
+  const KEYS = [['name', /^(?:\d{1,2}\s*[.)]\s*)?ชื่อโครงการ/], ['strategy', /^(?:\d{1,2}(?:\.\d+)?\s*[.)]?\s*)?(?:สนอง|สอดคล้อง(?:กับ)?)?\s*ยุทธศาสตร์/], ['tactic', /^(?:\d{1,2}(?:\.\d+)?\s*[.)]?\s*)?(?:สนอง|สอดคล้อง(?:กับ)?)?\s*กลยุทธ์?/],
+    ['owner', /^(?:\d{1,2}\s*[.)]\s*)?(?:ผู้รับผิดชอบ(?:โครงการ)?|ลักษณะ.*ผู้รับผิดชอบ(?:โครงการ)?)/], ['objective', /^(?:\d{1,2}\s*[.)]\s*)?วัตถุประสงค์/], ['target', /^(?:\d{1,2}\s*[.)]\s*)?เป้าหมาย/],
+    ['budget', /^(?:\d{1,2}\s*[.)]\s*)?(?:งบประมาณ|รายละเอียดการใช้งบประมาณ|รายการค่าใช้จ่าย)/], ['eval', /^(?:\d{1,2}\s*[.)]\s*)?(?:การติดตาม(?:และ)?(?:การ)?ประเมินผล(?:โครงการ)?|การติดตามผล|การประเมินผล(?:โครงการ)?|การวัดและประเมินผล)/]];
+  const p = Object.fromEntries(AP_F.map(([k]) => [k, ''])); let cur = null;
+  lines.forEach(l => { const t = l.trim(); if (!t) return;
+    const k = KEYS.find(([key, re]) => re.test(t) && !(key === 'target' && cur === 'target'));
+    if (k) { cur = k[0]; const rest = t.replace(k[1], '').replace(/^[\s:：\-–]+/, ''); if (rest && !p[cur]) p[cur] = rest; else if (rest) p[cur] += '\n' + rest; return; }
+    if (/^\d{1,2}\s*[.)]\s*\S/.test(t) && !/^\d{1,2}\.\d/.test(t)) { cur = null; return; }
+    if (cur) p[cur] = (p[cur] ? p[cur] + '\n' : '') + t; });
+  Object.keys(p).forEach(k => p[k] = p[k].split('\n').slice(0, 25).join('\n'));
+  if (!p.name) p.name = String(file || '').replace(/\.[^.]+$/, '');
+  return p;
+}
+async function docxLines(buf) {
+  const z = await JSZip.loadAsync(buf); const xml = await z.file('word/document.xml').async('string');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml'); const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const ptxt = p => Array.from(p.getElementsByTagNameNS(W, 't')).map(t => t.textContent).join('').trim();
+  const out = []; Array.from(doc.getElementsByTagNameNS(W, 'body')[0].childNodes).forEach(n => {
+    if (n.localName === 'p') out.push(ptxt(n));
+    else if (n.localName === 'tbl') Array.from(n.getElementsByTagNameNS(W, 'tr')).forEach(tr => out.push(Array.from(tr.getElementsByTagNameNS(W, 'tc')).map(tc => Array.from(tc.getElementsByTagNameNS(W, 'p')).map(ptxt).filter(Boolean).join(' ')).filter(Boolean).join(' | ')));
+  });
+  return out.filter(Boolean);
+}
+async function pdfLines(buf) {
+  const P = await loadLib(PDFJS_URL, 'pdfjsLib'); P.GlobalWorkerOptions.workerSrc = PDFJS_URL.replace('pdf.min.js', 'pdf.worker.min.js');
+  const pdf = await P.getDocument({ data: buf }).promise; const out = [];
+  for (let i = 1; i <= Math.min(pdf.numPages, 60); i++) { const c = await (await pdf.getPage(i)).getTextContent(); const ys = {}; c.items.forEach(it => { const y = Math.round(it.transform[5]); (ys[y] = ys[y] || []).push(it); }); Object.keys(ys).sort((a, b) => b - a).forEach(y => out.push(ys[y].sort((a, b) => a.transform[4] - b.transform[4]).map(x => x.str).join(' ').trim())); }
+  return out.filter(Boolean);
+}
+// นำเข้า (หลายไฟล์ได้): template .xlsx/.csv หรือเอกสารโครงการ .docx/.pdf ทีละโครงการ
+async function aplanImport(files, append) {
+  files = Array.from(files || []); if (!files.length) return;
+  bOverlay('กำลังอ่านไฟล์แผนปฏิบัติการ…', files.map(f => f.name).join(', '));
+  try {
+    const old = R('aplan_' + FY);
+    const data = append && old.projects ? JSON.parse(JSON.stringify(old)) : { files: [], projects: [], raw: [], at: '' };
+    data.at = new Date().toISOString();
+    for (const f of files) {
+      const ext = f.name.split('.').pop().toLowerCase(); const buf = await f.arrayBuffer(); let got = 0;
+      if (['xlsx', 'xls', 'csv', 'ods'].includes(ext)) {
+        const X = await loadLib(XLSX_URL, 'XLSX'); const wb = X.read(buf, { type: 'array' });
+        wb.SheetNames.forEach(n => { const rows = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, blankrows: false, defval: '' }).map(r => r.map(c => String(c).trim())).filter(r => r.some(Boolean));
+          const ps = /วิธีกรอก/.test(n) ? null : apFromRows(rows); if (ps && ps.length) { ps.forEach(p => data.projects.push(Object.assign(p, { src: f.name }))); got += ps.length; }
+          else if (rows.length && !/วิธีกรอก/.test(n)) data.raw.push({ name: f.name + ' › ' + n, rows: rows.slice(0, 800) }); });
+      } else if (ext === 'docx' || ext === 'pdf') {
+        const lines = ext === 'docx' ? await docxLines(buf) : await pdfLines(buf);
+        const p = apFromLines(lines, f.name); data.projects.push(Object.assign(p, { src: f.name })); got = 1;
+        if (!p.objective && !p.budget) data.raw.push({ name: f.name, rows: lines.slice(0, 600).map(l => [l]) });
+      } else { const t = new TextDecoder().decode(buf); data.raw.push({ name: f.name, rows: t.split('\n').filter(Boolean).slice(0, 800).map(l => [l]) }); }
+      data.files.push({ name: f.name, projects: got });
+    }
+    data.projects.forEach((p, i) => p.no = String(i + 1));
+    await saveResult('aplan_' + FY, data); toast(`นำเข้าแล้ว ${data.projects.length} โครงการ`);
+  } catch (e) { console.error(e); toast('อ่านไฟล์ไม่สำเร็จ: ' + e.message); }
+  bClose(); render.force = true; render();
+}
+function apView(i) {
+  const p = L(R('aplan_' + FY).projects)[i]; if (!p) return;
+  modal(`<h3>📁 ${esc(p.name)}</h3><div class="small mute">จากไฟล์: ${esc(p.src || '')}</div>${AP_F.slice(2).map(([k, l]) => `<div class="fld"><label>${l}</label><div class="apv">${esc(p[k] || '—').replace(/\n/g, '<br>')}</div></div>`).join('')}
+    <div class="row" style="justify-content:flex-end"><button onclick="closeModal()">ปิด</button></div>`, 'wide');
+}
+async function apClear() { if (!confirm('ล้างข้อมูลแผนปฏิบัติการที่นำเข้าไว้?')) return; await saveResult('aplan_' + FY, {}); render.force = true; render(); }
+function aplanPanel() {
+  const a = R('aplan_' + FY); const ps = L(a.projects); const has = ps.length || L(a.raw).length;
+  const miss = k => ps.filter(p => !p[k]).length;
+  return `<div class="panel ap9"><h4 style="color:var(--pri)">📂 แผนปฏิบัติการและโครงการ ปีงบประมาณ ${FY}</h4>
+    <ol class="ap9s">
+      <li class="${has ? 'done' : ''}"><b>นำเข้าไฟล์แผนปฏิบัติการ/โครงการ</b>
+        <div class="small mute" style="margin:2px 0 6px">ใช้ <a href="#" onclick="aplanTemplate();return false">📄 แบบฟอร์ม template (.xlsx)</a> (ชื่อโครงการ ผู้รับผิดชอบ ยุทธศาสตร์ กลยุทธ์ วัตถุประสงค์ เป้าหมาย งบประมาณ/รายการค่าใช้จ่าย ข้อ 11. การติดตามประเมินผล ข้อ 12.) หรือเลือก<b>ไฟล์เอกสารโครงการ .docx/.pdf หลายไฟล์พร้อมกัน</b> ระบบจะดึงหัวข้อให้เอง</div>
+        ${canEdit() ? `<label class="ghost btnlike">📤 นำเข้า (แทนที่ของเดิม)<input type="file" multiple accept=".xlsx,.xls,.csv,.ods,.docx,.pdf,.txt" style="display:none" onchange="aplanImport(this.files,false)"></label>
+          ${has ? `<label class="ghost btnlike">➕ เพิ่มไฟล์<input type="file" multiple accept=".xlsx,.xls,.csv,.ods,.docx,.pdf,.txt" style="display:none" onchange="aplanImport(this.files,true)"></label><button class="sm ghost" onclick="apClear()">ล้าง</button>` : ''}` : ''}
+        ${ps.length ? `<div class="aptbl"><table><thead><tr><th>#</th><th>ชื่อโครงการ</th><th>ผู้รับผิดชอบ</th><th>ยุทธศาสตร์/กลยุทธ์</th><th>ข้อมูลที่ได้</th></tr></thead><tbody>${ps.map((p, i) => `<tr onclick="apView(${i})"><td>${i + 1}</td><td>${esc(p.name)}</td><td>${esc(p.owner || '—')}</td><td class="small">${esc([p.strategy, p.tactic].filter(Boolean).join(' / ').slice(0, 80) || '—')}</td><td class="small">${['objective', 'target', 'budget', 'eval'].map(k => `<span class="apk ${p[k] ? 'ok' : ''}">${{ objective: 'วัตถุฯ', target: 'เป้าหมาย', budget: 'งบฯ', eval: 'ประเมินผล' }[k]}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div>
+          <div class="small mute" style="margin-top:4px">${ps.length} โครงการ · คลิกแถวเพื่อดูรายละเอียด ${miss('owner') ? `· ⚠️ ไม่มีผู้รับผิดชอบ ${miss('owner')} โครงการ` : ''}</div>` : ''}
+        ${L(a.raw).length ? `<div class="small" style="margin-top:4px">📎 ข้อมูลประกอบ (ไม่ตรงแบบฟอร์ม): ${L(a.raw).map(r => esc(r.name)).join(', ')} — จะแนบใน .xlsx ให้ AI อ่านด้วย</div>` : ''}</li>
+      <li><b>ส่งออกไฟล์ข้อมูลแผน DE + แผนปฏิบัติการปีงบ ${FY} (.xlsx)</b> <button class="sm pri" onclick="exportPlanXlsx()">📥 ส่งออก .xlsx</button></li>
+      <li><b>คัดลอก Master Prompt ด้านล่าง</b> ไปวางใน AI พร้อม<b>แนบไฟล์ .xlsx</b> จากข้อ 2</li>
+      <li><b>วางคำตอบจาก AI</b> ที่ช่องด้านล่าง แล้วกดนำเข้า — ได้ผลความสอดคล้อง (Step 9) ตารางโครงการ (9.1) และเครื่องมือวัด (9.2) พร้อมกัน</li></ol></div>`;
+}
+async function exportPlanXlsx() {
+  bOverlay('กำลังสร้างไฟล์ .xlsx…'); try {
+    const X = await loadLib(XLSX_URL, 'XLSX'); const wb = X.utils.book_new(); const P0 = t => DEPPTX.plain(T(t));
+    const add = (name, rows, w) => { const ws = X.utils.aoa_to_sheet(rows); ws['!cols'] = (w || []).map(x => ({ wch: x })); X.utils.book_append_sheet(wb, ws, name.slice(0, 31)); };
+    const rz = L(R('redzones_y2').items);
+    add('1 RedZone-KPI ปี' + FY, [['ลำดับ', 'Red Zone ปี ' + FY, 'ประเภท', 'KPI'], ...rz.flatMap((r, i) => (L(r.kpis).length ? L(r.kpis) : ['']).map((k, j) => [j ? '' : i + 1, j ? '' : r.name, j ? '' : (r.type || ''), P0(k)]))], [6, 34, 10, 90]);
+    const kra = L(R('redzones_y2').kra_other); if (kra.length) add('2 KPI ผู้เกี่ยวข้อง', [['KRA', 'KPI'], ...kra.flatMap(k => L(k.kpis).map((x, j) => [j ? '' : k.kra, P0(x)]))], [20, 90]);
+    const pl = L(R('plan_y2').items);
+    add('3 แผนกิจกรรม DE', [['Red Zone', 'กิจกรรม', 'สถานะ', 'วิเคราะห์คุณภาพ', 'เครื่องมือวัด'], ...pl.flatMap(p => { const n = Math.max(L(p.activities).length, L(p.quality).length, L(p.measure).length, 1); return Array.from({ length: n }, (_, j) => [j ? '' : p.redzone, P0(L(p.activities)[j] || ''), L(p.activities)[j] ? (L(p.activities)[j].existing ? 'ทำอยู่แล้ว/ทำต่อ' : 'ทำใหม่') : '', P0(L(p.quality)[j] || ''), P0(L(p.measure)[j] || '')]); })], [30, 50, 16, 40, 40]);
+    const tl = tlEffective(R('timeline_y2')); const ms = DEPPTX.monthsOf(tl.range);
+    if (L(tl.rows).length) add('4 Timeline', [['Red Zone', 'กิจกรรม', ...ms.map(m => m.label)], ...L(tl.rows).map(r => [r.redzone, r.activity, ...ms.map(m => L(r.months).map(Number).includes(m.m) ? '✓' : '')])], [30, 50, ...ms.map(() => 6)]);
+    const ro = L(R('roles_y2').items); if (ro.length) add('5 บทบาทผู้เกี่ยวข้อง', [['Red Zone', 'ความรู้ความสามารถครู', 'Gap ครู', 'ผู้บริหาร/วิชาการ', 'ผู้ปกครองและชุมชน'], ...ro.map(r => [r.redzone, ...['teacher_ability', 'teacher_gap', 'admin', 'parent'].map(k => L(r[k]).map(P0).join('\n'))])], [30, 40, 40, 40, 40]);
+    if (R('vision_y2').text) add('6 Vision', [['Vision 1 ปี'], [P0(R('vision_y2').text)]], [120]);
+    const a = R('aplan_' + FY); const ps = L(a.projects);
+    if (ps.length) add('7 โครงการ ปีงบ ' + FY, [['รหัส', ...AP_F.slice(1).map(f => f[1])], ...ps.map((p, i) => ['P' + (i + 1), ...AP_F.slice(1).map(([k]) => p[k] || '')])], [7, 40, 22, 26, 26, 45, 45, 45, 45]);
+    L(a.raw).forEach((r, i) => add('8 ข้อมูลแผน ' + (i + 1), r.rows));
+    if (!ps.length && !L(a.raw).length) add('7 โครงการ ปีงบ ' + FY, [['ยังไม่ได้นำเข้าไฟล์แผนปฏิบัติการ — แนบไฟล์แผนของโรงเรียนให้ AI เพิ่มเอง']], [80]);
+    const out = X.write(wb, { bookType: 'xlsx', type: 'array' });
+    dl(`ข้อมูลแผน DE และแผนปฏิบัติการปีงบ ${FY} ${settings().school || ''}.xlsx`, new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); toast('ส่งออก .xlsx แล้ว — แนบไฟล์นี้พร้อม Master Prompt');
+  } catch (e) { toast(e.message); } bClose();
+}
+// ---- 9.1 ตารางโครงการ ----
+const PJ_COLS = [['redzone', 'ประเด็น Red Zone ปี ' + FY, 2.2], ['project', 'โครงการที่เกี่ยวข้อง', 2.6], ['owner', 'ผู้รับผิดชอบโครงการ', 1.6], ['issue', 'ประเด็นที่เกี่ยวข้อง', 2.6], ['next', 'สิ่งที่ต้องดำเนินการต่อไป', 2.6], ['note', 'หมายเหตุ', 1.8]];
+function cellEd(key, i, f, v, ed) { return `<div class="${ed ? 'ed' : ''} tcell">${rich(v || '') || (ed ? '<span class="addln">＋</span>' : '')}${ed ? IACT(`${key}:items.${i}.${f}`) : ''}</div>`; }
+function projView(d) {
+  const ed = canEdit() && (d === st.results.projects_y2 || (st.editing && d === st.draft));
+  const it = L(d.items); const used = it.filter(x => x.use !== false).length;
+  return `<div class="row noprint" style="margin:0 0 10px;gap:8px;flex-wrap:wrap"><span class="small mute grow">ใช้ ${used} จาก ${it.length} โครงการ ${ed ? '· ติ๊ก “ใช้” เพื่อเลือก · ชี้ที่ข้อความเพื่อแก้ไข' : ''}</span>
+    ${ed ? `<button class="sm" onclick="pjAdd()">➕ เพิ่มโครงการ</button>` : ''}<button class="sm" onclick="exportTable('projects_y2','docx')">📄 ส่งออก .docx</button><button class="sm" onclick="exportTable('projects_y2','xlsx')">📊 ส่งออก .xlsx</button></div>
+    <div class="pjwrap"><h3 class="pjt">ตารางความเชื่อมโยงแผน DE กับแผนปฏิบัติการ ปีงบประมาณ ${FY}</h3>
+    <table class="pjtbl"><thead><tr>${ed ? '<th class="noprint" style="width:48px">ใช้</th>' : ''}<th style="width:46px">ลำดับ</th>${PJ_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
+    ${it.map((r, i) => `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${i + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([f]) => `<td>${cellEd('projects_y2', i, f, r[f], ed)}${f === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
+    </tbody></table></div>`;
+}
+async function pjSave(fn) { const d = JSON.parse(JSON.stringify(st.results.projects_y2 || { items: [] })); d.items = L(d.items); fn(d); await saveResult('projects_y2', d); render.force = true; render(); }
+function pjUse(i, v) { pjSave(d => { d.items[i].use = v; }); }
+function pjDel(i) { modal(`<h3>🗑 ลบโครงการแถวที่ ${i + 1}?</h3><div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="danger" id="pjd">ลบ</button></div>`); $('#pjd').onclick = () => { closeModal(); pjSave(d => d.items.splice(i, 1)); }; }
+function pjAdd() { pjSave(d => d.items.push({ redzone: (L(R('redzones_y2').items)[0] || {}).name || '', project: '', owner: '', issue: '', next: '', note: '', use: true })); }
+// ---- 9.2 เครื่องมือวัด KPI ----
+const TL_COLS = [['redzone', 'Red Zone', 2], ['kpi', 'KPI', 3.4], ['tool', 'เครื่องมือวัด', 2.4], ['project', 'ชื่อโครงการ', 2.2], ['owner', 'ผู้รับผิดชอบ', 1.6]];
+function selProjects(rz) { return L(R('projects_y2').items).filter(p => p.use !== false && (!rz || p.redzone === rz)); }
+function toolsCompose() {
+  const out = []; const pl = L(R('plan_y2').items);
+  L(R('redzones_y2').items).forEach(r => {
+    const ms = L((pl.find(p => p.redzone === r.name) || {}).measure).map(x => DEPPTX.plain(T(x)));
+    const pj = selProjects(r.name);
+    L(r.kpis).filter(k => /KPI\s*\d+\.\d+\.\d+/.test(k) || !/^KPI/.test(k)).forEach((k, j) => out.push({ redzone: r.name, kpi: T(k), tool: ms[j] || ms[0] || '', project: pj.map(p => p.project).filter(Boolean).join('\n'), owner: uniqBy(pj.map(p => p.owner).filter(Boolean), x => x).join(', ') }));
+  });
+  return out;
+}
+function toolView(d, saved) {
+  const ed = canEdit() && saved && (d === st.results.tools_y2 || (st.editing && d === st.draft));
+  const it = L(d.items);
+  return `<div class="row noprint" style="margin:0 0 10px;gap:8px;flex-wrap:wrap"><span class="grow"></span>
+    ${canEdit() && !saved ? `<button class="sm" onclick="saveResult('tools_y2', JSON.parse(JSON.stringify(compose('s9b'))))">💾 บันทึกร่างนี้</button>` : ''}
+    <button class="sm vlbtn" onclick="toolPrompt()">🤖 Master Prompt สร้างเครื่องมือ (.docx)</button><button class="sm" onclick="exportTable('tools_y2','docx')">📄 ส่งออก .docx</button><button class="sm" onclick="exportTable('tools_y2','xlsx')">📊 ส่งออก .xlsx</button></div>
+    <div class="pjwrap"><h3 class="pjt">เครื่องมือสำหรับวัด KPI ปีงบประมาณ ${FY}</h3><table class="pjtbl"><thead><tr><th style="width:46px">ลำดับ</th>${TL_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
+    ${it.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td>${TL_COLS.map(([f]) => `<td>${cellEd('tools_y2', i, f, r[f], ed)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="6" class="mute" style="text-align:center">ยังไม่มี KPI — สรุป Step 4 ก่อน</td></tr>`}</tbody></table></div>`;
+}
+function toolRows() { return L((R('tools_y2').items ? R('tools_y2') : compose('s9b')).items); }
+const DOCX_RULES = `รูปแบบเอกสาร (บังคับ): ไฟล์ .docx ภาษาไทยแบบเอกสารวิชาการ/ราชการ
+- กระดาษ A4 ขอบบน 2.54 ซม. ล่าง 2 ซม. ซ้าย 3 ซม. ขวา 2 ซม. · ฟอนต์ TH SarabunPSK ทั้งเอกสาร เนื้อความ 16 pt หัวเรื่อง 20 pt ตัวหนา หัวข้อย่อย 18 pt ตัวหนา
+- จัดย่อหน้าแบบกระจายแบบไทย (Thai Distributed) ระยะบรรทัด single ก่อน/หลังย่อหน้า 0 · หนึ่งย่อหน้าต่อหนึ่ง paragraph ห้ามขึ้นบรรทัดด้วย line break
+- ตารางมีเส้นขอบครบ หัวตารางตัวหนาพื้นเทาอ่อน จัดกึ่งกลาง ข้อความในตาราง 16 pt (ถ้าคอลัมน์แคบใช้ 14 pt)
+- ข้อกำหนดทางเทคนิคเพื่อไม่ให้ Word ขึ้นเส้นแดง/ตัดคำไทยผิด: ทุก run ที่มีอักษรไทยต้องมี <w:cs/> และกำหนด rFonts ทั้ง ascii/hAnsi/eastAsia/cs = "TH SarabunPSK", sz คู่กับ szCs, ตัวหนาใส่ทั้ง b และ bCs, lang val/eastAsia/bidi = "th-TH" (ตั้งใน docDefaults ด้วย) ถ้าใช้ python-docx ให้ตั้ง run.font.complex_script = True และ cs_bold
+- ส่งเป็นไฟล์ .docx ให้ดาวน์โหลด (ถ้าสร้างไฟล์ไม่ได้ ให้เขียนโค้ด python-docx ที่รันแล้วได้ไฟล์ตามรูปแบบนี้)`;
+function toolPromptText(rows, label) {
+  const sc = settings().school || 'โรงเรียน';
+  return `# บทบาท
+คุณคือผู้เชี่ยวชาญการวัดและประเมินผลการศึกษา ช่วย${sc}สร้าง "เครื่องมือวัด KPI" ของแผน DE ต้นน้ำ ปีที่ 2 (ปีงบประมาณ ${FY})${label ? ' — ชุด: ' + label : ''}
+
+# งาน
+สร้างเครื่องมือวัดตามรายการด้านล่าง รายการละ 1 เครื่องมือ (ถ้าเครื่องมือชื่อเดียวกันวัดหลาย KPI ให้รวมเป็นเครื่องมือเดียวแต่แยกตอน)
+แต่ละเครื่องมือต้องมี:
+1) ส่วนหัว: ชื่อเครื่องมือ · Red Zone · KPI ที่วัด (คัดลอกตรงตัว) · โครงการ · ผู้รับผิดชอบ · ช่วงเวลาที่ใช้เก็บข้อมูล
+2) คำชี้แจงการใช้ (ใครเก็บ เก็บกับใคร เมื่อไร บ่อยแค่ไหน)
+3) ตัวเครื่องมือตามชนิด เช่น แบบบันทึก (ตารางรายชื่อ/วันที่/ผล) แบบสังเกตพฤติกรรม (รายการพฤติกรรม + ระดับ) แบบประเมินรูบริก (เกณฑ์ 3–4 ระดับ) แบบสอบถาม (ข้อคำถาม + มาตรประมาณค่า)
+4) เกณฑ์การให้คะแนน/การแปลผล ที่เทียบกับค่าเป้าหมายของ KPI ได้โดยตรง (เช่น คิดเป็นร้อยละของนักเรียนที่ผ่านเกณฑ์)
+5) ตารางสรุปผลสำหรับรายงาน KPI และช่องลงชื่อผู้บันทึก/ผู้ตรวจสอบ
+ใช้ภาษาไทยทางการ กระชับ ใช้งานได้จริงในโรงเรียนขนาดเล็ก
+${label && /รวม/.test(label) ? 'รวมทุกเครื่องมือไว้ในไฟล์เดียว ขึ้นหน้าใหม่ทุกเครื่องมือ พร้อมสารบัญหน้าแรก' : 'ทำเป็นไฟล์ .docx เดียวสำหรับชุดนี้ ขึ้นหน้าใหม่ทุกเครื่องมือ'}
+
+${DOCX_RULES}
+
+# รายการ KPI และเครื่องมือ
+${rows.map((r, i) => `${i + 1}. Red Zone: ${r.redzone}\n   KPI: ${DEPPTX.plain(r.kpi)}\n   เครื่องมือวัด: ${DEPPTX.plain(r.tool) || '(ให้เสนอเครื่องมือที่เหมาะสม)'}\n   โครงการ: ${DEPPTX.plain(r.project).replace(/\n/g, ', ') || '-'}\n   ผู้รับผิดชอบ: ${r.owner || '-'}`).join('\n')}`;
+}
+function toolPrompt(mode) {
+  mode = mode || st.tpMode || 'all'; st.tpMode = mode; const rows = toolRows();
+  const groups = mode === 'owner' ? Object.entries(rows.reduce((a, r) => { const k = r.owner || 'ไม่ระบุผู้รับผิดชอบ'; (a[k] = a[k] || []).push(r); return a; }, {}))
+    : mode === 'rz' ? Object.entries(rows.reduce((a, r) => { (a[r.redzone] = a[r.redzone] || []).push(r); return a; }, {})) : [['รวมทุกเครื่องมือ', rows]];
+  modal(`<h3>🤖 Master Prompt สร้างเครื่องมือวัด KPI (.docx)</h3>
+    <div class="seg" style="margin:6px 0 10px">${[['all', '📦 prompt รวม'], ['owner', '👤 แยกตามผู้รับผิดชอบ'], ['rz', '📍 แยกตาม Red Zone']].map(([k, l]) => `<button class="${mode === k ? 'act' : ''}" onclick="toolPrompt('${k}')">${l}</button>`).join('')}</div>
+    <p class="small mute">คัดลอกไปวางใน ChatGPT / Claude / Gemini แล้วให้ AI สร้างไฟล์ .docx ฟอร์แมตวิชาการทางการ (TH SarabunPSK 16)</p>
+    ${groups.map(([g, rs], gi) => `<details ${gi === 0 ? 'open' : ''} class="tpg"><summary><b>${esc(g)}</b> <span class="mute small">(${rs.length} KPI)</span> <button class="sm pri" onclick="event.preventDefault();copyText(document.getElementById('tp${gi}').value)">📋 คัดลอก</button></summary><textarea id="tp${gi}" class="prompt" rows="10">${esc(toolPromptText(rs, g))}</textarea></details>`).join('')}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a><button onclick="closeModal()">ปิด</button></div>`, 'wide');
+}
+function copyText(t) { navigator.clipboard.writeText(t).then(() => toast('คัดลอกแล้ว'), () => toast('คัดลอกไม่สำเร็จ')); }
+// ---- ส่งออกตาราง .docx / .xlsx ----
+async function exportTable(key, fmt) {
+  const isPj = key === 'projects_y2'; const cols = isPj ? PJ_COLS : TL_COLS;
+  const rows = isPj ? L(R('projects_y2').items).filter(r => r.use !== false) : toolRows();
+  const title = isPj ? `ตารางความเชื่อมโยงแผน DE กับแผนปฏิบัติการ ปีงบประมาณ ${FY}` : `เครื่องมือสำหรับวัด KPI ปีงบประมาณ ${FY}`;
+  const sc = settings().school || ''; const P0 = t => DEPPTX.plain(T(t || ''));
+  const fname = `${title} ${sc}`.trim();
+  bOverlay('กำลังสร้างไฟล์…'); try {
+    if (fmt === 'xlsx') {
+      const X = await loadLib(XLSX_URL, 'XLSX'); const ws = X.utils.aoa_to_sheet([[title], [sc], [], ['ลำดับ', ...cols.map(c => c[1])], ...rows.map((r, i) => [i + 1, ...cols.map(([f]) => P0(r[f]))])]);
+      ws['!cols'] = [{ wch: 6 }, ...cols.map(c => ({ wch: Math.round(c[2] * 14) }))]; ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: cols.length } }, { s: { r: 1, c: 0 }, e: { r: 1, c: cols.length } }];
+      const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, isPj ? '9.1 โครงการ' : '9.2 เครื่องมือวัด');
+      dl(fname + '.xlsx', new Blob([X.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    } else {
+      const D = await loadLib(DOCX_URL, 'docx'); const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, AlignmentType, WidthType, PageOrientation, ShadingType, VerticalAlign } = D;
+      const TH = 'TH SarabunPSK', PT = 16; const cl = x => String(x ?? '').replace(/\u00a0/g, ' ').replace(/\u200c/g, '').replace(/ {2,}/g, ' ').trim();
+      const RUN = { font: { ascii: TH, hAnsi: TH, cs: TH, eastAsia: TH }, size: PT * 2, sizeComplexScript: PT * 2, language: { value: 'th-TH', eastAsia: 'th-TH', bidirectional: 'th-TH' } };
+      const tr = (t, o = {}) => new TextRun({ text: cl(t), ...o, ...(o.size ? { sizeComplexScript: o.size } : {}) });
+      const para = (t, o = {}) => new Paragraph({ children: [tr(t, o.run || {})], alignment: o.align, spacing: { before: 0, after: 0 } });
+      const W = [700, ...cols.map(c => Math.round(c[2] * 1000))]; const tot = W.reduce((a, b) => a + b, 0); const PW = 16838 - 1134 - 1134; const cw = W.map(w => Math.round(w / tot * PW));
+      const cell = (txt, i, hdr) => new TableCell({ width: { size: cw[i], type: WidthType.DXA }, verticalAlign: VerticalAlign.TOP, shading: hdr ? { type: ShadingType.CLEAR, fill: 'E7E6E6', color: 'auto' } : undefined, margins: { top: 40, bottom: 40, left: 80, right: 80 },
+        children: String(txt || '').split('\n').filter((x, k, a) => x.trim() || a.length === 1).map(l => para(l, { align: hdr || i === 0 ? AlignmentType.CENTER : AlignmentType.THAI_DISTRIBUTE, run: { bold: !!hdr, size: 28 } })) });
+      const table = new Table({ width: { size: PW, type: WidthType.DXA }, columnWidths: cw, rows: [new TableRow({ tableHeader: true, children: ['ลำดับ', ...cols.map(c => c[1])].map((t, i) => cell(t, i, true)) }), ...rows.map((r, n) => new TableRow({ cantSplit: true, children: [String(n + 1), ...cols.map(([f]) => P0(r[f]))].map((t, i) => cell(t, i, false)) }))] });
+      const doc = new Document({ styles: { default: { document: { run: RUN, paragraph: { alignment: AlignmentType.THAI_DISTRIBUTE, spacing: { before: 0, after: 0, line: 240 } } } } },
+        sections: [{ properties: { page: { size: { orientation: PageOrientation.LANDSCAPE, width: 11906, height: 16838 }, margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
+          children: [para(title, { align: AlignmentType.CENTER, run: { bold: true, size: 40 } }), para(sc + (settings().date ? ' · DE ต้นน้ำ ปีที่ 2 วันที่ ' + settings().date : ''), { align: AlignmentType.CENTER, run: { size: 32 } }), para('', {}), table] }] });
+      const blob = await addThaiCs(await Packer.toBlob(doc)); dl(fname + '.docx', blob);
+    }
+    toast('ส่งออกแล้ว');
+  } catch (e) { console.error(e); toast('ส่งออกไม่สำเร็จ: ' + e.message); } bClose();
+}
+// ใส่ <w:cs/> ให้ทุก run ที่มีอักษรไทย (ไม่ให้ Word ขึ้นเส้นแดง/ตัดคำผิด)
+async function addThaiCs(blob) {
+  const zip = await JSZip.loadAsync(blob); const THAI = /[\u0E00-\u0E7F]/;
+  for (const name of Object.keys(zip.files).filter(n => /^word\/(document|header\d*|footer\d*)\.xml$/.test(n))) {
+    let xml = await zip.file(name).async('string');
+    xml = xml.replace(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g, r => {
+      if (!THAI.test(r.replace(/<[^>]+>/g, '')) || /<w:cs\b/.test(r)) return r;
+      const e = r.indexOf('</w:rPr>');
+      if (e < 0) return r.includes('<w:rPr/>') ? r.replace('<w:rPr/>', '<w:rPr><w:cs/></w:rPr>') : r.replace(/^(<w:r(?:\s[^>]*)?>)/, '$1<w:rPr><w:cs/></w:rPr>');
+      const m = r.slice(0, e).match(/<w:(em|lang|eastAsianLayout|specVanish|oMath|rPrChange)\b/); const at = m ? m.index : e;
+      return r.slice(0, at) + '<w:cs/>' + r.slice(at);
+    });
+    zip.file(name, xml);
+  }
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
 /* ===== ดูความเชื่อมโยง Vision ↔ ภูเขาน้ำแข็ง (เต็มหน้า) ===== */
 const WHO = [['นักเรียน', /^(?!ครู|ผอ|ผู้บริหาร|ผู้ปกครอง|ชุมชน)/, ['phenomenon']], ['ครู', /^ครู/, ['pattern', 'values', 'structure']], ['ผู้บริหาร', /^(ผอ|ผู้บริหาร|ผู้อำนวยการ)/, ['pattern', 'values', 'structure']], ['ผู้อำนวยการ', /^(ผอ|ผู้บริหาร|ผู้อำนวยการ)/, ['pattern', 'values', 'structure']], ['ผู้ปกครอง', /^(ผู้ปกครอง|ชุมชน)/, ['pattern', 'values', 'structure']], ['ชุมชน', /^(ผู้ปกครอง|ชุมชน)/, ['pattern', 'values', 'structure']]];
 const TH_STOP = /การเรียนรู้|การเรียน|นักเรียน|ผู้เรียน|อย่างต่อเนื่อง|อย่างสม่ำเสมอ|อย่าง|ความ|การ|ของ|และ|ให้|ที่|ได้|มี|เป็น|ใน|กับ|เพื่อ|จาก|ด้วย|ต่อ|แบบ|โดย/g;
@@ -1537,6 +1819,8 @@ function visual(key, d) {
     case 'roles_y2': return rolesSlides(d, ed) + rolesSummarySlide(d, ed);
     case 'timeline_y2': return timelineSlides(tlEffective(d), canEdit());
     case 'alignment': return alignSlide(d, R('reflection'), ed);
+    case 'projects_y2': return projView(d);
+    case 'tools_y2': return toolView(d, true);
   }
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
 }
@@ -1706,6 +1990,8 @@ function editorHtml(key, d) {
     case 'roles_y2': return items(r => fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('ความรู้ความสามารถของครู', ta('teacher_ability', lines(r.teacher_ability), 4))}</div><div class="grow">${fld('Gap ครู', ta('teacher_gap', lines(r.teacher_gap), 4))}</div></div><div class="row" style="align-items:flex-start"><div class="grow">${fld('ผู้บริหาร/ฝ่ายวิชาการ', ta('admin', lines(r.admin), 4))}</div><div class="grow">${fld('ผู้ปกครอง/ชุมชน', ta('parent', lines(r.parent), 4))}</div></div>`, { redzone: '', teacher_ability: [], teacher_gap: [], admin: [], parent: [] })
       + `<fieldset class="fset" data-sum="1"><legend>สรุปบทบาทรวม (สไลด์ "บทบาทครู/ผอ./ผู้ปกครอง") — เว้นว่างได้ ระบบจะรวมจากด้านบนให้</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('ครู', ta('s.teacher', lines((d.summary || {}).teacher)))}</div><div class="grow">${fld('ผอ.และฝ่ายวิชาการ', ta('s.admin', lines((d.summary || {}).admin)))}</div><div class="grow">${fld('ผู้ปกครอง', ta('s.parent', lines((d.summary || {}).parent)))}</div></div></fieldset>`;
     case 'timeline_y2': return tlEditor(d);
+    case 'projects_y2': return items(r => `<label class="row small" style="gap:6px;margin-bottom:6px"><input type="checkbox" data-f="use" style="width:auto" ${r.use === false ? '' : 'checked'}> ใช้โครงการนี้ <select data-f="match" style="width:auto;margin-left:10px">${['ตรง', 'ใกล้เคียง'].map(o => `<option ${o === (r.match || 'ตรง') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` + PJ_COLS.map(([f, l]) => fld(l, ta(f, r[f] || '', f === 'redzone' || f === 'owner' ? 1 : 2))).join(''), { redzone: '', project: '', owner: '', issue: '', next: '', note: '', match: 'ตรง', use: true });
+    case 'tools_y2': return items(r => TL_COLS.map(([f, l]) => fld(l, ta(f, r[f] || '', f === 'kpi' ? 2 : 1))).join(''), { redzone: '', kpi: '', tool: '', project: '', owner: '' });
     case 'alignment': {
       const rf = R('reflection'), its = stepItems('s9');
       const pick = (k, c) => L(rf[k]).length ? lines(rf[k]) : its.filter(i => i.cat === c).map(i => i.content).join('\n');
@@ -1722,6 +2008,8 @@ function readEditor(key, ed) {
   if (key === 'iceberg_y2') LAYERS.forEach(([k]) => d[k] = { asis: toList(get(ed, k + '.asis')), tobe: toList(get(ed, k + '.tobe')) });
   if (key === 'vision_y2') d.text = get(ed, 'text').trim();
   const fs = Array.from(ed.querySelectorAll('fieldset[data-i]'));
+  if (key === 'projects_y2') d.items = fs.map(f => ({ ...Object.fromEntries(PJ_COLS.map(([k]) => [k, get(f, k)])), match: get(f, 'match') || 'ตรง', use: !!(f.querySelector('[data-f="use"]') || {}).checked }));
+  if (key === 'tools_y2') d.items = fs.map(f => Object.fromEntries(TL_COLS.map(([k]) => [k, get(f, k)])));
   if (key === 'redzone_review') d.items = fs.map(f => ({ redzone: get(f, 'redzone'), status: get(f, 'status'), quant: get(f, 'quant'), qual: get(f, 'qual'), gap: get(f, 'gap') }));
   if (key === 'redzones_y2') { d.items = fs.map(f => ({ name: get(f, 'name'), type: get(f, 'type'), from: get(f, 'from'), reason: get(f, 'reason'), kpis: toList(get(f, 'kpis')), note: get(f, 'note') })); d.kra_other = ['ครู', 'ผู้บริหาร', 'ผู้ปกครองและชุมชน'].map(k => ({ kra: k, kpis: toList(get(ed, 'kra.' + k)) })).filter(k => k.kpis.length); }
   if (key === 'plan_y2') d.items = fs.map(f => ({ redzone: get(f, 'redzone'), kpis: toList(get(f, 'kpis')), activities: toList(get(f, 'activities')).map(t => ({ text: t.replace(/^\*\s*/, ''), existing: /^\*/.test(t) })), quality: toList(get(f, 'quality')), measure: toList(get(f, 'measure')) }));
@@ -1750,7 +2038,7 @@ function promptView(s) {
   const m = MP[s.id], key = RESULT_OF[s.id];
   if (!m) return '<div class="panel mute">ขั้นนี้ไม่ต้องใช้ Master Prompt</div>';
   const p = buildPrompt(s.id);
-  return `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
+  return (s.id === 's9' ? aplanPanel() : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
     <textarea id="promptBox" class="prompt" rows="14">${esc(p)}</textarea>
     <div class="row" style="margin-top:8px"><button class="pri" onclick="copyPrompt()">📋 คัดลอก Prompt</button>
       <a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a>
@@ -1764,6 +2052,12 @@ function importAI(key) {
   try {
     let o = parseAI($('#aiPaste').value);
     if (key === 'alignment' && o.reflection) { saveResult('reflection', o.reflection); delete o.reflection; }
+    if (key === 'alignment' && (o.projects || o.tools)) {
+      const ap = L(R('aplan_' + FY).projects);
+      if (Array.isArray(o.projects)) saveResult('projects_y2', { items: o.projects.map(p => { const m = /^P(\d+)$/i.exec(String(p.code || '').trim()); const src = m ? ap[+m[1] - 1] : ap.find(x => x.name === p.project); return { redzone: p.redzone || '', project: p.project || (src || {}).name || '', owner: p.owner || (src || {}).owner || '', issue: p.issue || '', next: p.next || '', note: p.note || '', match: p.match || 'ตรง', code: p.code || '', use: true }; }), _src: 'ai' });
+      if (Array.isArray(o.tools)) saveResult('tools_y2', { items: o.tools.map(t => ({ redzone: t.redzone || '', kpi: t.kpi || '', tool: t.tool || '', project: t.project || '', owner: t.owner || '' })), _src: 'ai' });
+      delete o.projects; delete o.tools; toast('นำเข้าตารางโครงการ (9.1) และเครื่องมือวัด (9.2) แล้ว');
+    }
     if (o[key]) o = o[key];
     o = normalize(key, o); o._src = 'ai';
     st.draft = o; st.draftKey = key; st.editing = true; st.tab = 'result'; render.force = true; render();
@@ -1802,6 +2096,7 @@ function openSettings() {
     ${fld('ชื่อโรงเรียน', `<input id="setSchool" value="${esc(s.school || '')}">`)}
     <div class="row"><div class="grow">${fld('วันที่จัด', `<input id="setDate" value="${esc(s.date || '')}">`)}</div><div class="grow">${fld('สถานที่', `<input id="setVenue" value="${esc(s.venue || '')}">`)}</div></div>
     ${fld('กลุ่มย่อย (บรรทัดละ 1 กลุ่ม เช่น "กลุ่ม 1 ฝ่ายบริหาร-วิชาการ")', `<textarea id="setGroups" rows="5">${esc(groups().map(g => g.name).join('\n'))}</textarea>`)}
+    ${fld('เปิดเมนู "ระดมความคิด" ในขั้นที่ปิดไว้ (ค่าเริ่มต้น: ปิด)', `<div class="row" style="gap:14px;flex-wrap:wrap">${STEPS.filter(x => x.noBoard && x.cats.length).map(x => `<label class="row small" style="gap:6px"><input type="checkbox" class="setBoard" data-s="${x.id}" style="width:auto" ${(s.board_on || {})[x.id] ? 'checked' : ''}> Step ${x.no}</label>`).join('')}</div>`)}
     ${fld('เปลี่ยน PIN ผู้ดำเนินการ (เว้นว่าง = ไม่เปลี่ยน)', `<input id="setPin" type="password" inputmode="numeric">`)}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="setOk">บันทึกตั้งค่า</button></div>
     <hr><h4>สำรอง/จัดการข้อมูล</h4>
@@ -1810,7 +2105,7 @@ function openSettings() {
     <button class="danger" onclick="hideAll()">ซ่อนการ์ดทดสอบทั้งหมด</button></div>`);
   $('#setOk').onclick = async () => {
     const names = toList($('#setGroups').value).slice(0, 10);
-    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), groups: names.map((n, i) => ({ no: i + 1, name: n })) };
+    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), groups: names.map((n, i) => ({ no: i + 1, name: n })), board_on: Object.fromEntries(Array.from(document.querySelectorAll('.setBoard')).map(c => [c.dataset.s, c.checked])) };
     if ($('#setPin').value.trim()) patch.pin_hash = await sha($('#setPin').value.trim());
     await saveSettings(patch); closeModal(); toast('บันทึกตั้งค่าแล้ว');
   };
@@ -1958,6 +2253,11 @@ function renderJoin() {
       <div class="panel">${fld('ชื่อเล่น (ไม่บังคับ)', `<input id="jName" placeholder="เช่น ครูนนท์">`)}<label class="k" style="display:block;margin:12px 0 4px">เลือกกลุ่มของคุณ</label>
       <div class="jgroups">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button onclick="setMe(${g.no})"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px"></span> ${esc(g.name)}</button>`).join('')}</div></div></div>`;
     renderDot(); return;
+  }
+  if (!boardOn(s)) {
+    app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div></div>
+      <div class="join"><div class="panel" style="text-align:center;padding:28px 18px"><div style="font-size:46px">🎧</div><h3 class="k" style="color:var(--pri)">ขั้นนี้ไม่มีการระดมความคิดบนมือถือ</h3><p class="mute">ร่วมฟังและอภิปรายกับวิทยากรหน้าห้อง เมื่อถึงขั้นที่ต้องเขียน หน้านี้จะเปลี่ยนให้เอง</p><ol class="qs" style="text-align:left;margin-top:12px">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol></div></div>`;
+    app.dataset.jsig = ''; renderDot(); return;
   }
   st.jdraft = st.jdraft || {}; st.jrzs = st.jrzs || {}; st.jmon = st.jmon || {}; st.jsrz = st.jsrz || {}; st.jl = st.jl || {}; st.jq = st.jq || {}; st.jm = st.jm || {};
   if (st.jshow == null) st.jshow = localStorage.getItem('de_jshow') !== '0';
