@@ -321,6 +321,20 @@ body.present nav.steps,body.present .addbar,body.present .fabd,body.present .nop
 body.present .wrap{grid-template-columns:1fr}
 body.present main{font-size:19px}
 body.present .note{font-size:19px}
+body.present #main{transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--zs,1));transform-origin:0 0;will-change:transform}
+body.present.pzanim #main{transition:transform .25s ease}
+body.present.zoomed{overflow:hidden}body.present.zoomed #main{cursor:grab}body.present.grabbing #main{cursor:grabbing}
+body.present.lasering,body.present.lasering *{cursor:none!important}
+.pzbar{display:none}
+body.present .pzbar{display:flex;position:fixed;left:50%;bottom:18px;transform:translate(-50%,10px);z-index:8000;align-items:center;gap:4px;background:rgba(15,23,42,.88);color:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:.25s;font-family:'Kanit',sans-serif;flex-wrap:wrap;justify-content:center;max-width:94vw}
+body.present.pzshow .pzbar,body.present .pzbar:hover{opacity:1;transform:translate(-50%,0)}
+.pzbar button{background:transparent;color:#fff;border:0;border-radius:999px;padding:6px 12px;font-size:17px;min-height:0;cursor:pointer!important}
+.pzbar button:hover{background:rgba(255,255,255,.15)}.pzbar button.act{background:#dc2626}
+.pzbar #pzpct{min-width:54px;text-align:center;font-size:14px;color:#cbd5e1}.pzbar .sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 4px}
+.pzbar .pzhelp{flex-basis:100%;text-align:center;font-size:11.5px;color:#94a3b8;margin-top:2px}
+#laserdot{position:fixed;z-index:9500;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ff2d2d 35%,rgba(255,0,0,.6) 60%,transparent 72%);box-shadow:0 0 18px 6px rgba(255,30,30,.55);pointer-events:none}
+.ltrail{position:fixed;z-index:9400;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:rgba(255,40,40,.55);pointer-events:none;animation:lt .35s linear forwards}
+@keyframes lt{to{transform:scale(.2);opacity:0}}
 /* ---------- participant ---------- */
 .join{max-width:560px;margin:0 auto;padding:14px 14px calc(120px + env(safe-area-inset-bottom))}
 .join .q{font-size:18px;background:#fff;border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
@@ -1032,8 +1046,55 @@ function tabBody(s) {
 }
 function setTab(t) { st.tab = t; st.editing = false; render.force = true; render(); }
 function go(id) { st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = STEP[id].review ? 'review' : 'board'; render.force = true; render(); scrollTo(0, 0); }
-function togglePresent() { document.body.classList.toggle('present'); if (document.body.classList.contains('present')) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen && document.fullscreenElement && document.exitFullscreen(); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present')) document.body.classList.remove('present'); });
+function togglePresent() { document.body.classList.toggle('present'); pzReset(); laser(false); if (document.body.classList.contains('present')) { pzBar(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); } else document.exitFullscreen && document.fullscreenElement && document.exitFullscreen(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present') && !$('#modal') && !$('#vlov')) { document.body.classList.remove('present'); pzReset(); laser(false); } });
+/* ---- โหมดนำเสนอ: ซูม / ลากเลื่อน / เลเซอร์ ---- */
+const PZ = { s: 1, tx: 0, ty: 0, drag: null, laser: false };
+const isPres = () => document.body.classList.contains('present');
+function pzApply(anim) { const b = document.body; b.style.setProperty('--zs', PZ.s); b.style.setProperty('--tx', PZ.tx + 'px'); b.style.setProperty('--ty', PZ.ty + 'px'); b.classList.toggle('zoomed', PZ.s > 1.001); b.classList.toggle('pzanim', !!anim); const z = $('#pzpct'); if (z) z.textContent = Math.round(PZ.s * 100) + '%'; }
+function pzReset() { PZ.s = 1; PZ.tx = 0; PZ.ty = 0; pzApply(true); }
+function pzAt(ns, px, py, anim) {
+  const m = $('#main'); if (!m) return; ns = Math.max(1, Math.min(6, ns));
+  const r = m.getBoundingClientRect(); const ox = r.left - PZ.tx, oy = r.top - PZ.ty;
+  const ex = (px - ox - PZ.tx) / PZ.s, ey = (py - oy - PZ.ty) / PZ.s;
+  PZ.s = ns; PZ.tx = ns === 1 ? 0 : px - ox - ex * ns; PZ.ty = ns === 1 ? 0 : py - oy - ey * ns; pzApply(anim);
+}
+function pzStep(f) { pzAt(PZ.s * f, innerWidth / 2, innerHeight / 2, true); }
+function pzBar() {
+  if ($('#pzbar')) return;
+  const d = document.createElement('div'); d.id = 'pzbar'; d.className = 'pzbar';
+  d.innerHTML = `<button title="ซูมออก (−)" onclick="pzStep(1/1.25)">－</button><span id="pzpct">100%</span><button title="ซูมเข้า (+)" onclick="pzStep(1.25)">＋</button><button title="พอดีจอ (0)" onclick="pzReset()">⤢</button><span class="sep"></span><button id="lzbtn" title="เลเซอร์พอยเตอร์ (L)" onclick="laser()">🔴 เลเซอร์</button><span class="sep"></span><button title="ออกจากโหมดนำเสนอ (Esc)" onclick="togglePresent()">✕</button>
+    <div class="pzhelp">ดับเบิลคลิก = ซูมจุดนั้น · Ctrl+ล้อเมาส์ = ซูม · ลากเมาส์ = เลื่อนภาพ (ตอนซูม) · L = เลเซอร์</div>`;
+  document.body.appendChild(d);
+}
+function laser(on) {
+  PZ.laser = on == null ? !PZ.laser : on; document.body.classList.toggle('lasering', PZ.laser);
+  const b = $('#lzbtn'); if (b) b.classList.toggle('act', PZ.laser);
+  let l = $('#laserdot'); if (PZ.laser && !l) { l = document.createElement('div'); l.id = 'laserdot'; document.body.appendChild(l); } if (!PZ.laser && l) l.remove();
+}
+let pzIdle;
+document.addEventListener('mousemove', e => {
+  if (!isPres()) return;
+  const l = $('#laserdot'); if (l) { l.style.left = e.clientX + 'px'; l.style.top = e.clientY + 'px'; const t = document.createElement('i'); t.className = 'ltrail'; t.style.left = e.clientX + 'px'; t.style.top = e.clientY + 'px'; document.body.appendChild(t); setTimeout(() => t.remove(), 350); }
+  if (PZ.drag) { PZ.tx = PZ.drag.tx + e.clientX - PZ.drag.x; PZ.ty = PZ.drag.ty + e.clientY - PZ.drag.y; pzApply(false); }
+  document.body.classList.add('pzshow'); clearTimeout(pzIdle); pzIdle = setTimeout(() => document.body.classList.remove('pzshow'), 2500);
+});
+document.addEventListener('mousedown', e => {
+  if (!isPres() || PZ.s <= 1.001 || e.button !== 0 || e.target.closest('#pzbar,button,a,input,select,textarea,.vlk,#modal,#vlov')) return;
+  PZ.drag = { x: e.clientX, y: e.clientY, tx: PZ.tx, ty: PZ.ty }; document.body.classList.add('grabbing'); e.preventDefault();
+});
+document.addEventListener('mouseup', () => { if (PZ.drag) { PZ.drag = null; document.body.classList.remove('grabbing'); } });
+document.addEventListener('dblclick', e => { if (!isPres() || e.target.closest('#pzbar,button,a,input,select,textarea,#modal,#vlov')) return; e.preventDefault(); getSelection().removeAllRanges(); if (PZ.s > 1.001) pzReset(); else pzAt(2.2, e.clientX, e.clientY, true); });
+document.addEventListener('wheel', e => {
+  if (!isPres() || $('#modal') || $('#vlov')) return;
+  if (e.ctrlKey || e.metaKey) { e.preventDefault(); pzAt(PZ.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY, false); }
+  else if (PZ.s > 1.001) { e.preventDefault(); PZ.tx -= e.deltaX; PZ.ty -= e.deltaY; pzApply(false); }
+}, { passive: false });
+document.addEventListener('keydown', e => {
+  if (!isPres() || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || $('#modal') || $('#vlov')) return;
+  if (e.key === '+' || e.key === '=') pzStep(1.25); else if (e.key === '-' || e.key === '_') pzStep(1 / 1.25); else if (e.key === '0') pzReset(); else if (e.key === 'l' || e.key === 'L' || e.key === 'ส') laser();
+});
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isPres()) { document.body.classList.remove('present'); pzReset(); laser(false); } });
 
 /* ---- board ---- */
 // การเรียงการ์ดบนบอร์ด
