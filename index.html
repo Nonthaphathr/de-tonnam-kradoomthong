@@ -569,6 +569,7 @@ async function saveSettings(patch) {
 }
 
 /* ================= สรุปอัตโนมัติจากการ์ด ================= */
+const hasData = d => !!d && typeof d === 'object' && Object.keys(d).some(k => k[0] !== '_' && (Array.isArray(d[k]) ? d[k].length : d[k] && (typeof d[k] !== 'object' || Object.keys(d[k]).length)));
 const uniqBy = (a, f) => { const seen = new Set(); return a.filter(x => { const k = String(f(x)).trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
 function compose(sid) {
   const its = stepItems(sid);
@@ -600,7 +601,9 @@ function compose(sid) {
       const old = L(R('plan_y2').items);
       return { items: rzList('y2').map(n => {
         const rz = L(R('redzones_y2').items).find(r => r.name === n) || {};
-        return { redzone: n, kpis: L(rz.kpis).length ? rz.kpis : ((old.find(p => p.redzone === n) || {}).kpis || []),
+        const y = st.results.y1 || {}; const yk = [...L(y.redzones_revised), ...L(y.redzones)].find(r => r.name === n && L(r.kpis).length);
+        const ok = (old.find(p => p.redzone === n) || {}).kpis;
+        return { redzone: n, kpis: L(rz.kpis).length ? rz.kpis : L(ok).length ? ok : (yk ? yk.kpis : []),
           activities: uniqBy([...byRz('act_old', n).map(t => ({ text: t, existing: true })), ...byRz('act_new', n).map(t => ({ text: t, existing: false }))], a => a.text),
           quality: uniqBy(byRz('quality', n), x => x),
           measure: uniqBy(its.filter(i => i.cat === 'measure' && (i.meta || {}).rz === n).map(i => (i.meta || {}).act ? `${i.content} (${i.meta.act})` : i.content), x => x) };
@@ -934,7 +937,7 @@ function editY1() {
 function resultView(s) {
   if (s.summary) return summaryView();
   const key = RESULT_OF[s.id];
-  const data = st.editing ? st.draft : st.results[key];
+  const data = st.editing ? st.draft : (hasData(st.results[key]) ? st.results[key] : null);
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
     ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="st.editing=false;render.force=true;render()">ยกเลิก</button>`
       : `${viewToggle()}${key === 'timeline_y2' ? nameToggle() : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
@@ -942,7 +945,7 @@ function resultView(s) {
   if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${show(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
-  return tools + rawTag(key, data) + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '');
+  return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '');
 }
 /* ---- ภาพผลลัพธ์บนพื้นหลังสไลด์ต้นแบบ (ตำแหน่งเดียวกับไฟล์ PPT) ---- */
 const DL = DEPPTX.LAYOUT, SW = 12192000, SH = 6858000;
@@ -1202,7 +1205,33 @@ function summaryView() {
 /* ---- editor ---- */
 const lines = a => L(a).map(T).join('\n');
 const toList = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
-function startEdit() { const key = RESULT_OF[st.step]; st.draft = JSON.parse(JSON.stringify(st.results[key] || compose(st.step) || {})); st.draftKey = key; if (key === 'alignment') st.draft = compose('s9'); st.editing = true; render.force = true; render(); }
+// ---- Step 5: การ์ดใหม่ที่ยังไม่อยู่ในผลสรุป ----
+function planMissing(d) {
+  const c = compose('s5'); const out = []; const items = L(d && d.items);
+  L(c.items).forEach(ci => {
+    const it = items.find(x => x.redzone === ci.redzone) || {};
+    const has = (arr, t) => L(arr).some(x => T(x).trim() === T(t).trim());
+    const add = { redzone: ci.redzone, kpis: L(it.kpis).length ? [] : ci.kpis, activities: ci.activities.filter(a => !has(it.activities, a.text)), quality: ci.quality.filter(q => !has(it.quality, q)), measure: ci.measure.filter(m => !has(it.measure, m)) };
+    const n = add.activities.length + add.quality.length + add.measure.length;
+    if (n) out.push(Object.assign(add, { n }));
+  });
+  return out;
+}
+function planNewBanner(d) {
+  const m = planMissing(d); const n = m.reduce((a, x) => a + x.n, 0);
+  return n ? `<div class="rawtag noprint" style="background:#ecfeff;border-color:#06b6d4;border-left-color:#0891b2;color:#155e75"><b>🔄 มีการ์ดใหม่ ${n} รายการ ที่ยังไม่อยู่ในผลสรุป</b><span class="grow small">${m.map(x => esc(x.redzone) + ' (' + x.n + ')').join(' · ')}</span><button class="pri sm" onclick="planMerge()">ดึงเข้าผลสรุป</button></div>` : '';
+}
+async function planMerge() {
+  const d = JSON.parse(JSON.stringify(st.results.plan_y2 || {})); d.items = L(d.items);
+  planMissing(d).forEach(a => {
+    let it = d.items.find(x => x.redzone === a.redzone);
+    if (!it) { it = { redzone: a.redzone, kpis: [], activities: [], quality: [], measure: [] }; d.items.push(it); }
+    if (!L(it.kpis).length) it.kpis = a.kpis;
+    it.activities = [...L(it.activities), ...a.activities]; it.quality = [...L(it.quality), ...a.quality]; it.measure = [...L(it.measure), ...a.measure];
+  });
+  if (await saveResult('plan_y2', d)) { render.force = true; render(); toast('ดึงการ์ดใหม่เข้าผลสรุปแล้ว'); }
+}
+function startEdit() { const key = RESULT_OF[st.step]; st.draft = JSON.parse(JSON.stringify(hasData(st.results[key]) ? st.results[key] : Object.assign(compose(st.step) || {}, { _src: 'cards' }))); st.draftKey = key; if (key === 'alignment') st.draft = compose('s9'); st.editing = true; render.force = true; render(); }
 function fromCards() { const key = RESULT_OF[st.step]; st.draft = Object.assign(compose(st.step) || {}, { _src: 'cards' }); st.draftKey = key; st.editing = true; render.force = true; render(); toast('สร้างร่างจากการ์ดแล้ว ตรวจและแก้ไขก่อนบันทึก'); }
 async function saveDraft() {
   const key = RESULT_OF[st.step]; const ed = $('#editor');
