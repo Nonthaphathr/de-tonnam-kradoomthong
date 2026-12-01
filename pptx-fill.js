@@ -597,7 +597,13 @@
       const per = LAYOUT.timeline.perSlide;
       const ms = monthsOf(res.timeline_y2.range);
       const N = ms.length;
-      const chunks = []; for (let i = 0; i < tl.length; i += per) chunks.push(tl.slice(i, i + per));
+      // ความสูงแถว: ประเมินจากข้อความ (ให้ลูกศร Gantt วางตรงแถวเสมอ) แล้วแบ่งหน้าตามความสูงรวม
+      const CW = LAYOUT.timeline.colW, RH = LAYOUT.timeline.rowH, BUDGET = per * RH;
+      const actSz = r => visLen(r.activity || '') > 60 ? 9.5 : 11;
+      const rowHOf = (r, show) => Math.ceil(Math.max(RH, needH([{ text: r.activity || '' }], CW[1], actSz(r)) * 1.08, show ? needH([{ text: r.redzone || '' }], CW[0], 11) * 1.12 : 0) / 1000) * 1000;
+      const chunks = []; { let cur = [], used = 0, prev = null;
+        tl.forEach(r => { const h0 = rowHOf(r, r.redzone !== prev || !cur.length); if (cur.length && used + h0 > BUDGET) { chunks.push(cur); cur = []; used = 0; } const h = rowHOf(r, !cur.length || r.redzone !== prev); cur.push(Object.assign({}, r, { _h: h })); used += h; prev = r.redzone; });
+        if (cur.length) chunks.push(cur); }
       const fitCells = (tr, n) => {
         let cs = cellsOf(tr);
         while (cs.length > n) { removeNode(cs[cs.length - 1]); cs = cellsOf(tr); }
@@ -605,37 +611,34 @@
         return cs;
       };
       await perItem(ctx, pkg, 43, chunks, async (d, chunk) => {
-        const fr = shapeById(d, 25); const tbl = tblOf(fr); const rows = rowsOf(tbl);
-        // คอลัมน์: 2 คอลัมน์แรกคงเดิม คอลัมน์เดือนแบ่งความกว้างรวมเท่ากัน
-        const grid = elsNS(tbl, A, 'tblGrid')[0];
-        const gcs = elsNS(grid, A, 'gridCol');
-        const monW = gcs.slice(2).reduce((x, g) => x + (+g.getAttribute('w')), 0);
-        gcs.slice(2).forEach(removeNode);
-        for (let i = 0; i < N; i++) { const g = gcs[1].cloneNode(true); g.setAttribute('w', Math.floor(monW / N)); grid.appendChild(g); }
-        // แถวหัว 1: ช่องรวม "ช่วงเดือนในปี"
-        const r0 = cellsOf(rows[0]);
-        const span = r0.find(c => c.getAttribute('gridSpan'));
-        const hm = r0.find(c => c.getAttribute('hMerge'));
-        r0.filter(c => c.getAttribute('hMerge')).forEach(removeNode);
-        span.setAttribute('gridSpan', N);
-        if (N === 1) span.removeAttribute('gridSpan');
-        for (let i = 1; i < N; i++) rows[0].appendChild(hm.cloneNode(true));
-        setCell(ctx, d, span, [{ text: 'ช่วงเดือนในปี พ.ศ. ' + yearsLabel(ms), b: true, align: 'ctr' }], 16);
-        // แถวหัว 2: ชื่อเดือน
-        const r1 = fitCells(rows[1], 2 + N);
-        ms.forEach((m, i) => setCell(ctx, d, r1[i + 2], [{ text: m.label, b: true, align: 'ctr' }], N > 9 ? 11 : 12));
-        const tpl = rows[rows.length - 1].cloneNode(true); cleanRow(tpl); fitCells(tpl, 2 + N);
-        rows.slice(2).forEach(removeNode);
-        let prev = null;
+        // วาดตาราง Timeline เป็นรูปทรง (ตำแหน่งแน่นอนทุกโปรแกรม) + ลูกศร Gantt สีเขียว
+        const fr = shapeById(d, 25); const tbl = tblOf(fr); const rows = rowsOf(tbl); const g = getXfrm(fr);
+        const fillOf = tc => { const tp = tc && elsNS(tc, A, 'tcPr')[0]; const sf = tp && Array.from(tp.childNodes).find(n => n.localName === 'solidFill'); const c = sf && elsNS(sf, A, 'srgbClr')[0]; return c ? c.getAttribute('val') : null; };
+        const c0 = cellsOf(rows[0]), c1 = cellsOf(rows[1]), cb = cellsOf(rows[rows.length - 1]);
+        const F = { hg: fillOf(c0[0]) || '00B050', hl: fillOf(c0.find(c => c.getAttribute('gridSpan')) || c0[2]) || 'A9D08E', hm: fillOf(c1[2]) || 'FFFFFF', rz: fillOf(cb[0]) || 'FBF0FA', act: fillOf(cb[1]) || 'FFFFFF' };
+        const [h0, h1] = LAYOUT.timeline.hdrH; const W0 = CW[0], W1 = CW[1], WM = (g.w - W0 - W1) / N; const LN = 'A6A6A6';
+        const box = (x, y, w, h, paras, o = {}) => addTextBox(ctx, d, { x, y, w, h, paras, fill: o.fill, line: LN, anchor: o.anchor || 'ctr', max: o.max || 12, min: o.min || 7, sz: o.sz });
+        let y = g.y;
+        box(g.x, y, W0, h0 + h1, [{ text: 'ประเด็น Red Zone', b: true, align: 'ctr' }], { fill: F.hg, sz: 14 });
+        box(g.x + W0, y, W1, h0 + h1, [{ text: 'กิจกรรม', b: true, align: 'ctr' }], { fill: F.hg, sz: 14 });
+        box(g.x + W0 + W1, y, WM * N, h0, [{ text: 'ช่วงเดือนในปี พ.ศ. ' + yearsLabel(ms), b: true, align: 'ctr' }], { fill: F.hl, sz: 16 });
+        ms.forEach((m, i) => box(g.x + W0 + W1 + i * WM, y + h0, WM, h1, [{ text: m.label, b: true, align: 'ctr' }], { fill: F.hm, sz: N > 9 ? 11 : 12 }));
+        y += h0 + h1; let prev = null; const arrows = [];
         chunk.forEach(r => {
-          const tr = tpl.cloneNode(true); tr.setAttribute('h', '500825');
-          const cs = cellsOf(tr);
-          const show = r.redzone !== prev; prev = r.redzone;
-          setCell(ctx, d, cs[0], show ? [{ text: r.redzone || '', b: true, color: 'B91C1C' }] : [{ text: '' }], 11);
-          setCell(ctx, d, cs[1], [{ text: r.activity || '' }], visLen(r.activity || '') > 60 ? 9.5 : 11);
+          const show = r.redzone !== prev; prev = r.redzone; const h = r._h;
+          box(g.x, y, W0, h, show ? [{ text: r.redzone || '', b: true, color: 'B91C1C' }] : [], { fill: F.rz, anchor: 't', max: 11, min: 8 });
+          if (!show) addTextBox(ctx, d, { x: g.x, y, w: W0, h, paras: [{ text: ' ' }], fill: F.rz, line: LN, sz: 8 });
+          box(g.x + W0, y, W1, h, [{ text: r.activity || '' }], { fill: F.act, anchor: 'ctr', max: actSz(r), min: 8 });
+          ms.forEach((m, i) => addTextBox(ctx, d, { x: g.x + W0 + W1 + i * WM, y, w: WM, h, paras: [{ text: ' ' }], fill: 'FFFFFF', line: LN, sz: 8 }));
           const on = (r.months || []).map(Number);
-          ms.forEach((m, mi) => { setCell(ctx, d, cs[mi + 2], [{ text: '' }], 10); if (on.includes(m.m)) setCellFill(ctx, d, cs[mi + 2], 'F4B183'); });
-          tbl.appendChild(tr);
+          let a = -1; ms.forEach((m, mi) => { const isOn = on.includes(m.m); if (isOn && a < 0) a = mi; if (a >= 0 && (!isOn || mi === N - 1)) { arrows.push({ a, b: isOn ? mi : mi - 1, y, h }); a = -1; } });
+          y += h;
+        });
+        removeNode(fr);
+        const x0 = g.x + W0 + W1;
+        arrows.forEach(({ a, b, y, h }) => {
+          const xs = x0 + a * WM, xe = x0 + (b + 1) * WM, ah = 160000, id = nextId(d);
+          append(ctx, d, spTree(d), `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Gantt ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${Math.round(xs + 50000)}" y="${Math.round(y + (h - ah) / 2)}"/><a:ext cx="${Math.round(xe - xs - 100000)}" cy="${Math.round(ah)}"/></a:xfrm><a:prstGeom prst="rightArrow"><a:avLst><a:gd name="adj1" fmla="val 44000"/><a:gd name="adj2" fmla="val 85000"/></a:avLst></a:prstGeom><a:solidFill><a:srgbClr val="22A34A"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="th-TH"/></a:p></p:txBody></p:sp>`);
         });
       });
     }

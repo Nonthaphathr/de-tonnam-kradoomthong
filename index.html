@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="pptx-fill.js"></script>
+<script src="pptx-fill.js?v=41"></script>
 <script src="demo.js"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
@@ -342,6 +342,20 @@ body.present .savebar{display:none}
 .owntg input{width:16px!important;height:16px;margin:0;accent-color:#0f766e}.owntg:has(input:checked){background:#ecfdf5;border-color:#99f6e4;color:#0f766e;font-weight:500}
 .owntag{display:inline-block;font-size:.72em;font-weight:400;font-style:normal;color:#0f766e;background:#ccfbf1;border-radius:999px;padding:0 .5em;margin-left:.25em;line-height:1.5;vertical-align:.08em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 body.present .owntag{font-size:.65em}
+.ov.gt td.gnt{position:relative;padding:0!important}.garr{position:absolute;left:.45cqw;right:.45cqw;top:50%;height:1.25cqw;transform:translateY(-50%);background:#22a34a;clip-path:polygon(0 32%,calc(100% - 1.1cqw) 32%,calc(100% - 1.1cqw) 0,100% 50%,calc(100% - 1.1cqw) 100%,calc(100% - 1.1cqw) 68%,0 68%)}
+.s9wrap{display:flex;flex-direction:column;gap:14px}
+.s9c{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.s9c.ok{border-color:#86efac}
+.s9h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.s9h h4{margin:0;font-size:17px;color:#0f172a}.s9sub{font-size:13px;color:#64748b}
+.s9n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pri,#0f766e);color:#fff;font-family:'Kanit';font-weight:600}.s9c.ok .s9n{background:#16a34a}
+.s9grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:860px){.s9grid{grid-template-columns:1fr}}
+.s9box{border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f8fafc}.s9box.ok{background:#f0fdf4;border-color:#bbf7d0}.s9box.warn{background:#fffbeb;border-color:#fde68a}
+.s9bt{font-family:'Kanit';font-weight:500;font-size:15px}.s9tag{font-family:inherit;font-weight:400;font-size:11px;color:#475569;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.s9st{min-height:44px}.s9v{font-size:14px;line-height:1.5;color:#1e293b;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.s9miss{color:#b45309;font-weight:500}
+.s9btns{display:flex;gap:6px;flex-wrap:wrap}.s9btns .btnlike{cursor:pointer;margin:0;font-size:13px;padding:4px 10px}.s9btns .btnlike.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.s9hint{font-size:12px;color:#64748b}
+.s9det{margin-top:10px}.s9det summary{cursor:pointer;font-size:14px;color:var(--pri,#0f766e);padding:4px 0}.s9det textarea{margin-top:6px}
+.s9big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer;transition:.15s}.s9big:hover{border-color:var(--pri,#0f766e);box-shadow:0 4px 14px rgba(15,118,110,.15);transform:translateY(-1px)}
+.s9big span{font-size:24px}.s9big b{font-size:15px;color:#0f172a}.s9big small{color:#64748b;font-size:12px;line-height:1.4}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1390,7 +1404,7 @@ const FY = '2570';
 // โครงสร้างข้อมูลโครงการ (template)
 const AP_F = [['no', 'ลำดับ', /^(ลำดับ|ที่)$/], ['name', 'ชื่อโครงการ', /ชื่อโครงการ|^โครงการ$/], ['owner', 'ผู้รับผิดชอบโครงการ', /ผู้รับผิดชอบ/], ['strategy', 'ยุทธศาสตร์', /ยุทธศาสตร์/], ['tactic', 'กลยุทธ์', /กลยุทธ/],
   ['rationale', 'หลักการและเหตุผล (ข้อ 3.)', /หลักการ|เหตุผล/], ['objective', 'วัตถุประสงค์', /วัตถุประสงค์/], ['target', 'เป้าหมาย (เชิงปริมาณ/เชิงคุณภาพ)', /เป้าหมาย/], ['method', 'วิธีดำเนินการ (ข้อ 7.)', /วิธีดำเนินการ|วิธีการดำเนินงาน|ขั้นตอน.*ดำเนินงาน/], ['budget', 'งบประมาณการดำเนินการและรายการค่าใช้จ่าย (ข้อ 11.)', /งบประมาณ|ค่าใช้จ่าย/], ['eval', 'การติดตามประเมินผล (ข้อ 12.)', /ติดตาม|ประเมินผล/]];
-async function aplanTemplate() {
+async function aplanTemplate(kind) {
   const X = await loadLib(XLSX_URL, 'XLSX'); const wb = X.utils.book_new();
   const ws = X.utils.aoa_to_sheet([AP_F.map(f => f[1]), ['1', 'ตัวอย่าง: โครงการพัฒนาระบบดูแลช่วยเหลือนักเรียน', 'นายสมชาย ใจดี', 'ยุทธศาสตร์ที่ 1 …', 'กลยุทธ์ที่ 1.2 …', 'ตามที่… จึงจัดทำโครงการนี้เพื่อ…', '1. เพื่อ…\n2. เพื่อ…', 'เชิงปริมาณ: …\nเชิงคุณภาพ: …', '1. ขั้นวางแผน (P) …\n2. ขั้นดำเนินการ (D) …\n3. ขั้นตรวจสอบ (C) …\n4. ขั้นปรับปรุง (A) …', 'งบประมาณ 15,000 บาท\n- ค่าวัสดุ 5,000 บาท\n- ค่าอาหาร 10,000 บาท', 'ตัวชี้วัด: … / วิธีการ: … / เครื่องมือ: …']]);
   ws['!cols'] = [6, 40, 22, 26, 26, 45, 40, 40, 45, 40, 40].map(w => ({ wch: w }));
@@ -1400,8 +1414,10 @@ async function aplanTemplate() {
   wsg['!cols'] = [{ wch: 60 }, { wch: 70 }];
   const ws2 = X.utils.aoa_to_sheet([['วิธีกรอก'], ['1. หนึ่งแถว = หนึ่งโครงการ (ลบแถวตัวอย่างออก)'], ['2. คัดลอกเนื้อหาจากเอกสารโครงการ ตามหัวข้อ ชื่อโครงการ ยุทธศาสตร์ กลยุทธ์ หลักการและเหตุผล (ข้อ 3.) วัตถุประสงค์ เป้าหมาย วิธีดำเนินการ (ข้อ 7.) งบประมาณ (ข้อ 11.) การติดตามประเมินผล (ข้อ 12.)'], ['3. ชีต "ข้อมูลแผน": กรอกวิสัยทัศน์ (จำเป็น) พันธกิจ เป้าประสงค์ ของแผนปฏิบัติการประจำปี · ชีต "ยุทธศาสตร์-กลยุทธ์": หนึ่งแถวต่อหนึ่งกลยุทธ์ (ยุทธศาสตร์เดิมเว้นว่างได้)'], ['4. ในเซลล์เดียวขึ้นบรรทัดใหม่ได้ด้วย Alt+Enter'], ['5. บันทึกแล้วนำเข้าที่ Step 9 › Master Prompt › นำเข้าไฟล์แผนปฏิบัติการ'], ['หมายเหตุ: นำเข้าไฟล์เอกสารโครงการ .docx (หลายไฟล์พร้อมกัน) ได้ด้วย ระบบจะดึงหัวข้อเหล่านี้ให้อัตโนมัติ']]);
   ws2['!cols'] = [{ wch: 110 }];
-  X.utils.book_append_sheet(wb, wp, 'ข้อมูลแผน'); X.utils.book_append_sheet(wb, wsg, 'ยุทธศาสตร์-กลยุทธ์'); X.utils.book_append_sheet(wb, ws, 'โครงการ ปีงบ ' + FY); X.utils.book_append_sheet(wb, ws2, 'วิธีกรอก');
-  dl(`แบบฟอร์มนำเข้าแผนปฏิบัติการ ปีงบ ${FY}.xlsx`, new Blob([X.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  if (kind !== 'proj') { X.utils.book_append_sheet(wb, wp, 'ข้อมูลแผน'); X.utils.book_append_sheet(wb, wsg, 'ยุทธศาสตร์-กลยุทธ์'); }
+  if (kind !== 'plan') X.utils.book_append_sheet(wb, ws, 'โครงการ ปีงบ ' + FY);
+  X.utils.book_append_sheet(wb, ws2, 'วิธีกรอก');
+  dl(kind === 'plan' ? `แบบฟอร์มนำเข้าวิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ปีงบ ${FY}.xlsx` : kind === 'proj' ? `แบบฟอร์มนำเข้าโครงการ ปีงบ ${FY}.xlsx` : `แบบฟอร์มนำเข้าแผนปฏิบัติการ ปีงบ ${FY}.xlsx`, new Blob([X.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
 }
 // ตาราง → โครงการ (หาแถวหัวตารางที่มี "ชื่อโครงการ")
 function apFromRows(rows) {
@@ -1414,7 +1430,7 @@ const PLAN_KV = [['vision', /^วิสัยทัศน์/], ['mission', /^�
 function planBlank() { return { vision: '', mission: '', goals: '', strategies: [] }; }
 function planFromKV(rows) { // ชีต หัวข้อ | ข้อความ
   const p = planBlank(); let n = 0;
-  rows.forEach(r => { const k = PLAN_KV.find(([, re]) => re.test(String(r[0] || '').trim())); const v = r.slice(1).map(String).filter(Boolean).join('\n').trim(); if (k && v && !/^ตัวอย่าง/.test(v)) { p[k[0]] = v; n++; } });
+  rows.forEach(r => { const k = PLAN_KV.find(([, re]) => re.test(String(r[0] || '').trim())); const v = r.slice(1).map(String).filter(Boolean).join('\n').trim(); if (k && v && !/^ตัวอย่าง/.test(v) && v.replace(/[\d.\s…]/g, '')) { p[k[0]] = v; n++; } });
   return n ? p : null;
 }
 function planFromSG(rows) { // ชีต ยุทธศาสตร์ | กลยุทธ์
@@ -1481,13 +1497,15 @@ async function pdfLines(buf) {
   return out.filter(Boolean);
 }
 // นำเข้า (หลายไฟล์ได้): template .xlsx/.csv หรือเอกสารโครงการ .docx/.pdf ทีละโครงการ
-async function aplanImport(files, append) {
+async function aplanImport(files, append, mode) {
   files = Array.from(files || []); if (!files.length) return;
   bOverlay('กำลังอ่านไฟล์แผนปฏิบัติการ…', files.map(f => f.name).join(', '));
   try {
     const old = R('aplan_' + FY);
-    const data = append && (old.projects || old.plan) ? JSON.parse(JSON.stringify(old)) : { files: [], projects: [], raw: [], plan: planBlank(), at: '' };
-    data.projects = L(data.projects); data.raw = L(data.raw); data.files = L(data.files); data.plan = data.plan || planBlank();
+    const data = append && (old.projects || old.plan) ? JSON.parse(JSON.stringify(old)) : { files: [], projects: [], raw: [], plan: old.plan ? JSON.parse(JSON.stringify(old.plan)) : planBlank(), at: '' };
+    data.projects = L(data.projects); data.raw = L(data.raw); data.files = L(data.files); data.plan = data.plan || (old.plan ? JSON.parse(JSON.stringify(old.plan)) : planBlank());
+    if (mode === 'plan' && !append) { data.projects = L(old.projects); data.raw = L(old.raw); data.files = L(old.files); }
+    let planReset = append; const takePlan = p => { if (!planReset) { data.plan = planBlank(); planReset = true; } apPlanMerge(data.plan, p); };
     data.at = new Date().toISOString();
     for (const f of files) {
       const ext = f.name.split('.').pop().toLowerCase(); const buf = await f.arrayBuffer(); let got = 0;
@@ -1496,14 +1514,14 @@ async function aplanImport(files, append) {
         wb.SheetNames.forEach(n => { const rows = X.utils.sheet_to_json(wb.Sheets[n], { header: 1, blankrows: false, defval: '' }).map(r => r.map(c => String(c).trim())).filter(r => r.some(Boolean));
           if (/วิธีกรอก/.test(n)) return;
           const kv = planFromKV(rows), sg = planFromSG(rows);
-          if (kv || sg) { apPlanMerge(data.plan, Object.assign(kv || planBlank(), { strategies: sg || [] })); got += 0; if (!rows.some(r => r.some(c => /ชื่อโครงการ/.test(c)))) return; }
+          if (kv || sg) { takePlan(Object.assign(kv || planBlank(), { strategies: sg || [] })); if (!rows.some(r => r.some(c => /ชื่อโครงการ/.test(c)))) return; }
           const ps = apFromRows(rows); if (ps && ps.length) { ps.forEach(p => data.projects.push(Object.assign(p, { src: f.name }))); got += ps.length; }
           else if (rows.length && !/วิธีกรอก/.test(n)) data.raw.push({ name: f.name + ' › ' + n, rows: rows.slice(0, 800) }); });
       } else if (ext === 'docx' || ext === 'pdf') {
         const lines = ext === 'docx' ? await docxLines(buf) : await pdfLines(buf);
         const isProj = lines.slice(0, 80).some(l => /^(?:\d{1,2}\s*[.)]\s*)?ชื่อโครงการ/.test(l.trim()));
         const pl = planFromLines(lines);
-        if (pl && (!isProj || pl.vision)) { apPlanMerge(data.plan, pl); if (!isProj) { data.raw.push({ name: f.name + ' (เอกสารแผน)', rows: lines.slice(0, 900).map(l => [l]) }); data.files.push({ name: f.name, projects: 0, plan: true }); continue; } }
+        if (pl && (!isProj || pl.vision)) { takePlan(pl); if (!isProj) { data.raw.push({ name: f.name + ' (เอกสารแผน)', rows: lines.slice(0, 900).map(l => [l]) }); data.files.push({ name: f.name, projects: 0, plan: true }); continue; } }
         const p = apFromLines(lines, f.name); data.projects.push(Object.assign(p, { src: f.name })); got = 1;
         if (!p.objective && !p.budget) data.raw.push({ name: f.name, rows: lines.slice(0, 600).map(l => [l]) });
       } else { const t = new TextDecoder().decode(buf); data.raw.push({ name: f.name, rows: t.split('\n').filter(Boolean).slice(0, 800).map(l => [l]) }); }
@@ -1876,6 +1894,12 @@ function rolesSummarySlide(d, ed) {
   const sp = (k, src) => ed && src === sm[k] ? `roles_y2:summary.${k}` : null;
   return slide('s44', ovTable(DL.summary.body, DL.summary.colW, [{ cells: [P(t, { path: sp('teacher', t) }), P(a, { path: sp('admin', a) }), P(p, { path: sp('parent', p) })] }], { max: 13, min: 8 }));
 }
+// โหมด Gantt (ใช้ตอนส่งออก PDF): ช่วงเดือนต่อเนื่อง = ลูกศรสีเขียว 1 อัน
+function ganttCells(ms, on) {
+  let h = '', i = 0;
+  while (i < ms.length) { if (on.includes(ms[i].m)) { let j = i; while (j + 1 < ms.length && on.includes(ms[j + 1].m)) j++; h += `<td class="m gnt" colspan="${j - i + 1}"><i class="garr"></i></td>`; i = j + 1; } else { h += '<td class="m"></td>'; i++; } }
+  return h;
+}
 function timelineSlides(d, edit) {
   const rows = L(d.rows), per = DL.timeline.perSlide, out = [], ms = DEPPTX.monthsOf(d.range);
   const f = DL.timeline.frame, [h0, h1] = DL.timeline.hdrH, rh = DL.timeline.rowH;
@@ -1887,7 +1911,7 @@ function timelineSlides(d, edit) {
     const H = h0 + h1 + Math.max(ch.length, 1) * rh;
     const body = ch.map((r, k) => { const show = r.redzone !== prev; prev = r.redzone; const ri = i + k; const on = L(r.months).map(Number);
       const cnt = r._cnt || {};
-      return `<tr style="height:${(rh / H * 100).toFixed(2)}%"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}${r._n && st.showOwners && r._who && r._who.length ? ` <span class="cardtag" title="${esc(r._who.join(', '))}">📱 ${esc(r._who.slice(0, 2).join(', '))}${r._who.length > 2 ? ' +' + (r._who.length - 2) : ''}</span>` : r._n ? ` <span class="cardtag">📱 ${r._n}</span>` : ''}</td>${ms.map(m => `<td class="m ${on.includes(m.m) ? 'on' : ''}" ${edit ? `onclick="tlToggle(${ri},${m.m})" title="${m.label}"` : ''}>${cnt[m.m] && edit ? `<span class="vc">${cnt[m.m]}</span>` : ''}</td>`).join('')}</tr>`; }).join('');
+      return `<tr style="height:${(rh / H * 100).toFixed(2)}%"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}${r._n && st.showOwners && r._who && r._who.length ? ` <span class="cardtag" title="${esc(r._who.join(', '))}">📱 ${esc(r._who.slice(0, 2).join(', '))}${r._who.length > 2 ? ' +' + (r._who.length - 2) : ''}</span>` : r._n ? ` <span class="cardtag">📱 ${r._n}</span>` : ''}</td>${st._gantt ? ganttCells(ms, on) : ms.map(m => `<td class="m ${on.includes(m.m) ? 'on' : ''}" ${edit ? `onclick="tlToggle(${ri},${m.m})" title="${m.label}"` : ''}>${cnt[m.m] && edit ? `<span class="vc">${cnt[m.m]}</span>` : ''}</td>`).join('')}</tr>`; }).join('');
     out.push(slide('s43', `<div class="ov tbl gt ${edit ? 'edit' : ''}" style="left:${pc(f[0], SW)};top:${pc(f[1], SH)};width:${pc(f[2], SW)};height:${pc(H, SH)};--pt:11;background:#fff">
       <table><colgroup>${cols.map(c => `<col style="width:${c}">`).join('')}</colgroup>
       <tr class="th0" style="height:${(h0 / H * 100).toFixed(2)}%"><td rowspan="2" class="thg">ประเด็น<br>Red Zone</td><td rowspan="2" class="thg">กิจกรรม</td><td colspan="${ms.length}" class="thl">ช่วงเดือนในปี พ.ศ. ${DEPPTX.yearsLabel(ms)}</td></tr>
@@ -2059,9 +2083,9 @@ async function exportDEPdf() {
   const ks = DE_PDF_KEYS.filter(k => hasData(st.results[k]));
   if (!ks.length) return toast('ยังไม่มีผลสรุปสำหรับทำแผน DE');
   bOverlay('กำลังเตรียมแผน DE (.pdf)…', ks.length + ' ส่วน');
-  const sv = st.view, ul = st.unlocked, so = st.showOwners; st.view = 'slide'; st.unlocked = false; st.showOwners = false;
+  const sv = st.view, ul = st.unlocked, so = st.showOwners; st.view = 'slide'; st.unlocked = false; st.showOwners = false; st._gantt = true;
   let html = '';
-  try { html = ks.map(k => visual(k, JSON.parse(JSON.stringify(st.results[k])))).join(''); } finally { st.unlocked = ul; st.view = sv; st.showOwners = so; }
+  try { html = ks.map(k => visual(k, JSON.parse(JSON.stringify(st.results[k])))).join(''); } finally { st.unlocked = ul; st.view = sv; st.showOwners = so; st._gantt = false; }
   const sc = settings().school || 'โรงเรียนกระดุมทองวิทยา';
   const cover = `<div class="slide pdfcover"><div><div class="pc1">แผนพัฒนาผู้เรียนด้วยกระบวนการ DE ช่วงต้นน้ำ ปีที่ 2</div><div class="pc2">${esc(sc)}</div><div class="pc3">ปีการศึกษา/ปีงบประมาณ ${FY}</div>${R('vision_y2').text ? `<div class="pc4">${rich(R('vision_y2').text)}</div>` : ''}</div></div>`;
   let box = $('#pdfx'); if (box) box.remove(); box = document.createElement('div'); box.id = 'pdfx'; box.innerHTML = cover + html; document.body.appendChild(box);
@@ -2250,6 +2274,7 @@ function addDraftItem(tpl) { const key = RESULT_OF[st.step]; readEditor(key, $('
 function promptView(s) {
   const m = MP[s.id], key = RESULT_OF[s.id];
   if (!m) return '<div class="panel mute">ขั้นนี้ไม่ต้องใช้ Master Prompt</div>';
+  if (s.id === 's9') return s9PromptView();
   const p = buildPrompt(s.id);
   return (s.id === 's9' ? aplanPanel() : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
     <textarea id="promptBox" class="prompt" rows="14">${esc(p)}</textarea>
@@ -2259,6 +2284,31 @@ function promptView(s) {
     ${canEdit() ? `<div class="panel" style="margin-top:12px"><h4>📥 วางคำตอบจาก AI แล้วนำเข้า</h4>
       <textarea id="aiPaste" rows="8" placeholder="วางคำตอบทั้งหมดจาก AI ที่นี่ (ระบบจะหา JSON ในคำตอบเอง)"></textarea>
       <div class="row" style="margin-top:8px"><button class="pri" onclick="importAI('${key}')">⬇️ นำผลเข้า "สรุปผล" (ดูตัวอย่างบนสไลด์ก่อนบันทึก)</button></div></div>` : ''}`;
+}
+// ---- Step 9: หน้า Master Prompt แบบ 4 ขั้น ----
+function s9PromptView() {
+  const a = R('aplan_' + FY), ps = L(a.projects), raw = L(a.raw), pl = a.plan || {}, ed = canEdit();
+  const ns = L(pl.strategies).length, nt = L(pl.strategies).reduce((n, x) => n + L(x.tactics).length, 0);
+  const okPlan = !!pl.vision && ns > 0, okProj = ps.length > 0, done = hasData(st.results.alignment);
+  const p = buildPrompt('s9'); const miss = ps.filter(x => !x.owner).length;
+  const up = (label, fn, cls = '') => `<label class="btnlike ${cls}">${label}<input type="file" multiple accept=".xlsx,.xls,.csv,.ods,.docx,.pdf,.txt" style="display:none" onchange="${fn}"></label>`;
+  const stp = (n, ok, title, sub, body) => `<section class="s9c ${ok ? 'ok' : ''}"><div class="s9h"><span class="s9n">${ok ? '✓' : n}</span><div><h4>${title}</h4>${sub ? `<div class="s9sub">${sub}</div>` : ''}</div></div><div class="s9b">${body}</div></section>`;
+  const planBox = `<div class="s9box ${okPlan ? 'ok' : 'warn'}"><div class="s9bt">🎯 วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ <span class="s9tag">ใช้เทียบข้อ 1–2</span></div>
+      <div class="s9st">${pl.vision ? `<div class="s9v">“${esc(pl.vision)}”</div>` : '<div class="s9miss">⚠️ ยังไม่มีวิสัยทัศน์</div>'}<div class="small">${ns ? `ยุทธศาสตร์ <b>${ns}</b> · กลยุทธ์ <b>${nt}</b>` : '<span class="s9miss">⚠️ ยังไม่มียุทธศาสตร์/กลยุทธ์</span>'}</div></div>
+      <div class="s9btns"><button class="sm ghost" onclick="aplanTemplate('plan')">📄 Template .xlsx</button>${ed ? up('📤 นำเข้า', "aplanImport(this.files,false,'plan')", 'sm pri') + `<button class="sm ghost" onclick="apPlanEdit()">✏️ กรอกเอง</button>` : ''}</div>
+      <div class="s9hint">นำเข้าได้ทั้ง template .xlsx หรือไฟล์เล่มแผนปฏิบัติการ .docx/.pdf (ระบบดึงวิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ให้เอง)</div></div>`;
+  const projBox = `<div class="s9box ${okProj ? 'ok' : 'warn'}"><div class="s9bt">📁 โครงการ ปีงบ ${FY} <span class="s9tag">ใช้เทียบข้อ 3 และ Step 9.1–9.2</span></div>
+      <div class="s9st">${okProj ? `<div><b style="font-size:20px">${ps.length}</b> โครงการ${miss ? ` · <span class="s9miss">⚠️ ไม่มีผู้รับผิดชอบ ${miss}</span>` : ''}</div>` : '<div class="s9miss">⚠️ ยังไม่มีโครงการ</div>'}${raw.length ? `<div class="small mute">📎 ไฟล์ประกอบ ${raw.length} ไฟล์ (แนบใน .xlsx ให้ AI)</div>` : ''}</div>
+      <div class="s9btns"><button class="sm ghost" onclick="aplanTemplate('proj')">📄 Template .xlsx</button>${ed ? up('📤 นำเข้า', 'aplanImport(this.files,false)', 'sm pri') + (okProj ? up('➕ เพิ่มไฟล์', 'aplanImport(this.files,true)', 'sm ghost') + `<button class="sm ghost" onclick="apClear()">🗑 ล้าง</button>` : '') : ''}</div>
+      <div class="s9hint">template .xlsx (1 แถว = 1 โครงการ) หรือเอกสารโครงการ .docx/.pdf หลายไฟล์พร้อมกัน</div></div>`;
+  const projTbl = ps.length ? `<details class="s9det"><summary>ดูรายชื่อโครงการ (${ps.length}) — คลิกแถวเพื่อดูรายละเอียด</summary><div class="aptbl"><table><thead><tr><th>#</th><th>ชื่อโครงการ</th><th>ผู้รับผิดชอบ</th><th>ข้อมูลที่ได้</th></tr></thead><tbody>${ps.map((x, i) => `<tr onclick="apView(${i})"><td>${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.owner || '—')}</td><td class="small">${['rationale', 'objective', 'target', 'method', 'budget', 'eval'].map(k => `<span class="apk ${x[k] ? 'ok' : ''}">${{ rationale: 'ข้อ 3', objective: 'วัตถุฯ', target: 'เป้าหมาย', method: 'ข้อ 7', budget: 'งบฯ', eval: 'ประเมินผล' }[k]}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div></details>` : '';
+  return `<div class="s9wrap">
+    ${stp(1, okPlan && okProj, 'นำเข้าข้อมูลแผนปฏิบัติการ ปีงบ ' + FY, 'ต้องมีทั้ง 2 ส่วน เพื่อให้ AI เทียบความสอดคล้องได้ครบ', `<div class="s9grid">${planBox}${projBox}</div>${projTbl}`)}
+    ${stp(2, false, 'ส่งออกไฟล์แนบให้ AI', 'ดาวน์โหลดทั้ง 2 ไฟล์', `<div class="s9grid"><button class="s9big" onclick="exportDEPdf()"><span>📕</span><b>แผน DE (.pdf)</b><small>ผลสรุป Step 8 ไม่รวม Step 3.1–3.2 · เลือก “บันทึกเป็น PDF”</small></button><button class="s9big" onclick="exportPlanXlsx()"><span>📊</span><b>ข้อมูลแผน DE + แผนปฏิบัติการ (.xlsx)</b><small>Red Zone/KPI แผนกิจกรรม Timeline วิสัยทัศน์ ยุทธศาสตร์ โครงการ</small></button></div>`)}
+    ${stp(3, false, 'คัดลอก Master Prompt ไปวางใน AI', 'แนบไฟล์ .pdf และ .xlsx จากขั้นที่ 2 ไปด้วย', `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="pri" onclick="copyPrompt()">📋 คัดลอก Prompt</button><a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a><span class="small mute grow" style="text-align:right">${p.length.toLocaleString()} ตัวอักษร</span></div>
+      <details class="s9det"><summary>ดู/แก้ข้อความ Prompt</summary><textarea id="promptBox" class="prompt" rows="12">${esc(p)}</textarea></details>`)}
+    ${ed ? stp(4, done, 'วางคำตอบจาก AI แล้วนำเข้า', 'ได้ผลความสอดคล้อง (Step 9) ตารางโครงการ (9.1) และเครื่องมือวัด (9.2) พร้อมกัน', `<textarea id="aiPaste" rows="6" placeholder="วางคำตอบทั้งหมดจาก AI ที่นี่ (ระบบหา JSON ในคำตอบเอง)"></textarea><div class="row" style="margin-top:8px;justify-content:flex-end"><button class="pri" onclick="importAI('alignment')">⬇️ นำผลเข้า "สรุปผล"</button></div>`) : ''}
+  </div>`;
 }
 function copyPrompt() { const t = $('#promptBox'); t.select(); navigator.clipboard.writeText(t.value).then(() => toast('คัดลอกแล้ว นำไปวางใน AI ได้เลย'), () => { document.execCommand('copy'); toast('คัดลอกแล้ว'); }); }
 function importAI(key) {
