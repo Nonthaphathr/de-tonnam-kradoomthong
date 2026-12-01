@@ -374,6 +374,7 @@ body.present .owntag{font-size:.65em}
 .ra-rz .sw{width:10px;height:10px;border-radius:50%;background:var(--rc)}.ra-rz small{font-weight:400;color:#64748b;font-size:12px}
 .ra-who{padding-top:8px;border-top:1px dashed #e2e8f0}.ra-cell{display:flex;flex-direction:column;gap:8px;padding-top:8px;border-top:1px dashed #e2e8f0}.ra-cell .note{margin:0}.ra-empty{color:#94a3b8;font-size:13px;padding:6px}
 @media(max-width:760px){.rzal{grid-template-columns:1fr}.ra-h{display:none}}
+.ra-names{font-size:12px;color:#64748b;margin-top:4px;line-height:1.4}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1325,21 +1326,25 @@ function boardView(s) {
     return `<div class="col" style="--cc:${c.color}"><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
   }).join('')}</div>`}`;
 }
-st.rzAlign = localStorage.getItem('de_rzalign') === '1';
+st.rzAlign = localStorage.getItem('de_rzalign') === '1'; st.rzAlignBy = localStorage.getItem('de_rzalignby') || 'person';
+function setRzAlignBy(v) { st.rzAlignBy = v; localStorage.setItem('de_rzalignby', v); render.force = true; render(); }
 // Step 4: แถว = Red Zone › ผู้เสนอ · คอลัมน์ = ความเห็น (ต่อยอด/Red Zone ใหม่) | KPI ที่เสนอ
 function rzAlignView(vis, rzAll) {
   const s = STEP.s4; const cc = k => (s.cats.find(c => c.k === k) || {}).color;
   const rzs = Array.from(new Set([...rzAll, ...vis.map(i => (i.meta || {}).rz || '')]));
-  const who = i => ((i.meta || {}).cid || '') ? i.group_no + '|' + (i.author || '') + '|' + i.meta.cid : i.group_no + '|' + (i.author || '');
+  const byG = st.rzAlignBy === 'group';
+  const who = i => byG ? String(i.group_no) : ((i.meta || {}).cid || '') ? i.group_no + '|' + (i.author || '') + '|' + i.meta.cid : i.group_no + '|' + (i.author || '');
+  const whoHead = mine => { if (!byG) return nameTag(mine[0]); const g = mine[0].group_no; const ns = Array.from(new Set(mine.filter(i => !(i.meta || {}).anon && i.author && !st.hideNames).map(i => i.author)));
+    return `<span class="ntag anon" style="--tc:${TAGC[g % TAGC.length]}">${esc(gname(g))}</span>${ns.length ? `<div class="ra-names">${ns.map(esc).join(', ')}</div>` : ''}`; };
   const body = rzs.map((rz, k) => {
     const xs = vis.filter(i => ((i.meta || {}).rz || '') === rz); if (!xs.length) return '';
     const ws = Array.from(new Set(xs.map(who)));
     const rows = ws.map(w => { const mine = xs.filter(i => who(i) === w); const left = sortCards(mine.filter(i => boardCat(i) !== 'kpi')), right = sortCards(mine.filter(i => boardCat(i) === 'kpi'));
-      return `<div class="ra-who">${nameTag(mine[0])}</div><div class="ra-cell">${left.map(noteHtml).join('') || '<span class="ra-empty">—</span>'}</div><div class="ra-cell">${right.map(noteHtml).join('') || '<span class="ra-empty">— ยังไม่เสนอ KPI</span>'}</div>`; }).join('');
+      return `<div class="ra-who">${whoHead(mine)}</div><div class="ra-cell">${left.map(noteHtml).join('') || '<span class="ra-empty">—</span>'}</div><div class="ra-cell">${right.map(noteHtml).join('') || '<span class="ra-empty">— ยังไม่เสนอ KPI</span>'}</div>`; }).join('');
     const col = RZC[Math.max(0, rzAll.indexOf(rz)) % RZC.length];
-    return `<div class="ra-rz" style="--rc:${rz ? col : '#94a3b8'}"><span class="sw"></span>${esc(rz || 'ไม่ระบุ Red Zone')} <small>${s4IsNewRz(rz) ? 'Red Zone ใหม่' : 'ต่อยอด/ปรับ'} · ${ws.length} ผู้เสนอ</small></div>${rows}`;
+    return `<div class="ra-rz" style="--rc:${rz ? col : '#94a3b8'}"><span class="sw"></span>${esc(rz || 'ไม่ระบุ Red Zone')} <small>${s4IsNewRz(rz) ? 'Red Zone ใหม่' : 'ต่อยอด/ปรับ'} · ${ws.length} ${byG ? 'กลุ่ม' : 'ผู้เสนอ'}</small></div>${rows}`;
   }).join('');
-  return `<div class="rzal"><div class="ra-h">Red Zone › ผู้เสนอ</div><div class="ra-h" style="--cc:${cc('extend')}">ความเห็น: ต่อยอด/ปรับ · เสนอ Red Zone ใหม่</div><div class="ra-h" style="--cc:${cc('kpi')}">KPI ที่เสนอ</div>${body || '<div class="mute small" style="grid-column:1/-1">ยังไม่มีการ์ด</div>'}</div>`;
+  return `<div class="row noprint" style="margin:0 0 8px;gap:8px"><span class="small mute">จัดแถวตาม:</span><div class="seg"><button class="${byG ? '' : 'act'}" onclick="setRzAlignBy('person')">👤 รายบุคคล</button><button class="${byG ? 'act' : ''}" onclick="setRzAlignBy('group')">👥 ระดับกลุ่ม</button></div></div><div class="rzal"><div class="ra-h">Red Zone › ${byG ? 'กลุ่ม' : 'ผู้เสนอ'}</div><div class="ra-h" style="--cc:${cc('extend')}">ความเห็น: ต่อยอด/ปรับ · เสนอ Red Zone ใหม่</div><div class="ra-h" style="--cc:${cc('kpi')}">KPI ที่เสนอ</div>${body || '<div class="mute small" style="grid-column:1/-1">ยังไม่มีการ์ด</div>'}</div>`;
 }
 function nameTag(i) {
   const m = i.meta || {};
