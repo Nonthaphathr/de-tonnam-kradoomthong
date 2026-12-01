@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>เครื่องมือช่วยจัดทำ DE ต้นน้ำ รร.กระดุมทองวิทยา</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;600&family=Mali:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -274,6 +274,48 @@ body.present .note{font-size:19px}
   .y1grid{grid-template-columns:1fr}
 }
 /* ---------- หน้าผู้เข้าร่วม ---------- */
+.pjoin{max-width:820px;padding-bottom:40px}
+.pjoin details.q summary{cursor:pointer;list-style:none}.pjoin details.q summary::-webkit-details-marker{display:none}
+.padhint{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;color:var(--mute);font-family:'Kanit';font-size:13px}
+.pcount b{color:var(--pri);font-size:16px}
+.pwrap{position:relative}
+.ptrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:18px 9% 26px;gap:0;scroll-padding:0 9%}
+.ptrack::-webkit-scrollbar{display:none}
+.pslot{flex:0 0 82%;scroll-snap-align:center;padding:0 8px;box-sizing:border-box}
+.pnote{position:relative;background:var(--pc);min-height:330px;padding:26px 18px 16px;border-radius:3px 3px 18px 3px;box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 22px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:10px;transform:rotate(-1deg);transition:transform .25s,opacity .25s}
+.pslot:nth-child(even) .pnote{transform:rotate(1deg)}
+.pnote::after{content:'';position:absolute;right:0;bottom:0;width:36px;height:36px;background:linear-gradient(135deg,rgba(0,0,0,.10) 0 50%,transparent 50%);border-radius:0 0 18px 0}
+.pnote .tape{position:absolute;top:-11px;left:50%;width:96px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.12);border-left:1px dashed rgba(0,0,0,.08);border-right:1px dashed rgba(0,0,0,.08)}
+.phead{display:flex;gap:8px;align-items:flex-start;border-bottom:2px solid var(--ac);padding-bottom:8px}
+.pno{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font-family:'Kanit';font-size:13px;display:flex;align-items:center;justify-content:center}
+.plab{flex:1;font-family:'Kanit';font-weight:500;font-size:17px;line-height:1.35;color:#1f2937}
+.pcnt{font-family:'Kanit';font-size:12px;background:rgba(255,255,255,.7);border-radius:999px;padding:1px 8px;color:#334155}
+.pcnt:empty{display:none}
+.pnote select{background:rgba(255,255,255,.65);border:1px dashed rgba(0,0,0,.25);font-size:15px}
+.pnote textarea{flex:1;min-height:150px;background:transparent;border:0;outline:0;resize:none;font-family:'Mali','Sarabun',sans-serif;font-size:20px;line-height:34px;padding:0 2px;color:#1e293b;
+  background-image:repeating-linear-gradient(transparent 0 33px,rgba(0,0,0,.09) 33px 34px)}
+.pnote textarea::placeholder{color:rgba(30,41,59,.45)}
+.pstick{align-self:stretch;background:#1f2937;color:#fff;border-radius:12px;padding:12px;font-size:16px}
+.pnote.fly{animation:fly .45s ease-in forwards}
+@keyframes fly{0%{transform:rotate(-1deg)}40%{transform:translateY(-14px) rotate(-3deg) scale(1.02)}100%{transform:translateY(-140px) rotate(8deg) scale(.6);opacity:0}}
+.parrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:50%;padding:0;font-size:26px;background:#fff;color:var(--pri);box-shadow:0 2px 8px rgba(0,0,0,.18);display:none}
+.parrow.l{left:4px}.parrow.r{right:4px}
+.pdots{display:flex;justify-content:center;gap:8px;margin-top:-6px}
+.pdots button{width:12px;height:12px;border-radius:50%;padding:0;background:var(--pc);border:1px solid rgba(0,0,0,.2);transition:.2s}
+.pdots button.act{width:28px;border-radius:7px;border-color:rgba(0,0,0,.45)}
+.wallh{margin:22px 2px 10px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mini{background:var(--pc);padding:12px 12px 10px;min-height:110px;font-family:'Mali','Sarabun',sans-serif;font-size:15px;line-height:1.45;box-shadow:0 6px 12px rgba(0,0,0,.12);transform:rotate(var(--rot));border-radius:2px 2px 12px 2px;animation:pop .3s}
+.mini .mcat{font-family:'Kanit';font-size:11px;color:#475569;margin-bottom:4px}
+.mini .mrz{font-family:'Kanit';font-size:11px;color:#991b1b;margin-top:4px}
+.mini .mby{font-size:11px;color:#64748b;margin-top:4px;text-align:right}
+@media (min-width:761px){
+  .pslot{flex-basis:56%}
+  .ptrack{padding:18px 22% 26px;scroll-padding:0 22%}
+  .parrow{display:block}
+  .pnote{min-height:360px}
+}
+
 .jbar{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,#0f766e,#0e9f8e);color:#fff;padding:12px 14px calc(12px);display:flex;align-items:center;gap:10px}
 .jbar .t{flex:1;min-width:0}.jbar b{display:block;font-family:'Kanit';font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jbar small{opacity:.85;font-size:12px}
@@ -1117,46 +1159,91 @@ async function makePPT() {
 }
 
 /* ================= ผู้เข้าร่วม (มือถือ) ================= */
+const PADS = ['#fff59d', '#ffcdd2', '#bbdefb', '#c8e6c9', '#ffe0b2', '#e1bee7', '#b2ebf2', '#f8bbd0'];
 function renderJoin() {
   const s = STEP[st.step] || STEPS[0];
   const app = $('#app');
-  const keep = $('#jText') ? $('#jText').value : '';
   if (!st.me) {
     app.innerHTML = `<div class="jbar"><div class="t"><b>${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ ปีที่ 2</b><small>${esc(settings().school || '')}</small></div><span class="dot" id="live"></span></div>
-      <div class="join"><div class="jwelcome"><div class="logo">💡</div><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">ส่งความคิดจากมือถือ ขึ้นจอทันที</p></div>
+      <div class="join"><div class="jwelcome"><div class="logo">🗒️</div><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">เขียนลงโพสต์อิท แล้วแปะขึ้นจอได้ทันที</p></div>
       <div class="panel">${fld('ชื่อเล่น (ไม่บังคับ)', `<input id="jName" placeholder="เช่น ครูนนท์">`)}<label class="k" style="display:block;margin:12px 0 4px">เลือกกลุ่มของคุณ</label>
       <div class="jgroups">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button onclick="setMe(${g.no})"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px"></span> ${esc(g.name)}</button>`).join('')}</div></div></div>`;
-    renderDot();
-    return;
+    renderDot(); return;
   }
+  st.jdraft = st.jdraft || {}; st.jrzs = st.jrzs || {};
+  // เก็บข้อความที่พิมพ์ค้างไว้ก่อนวาดใหม่
+  document.querySelectorAll('.pnote textarea').forEach(t => st.jdraft[t.dataset.cat] = t.value);
+  document.querySelectorAll('.pnote select').forEach(t => st.jrzs[t.dataset.cat] = t.value);
   const mine = stepItems(s.id).filter(i => i.group_no == st.me.g);
-  const cat = s.cats.find(c => c.k === st.jcat) || s.cats[0];
-  const listHtml = mine.slice().reverse().map(i => `<div class="note" style="--gc:${GCOL[i.group_no]}"><span class="pill" style="background:#fff">${esc((s.cats.find(c => c.k === i.cat) || {}).label || '')}</span> ${esc(i.content)}${(i.meta || {}).rz ? ` <span class="rzTag">${esc(i.meta.rz)}</span>` : ''}<div class="meta">${esc(i.author || '')}</div></div>`).join('') || '<p class="mute">ยังไม่มี — เริ่มส่งความคิดแรกได้เลย</p>';
-  const sig = s.id + '|' + cat.k + '|' + st.me.g;
-  if (app.dataset.jsig === sig && $('#jList') && !render.force) { $('#jList').innerHTML = listHtml; $('#jCount').textContent = mine.length; renderDot(); return; }
+  const ci = c => Math.max(0, s.cats.findIndex(x => x.k === c));
+  const wall = mine.slice().reverse().map(i => `<div class="mini" style="--pc:${PADS[ci(i.cat) % PADS.length]};--rot:${((i.content.length % 5) - 2) * 0.8}deg"><div class="mcat">${esc((s.cats.find(c => c.k === i.cat) || {}).label || '')}</div>${esc(i.content)}${(i.meta || {}).rz ? `<div class="mrz">${esc(i.meta.rz)}</div>` : ''}<div class="mby">${esc(i.author || '')}</div></div>`).join('') || '<p class="mute" style="grid-column:1/-1">ยังไม่มีโพสต์อิท — เขียนแผ่นแรกได้เลย</p>';
+  const sig = s.id + '|' + st.me.g;
+  if (app.dataset.jsig === sig && $('#jList') && !render.force) {
+    $('#jList').innerHTML = wall; $('#jCount').textContent = mine.length;
+    s.cats.forEach(c => { const el = $(`#pc-${c.k}`); if (el) el.textContent = mine.filter(i => i.cat === c.k).length || ''; });
+    renderDot(); return;
+  }
   render.force = false; app.dataset.jsig = sig;
+  const cur = Math.min(st.jidx || 0, s.cats.length - 1);
   app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div><button onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button></div>
-  <div class="join">
-    <div class="q"><div class="qn">โจทย์</div><ol class="qs" style="margin:0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>
+  <div class="join pjoin">
+    <details class="q" ${st.jqOpen === false ? '' : 'open'} ontoggle="st.jqOpen=this.open"><summary class="qn">โจทย์ (แตะเพื่อย่อ/ขยาย)</summary><ol class="qs" style="margin:6px 0 0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</details>
     ${s.id === 's1' || s.id === 's3a' ? `<details style="margin:10px 0"><summary class="k">ดูข้อมูลปีที่ 1</summary><div style="margin-top:8px">${reviewY1(s)}</div></details>` : ''}
-    <h4 class="k" style="margin:14px 0 6px">ความคิดของ${esc(gname(st.me.g))} (<span id="jCount">${mine.length}</span>)</h4>
-    <div id="jList">${listHtml}</div>
-  </div>
-  <div class="sendbar"><div class="in">
-    <div class="chips" style="margin-bottom:6px">${s.cats.map(c => `<button class="${c.k === cat.k ? 'act' : ''}" onclick="st.jcat='${c.k}';st.jrz=$('#jRz')?$('#jRz').value:st.jrz;render()">${esc(c.label)}</button>`).join('')}</div>
-    ${cat.rz ? `<select id="jRz" style="margin-bottom:6px"><option value="">— เลือก Red Zone —</option>${rzList(cat.rz).map(r => `<option ${r === st.jrz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
-    <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="jText" class="grow" rows="2" placeholder="พิมพ์ความคิด 1 ข้อ ต่อ 1 การ์ด"></textarea><button class="pri go" onclick="jSend()" aria-label="ส่ง">➤</button></div></div></div>`;
-  $('#jText').value = keep; renderDot();
+    <div class="padhint"><span>👈 ปัดเพื่อเลือกหมวด 👉</span><span class="pcount"><b id="pnum">${cur + 1}</b> / ${s.cats.length}</span></div>
+    <div class="pwrap">
+      <button class="parrow l" onclick="padGo(-1)" aria-label="แผ่นก่อนหน้า">‹</button>
+      <div class="ptrack" id="ptrack" onscroll="padScroll()">
+        ${s.cats.map((c, i) => `<div class="pslot"><div class="pnote" style="--pc:${PADS[i % PADS.length]};--ac:${c.color}">
+          <div class="tape"></div>
+          <div class="phead"><span class="pno">${i + 1}</span><span class="plab">${esc(c.label)}</span><span class="pcnt" id="pc-${c.k}">${mine.filter(x => x.cat === c.k).length || ''}</span></div>
+          ${c.rz ? `<select data-cat="${c.k}" class="prz"><option value="">— เลือก Red Zone —</option>${rzList(c.rz).map(r => `<option ${r === st.jrzs[c.k] ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
+          <textarea data-cat="${c.k}" placeholder="เขียนความคิด 1 ข้อ ต่อ 1 แผ่น…" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();padSend('${c.k}')}">${esc(st.jdraft[c.k] || '')}</textarea>
+          <button class="pstick" onclick="padSend('${c.k}')">📌 แปะโพสต์อิท</button>
+        </div></div>`).join('')}
+      </div>
+      <button class="parrow r" onclick="padGo(1)" aria-label="แผ่นถัดไป">›</button>
+    </div>
+    <div class="pdots">${s.cats.map((c, i) => `<button class="${i === cur ? 'act' : ''}" style="--pc:${PADS[i % PADS.length]}" onclick="padGo(0,${i})" aria-label="${esc(c.label)}"></button>`).join('')}</div>
+    <h4 class="k wallh">โพสต์อิทของ${esc(gname(st.me.g))} (<span id="jCount">${mine.length}</span>)</h4>
+    <div class="wall" id="jList">${wall}</div>
+  </div>`;
+  renderDot();
+  requestAnimationFrame(() => { const t = $('#ptrack'); if (t) t.scrollLeft = cur * t.clientWidth * PSTEP(); });
+}
+const PSTEP = () => { const t = $('#ptrack'), sl = t && t.querySelector('.pslot'); return t && sl ? sl.offsetWidth / t.clientWidth : 1; };
+function padScroll() {
+  const t = $('#ptrack'); if (!t) return;
+  const w = t.querySelector('.pslot').offsetWidth;
+  const i = Math.round(t.scrollLeft / w);
+  if (i !== st.jidx) {
+    st.jidx = i; const n = $('#pnum'); if (n) n.textContent = i + 1;
+    document.querySelectorAll('.pdots button').forEach((b, k) => b.classList.toggle('act', k === i));
+  }
+}
+function padGo(d, to) {
+  const t = $('#ptrack'); if (!t) return;
+  const n = t.querySelectorAll('.pslot').length;
+  const i = Math.max(0, Math.min(n - 1, to != null ? to : (st.jidx || 0) + d));
+  t.scrollTo({ left: i * t.querySelector('.pslot').offsetWidth, behavior: 'smooth' });
+}
+async function padSend(catKey) {
+  const s = STEP[st.step]; const cat = s.cats.find(c => c.k === catKey);
+  const ta = document.querySelector(`.pnote textarea[data-cat="${catKey}"]`);
+  const sel = document.querySelector(`.pnote select[data-cat="${catKey}"]`);
+  const t = (ta.value || '').trim(); if (!t) { ta.focus(); return toast('เขียนความคิดก่อนแปะนะครับ'); }
+  const rz = sel ? sel.value : '';
+  if (cat.rz && !rz && rzList(cat.rz).length) { sel.focus(); return toast('กรุณาเลือก Red Zone'); }
+  const note = ta.closest('.pnote');
+  note.classList.add('fly');
+  try {
+    await addItem({ step: s.id, cat: cat.k, group_no: st.me.g, author: st.me.name, content: t, meta: rz ? { rz } : {} });
+    ta.value = ''; st.jdraft[catKey] = '';
+    if (navigator.vibrate) navigator.vibrate(30);
+    toast('📌 แปะแล้ว!');
+  } catch (e) { }
+  setTimeout(() => note.classList.remove('fly'), 450);
 }
 function setMe(g) { st.me = { g, name: ($('#jName') && $('#jName').value.trim()) || '' }; localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); render.force = true; render(); }
-async function jSend() {
-  const t = $('#jText').value.trim(); if (!t) return;
-  const s = STEP[st.step]; const cat = s.cats.find(c => c.k === st.jcat) || s.cats[0];
-  const rz = $('#jRz') ? $('#jRz').value : ''; st.jrz = rz;
-  if (cat.rz && !rz && rzList(cat.rz).length) return toast('กรุณาเลือก Red Zone');
-  try { $('#jText').value = ''; await addItem({ step: s.id, cat: cat.k, group_no: st.me.g, author: st.me.name, content: t, meta: rz ? { rz } : {} }); toast('ส่งแล้ว ✓'); }
-  catch (e) { $('#jText').value = t; }
-}
 
 /* ================= โหมดซ้อม ================= */
 const DEMO_NAMES = ['ครูสมใจ', 'ครูวิทยา', 'ครูกานต์', 'ผู้ปกครองสายชล', 'นักเรียนธีรศักดิ์', 'ครูยุพา'];
