@@ -212,6 +212,10 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .mrow .mn{width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;font-family:'Kanit';font-size:13px;display:flex;align-items:center;justify-content:center}
 .mrow .kind{font-family:'Kanit';font-size:11px;border-radius:6px;padding:0 6px;color:#fff}.mrow .kind.old{background:#16a34a}.mrow .kind.new{background:#2563eb}
 @media (max-width:760px){.mrow{grid-template-columns:28px 1fr}.mrow input{grid-column:1/-1}}
+.s4ref{margin-top:10px;background:#fff;border:1px dashed #94a3b8;border-radius:12px;padding:8px 12px;font-size:14px}.s4ref summary{cursor:pointer;font-family:'Kanit';color:#0f766e}.s4ref ul{margin:6px 0;padding-left:18px}
+.srzb .rzt{display:block;font-size:11px;opacity:.75;font-family:'Kanit'}
+.srzb .rznew{border-style:dashed!important}
+.s4nn{font-family:'Mali','Sarabun',sans-serif;font-size:18px;background:rgba(255,255,255,.7)}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -567,6 +571,7 @@ function rzList(kind) {
   if (kind === 'y2') { const a = L(R('redzones_y2').items).map(r => r.name); if (a.length) return a; }
   const rv = L(y1().redzones_revised).map(r => r.name);
   if (kind === 'y1') { const o = L(y1().redzones).map(r => r.name); if (o.length) return o; }
+  if (kind === 's4') { const base = rv.length ? rv : L(y1().redzones).map(r => r.name); const nn = stepItems('s4').filter(i => i.cat === 'new').map(i => String(i.content).trim()).filter(Boolean); return Array.from(new Set([...base, ...nn])); }
   if (kind === 'any') return Array.from(new Set([...rv, ...L(R('redzones_y2').items).map(r => r.name)]));
   return rv.length ? rv : L(y1().redzones).map(r => r.name);
 }
@@ -652,8 +657,13 @@ function compose(sid) {
     }
     case 's4': {
       const rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones);
-      const items = rv.map(r => ({ name: r.name, type: byRz('extend', r.name).length ? 'ต่อยอด' : 'คงเดิม', kpis: [...byRz('kpi', r.name), ...(byRz('kpi', r.name).length ? [] : L(r.kpis))], note: byRz('extend', r.name).join(' / ') }));
-      by('new').forEach(n => items.push({ name: n, type: 'ใหม่', kpis: byRz('kpi', n) }));
+      const u = a => uniqBy(a, x => x);
+      const items = rv.map(r => ({ name: r.name, from: r.from || '', type: byRz('extend', r.name).length || byRz('kpi', r.name).length ? 'ต่อยอด' : 'คงเดิม', kpis: [...L(r.kpis), ...u(byRz('kpi', r.name))], note: u(byRz('extend', r.name)).join(' / ') }));
+      u(by('new').map(x => String(x).trim())).filter(n => !items.some(i => i.name === n)).forEach(n => items.push({ name: n, type: 'ใหม่', kpis: u(byRz('kpi', n)), note: u(byRz('extend', n)).join(' / ') }));
+      // เรียงเลข KPI: ข้อความที่ยังไม่มีเลข → KPI 1.n.m (n = ลำดับ Red Zone)
+      items.forEach((it, i) => { const n = i + 1; let m = 0; const hasHead = it.kpis.some(k => /^KPI\s*\d+\.\d+(?!\.)\b/.test(k));
+        it.kpis = it.kpis.map(k => { k = String(k); if (/^KPI\s*\d/.test(k)) { const mm = k.match(/^KPI\s*\d+\.\d+\.(\d+)/); if (mm) m = Math.max(m, +mm[1]); return k; } m++; return `KPI 1.${n}.${m} ${k}`; });
+        if (!hasHead && it.type === 'ใหม่') it.kpis.unshift(`KPI 1.${n} นักเรียน${it.name.replace(/^ขาด/, 'มี')}`); });
       return { items };
     }
     case 's5': {
@@ -682,7 +692,7 @@ const SCHEMA = {
   iceberg_y2: '{"phenomenon":{"asis":["..."],"tobe":["..."]},"pattern":{"asis":[],"tobe":[]},"structure":{"asis":[],"tobe":[]},"values":{"asis":[],"tobe":[]}}',
   vision_y2: '{"text":"..."}',
   redzone_review: '{"items":[{"redzone":"...","status":"บรรลุ|บรรลุบางส่วน|ยังไม่บรรลุ","quant":"...","qual":"...","gap":"..."}]}',
-  redzones_y2: '{"items":[{"name":"...","type":"คงเดิม|ต่อยอด|ใหม่","kpis":["KPI 1.1 นักเรียน...","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}]}',
+  redzones_y2: '{"items":[{"name":"ขาด...","type":"คงเดิม|ต่อยอด|ใหม่","from":"ชื่อ Red Zone ปลายน้ำที่ต่อยอดมา (ถ้าเป็นข้อใหม่ใส่ \\"\\")","reason":"ที่มาจากภูเขาน้ำแข็ง/Vision/ผลการเปลี่ยนแปลง (สั้น)","kpis":["KPI 1.1 นักเรียน... (เชิงคุณภาพ ไม่มีตัวเลข)","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน... (วัดได้)","KPI 1.1.2 ..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}]}',
   plan_y2: '{"items":[{"redzone":"...","kpis":["..."],"activities":[{"text":"...","existing":true}],"quality":["กิจกรรม...: ระดับ 3 ..."],"measure":["..."]}]}',
   roles_y2: '{"items":[{"redzone":"...","teacher_ability":["..."],"teacher_gap":["..."],"admin":["..."],"parent":["..."]}],"summary":{"teacher":["..."],"admin":["..."],"parent":["..."]}}',
   timeline_y2: '{"rows":[{"redzone":"...","activity":"...","months":[11,12,1]}]}  (เดือนใช้เลข 11=พ.ย. 12=ธ.ค. 1=ม.ค. … 7=ก.ค.)',
@@ -708,12 +718,20 @@ const MP = {
 - ยาว 80–130 คำ ภาษาทางการ อ่านแล้วเห็นภาพ ไม่ใช้คำฟุ่มเฟือย
 - นำการ์ดในหมวดนักเรียน/ครู/ผู้บริหาร/ผู้ปกครองที่ผู้เข้าร่วมเขียนมาเป็นฐาน
 - เสนอ Vision สำรองอีก 1 แบบไว้ในส่วนสรุป (ไม่ต้องใส่ใน JSON)` },
-  s4: { title: 'กำหนด Red Zone, KRA และ KPI ปีที่ 2', why: 'ต้องตัดสินใจว่า Red Zone ใดคงเดิม/ต่อยอด/เพิ่มใหม่ และเขียน KPI ให้วัดได้จริง',
-    task: `1) พิจารณาผลการเปลี่ยนแปลงจาก DE ปลายน้ำ: Red Zone ที่บรรลุแล้วให้ "ต่อยอด" (ยกระดับพฤติกรรม/เพิ่มค่าเป้าหมาย) ที่ยังไม่บรรลุให้ "คงเดิม" พร้อมปรับวิธีวัด และพิจารณาข้อเสนอ Red Zone ใหม่ (รวมทั้งหมดไม่เกิน 4 ประเด็น)
-2) KPI นักเรียนใช้รูปแบบเดียวกับปีที่ 1: KPI หลัก "KPI 1.1 นักเรียน…" และ KPI ย่อย "KPI 1.1.1 ร้อยละ … ของนักเรียน (กลุ่มเป้าหมาย) … (พฤติกรรมที่วัดได้) … (ช่วงเวลา/ความถี่)" Red Zone ละ 2–4 KPI ย่อย
-3) ตรวจทุก KPI ตามหลัก SMART ค่าเป้าหมายต้องสมเหตุสมผลกับตัวเลขฐานเดิม (เช่น เดิมได้ร้อยละ 94 ไม่ควรตั้ง 80)
-4) เขียน KRA ผู้เกี่ยวข้อง: ครู (KPI 2.x) ผู้บริหาร (KPI 3.x) ผู้ปกครองและชุมชน (KPI 4.x) ที่สนับสนุน Red Zone โดยตรง กลุ่มละ 1–3 KPI
-5) ในส่วนสรุป ให้อธิบายเหตุผลการเลือก Red Zone แต่ละข้อสั้น ๆ` },
+  s4: { title: 'กำหนด Red Zone และ KPI ปีที่ 2 (ต่อยอดจากปลายน้ำ + ภูเขาน้ำแข็ง + Vision)', why: 'ต้องผนวก Red Zone ที่ร่างไว้ตอน DE ปลายน้ำ กับสิ่งที่สกัดได้จากภูเขาน้ำแข็งและ Vision แล้วเขียน KPI 2 ระดับให้ถูกรูปแบบ',
+    task: `ขั้นที่ 1 — ตั้งต้นรายการ "ต่อยอด/ปรับ Red Zone เดิม"
+- ใช้ Red Zone ที่ปรับหลัง DE ปลายน้ำ (redzones_revised) ทุกข้อเป็นรายการตั้งต้น ตามลำดับเดิม
+- ตัดสินแต่ละข้อจากผลการเปลี่ยนแปลง (DE ปลายน้ำ / Step 3.2) และการ์ดผู้เข้าร่วม: บรรลุแล้ว → "ต่อยอด" (ยกระดับพฤติกรรม/ค่าเป้าหมาย) · ยังไม่บรรลุ → "คงเดิม" (ปรับวิธีวัดได้)
+ขั้นที่ 2 — สกัดจากภูเขาน้ำแข็งปีที่ 2 (สิ่งที่อยากให้เกิด) และ Vision 1 ปี
+- หาพฤติกรรมนักเรียนที่ Vision/ภูเขาน้ำแข็งต้องการ แต่ยังไม่มี Red Zone ใดรองรับ → เสนอเป็น Red Zone "ใหม่" (เขียนชื่อแบบปัญหา "ขาด…/ติด…") พร้อม reason ว่ามาจากชั้นใด/ข้อความใด
+- รวม Red Zone ใหม่ที่ผู้เข้าร่วมเสนอ (การ์ด "เสนอ Red Zone ใหม่") ถ้าซ้ำ/ใกล้เคียงกันให้รวมเป็นข้อเดียว ไม่ควรเกิน 4–5 Red Zone รวม
+ขั้นที่ 3 — เขียน KPI นักเรียน 2 ระดับ (เรียงเลขตามลำดับ Red Zone: Red Zone ที่ n ใช้ 1.n)
+- KPI ระดับ 2 หลัก "KPI 1.n นักเรียน…" = ภาพพฤติกรรมที่อยากเห็น เขียนเชิงคุณภาพ **ใช้ถ้อยคำจาก Vision** ไม่มีตัวเลข · Red Zone ละ 1 ข้อ
+- KPI ระดับ 3 หลัก "KPI 1.n.m **ร้อยละ …** ของนักเรียน (กลุ่มเป้าหมาย) … (พฤติกรรมที่วัดได้) … (ช่วงเวลา)" = ต้องมี**ร้อยละ** หรือ**จำนวน/ความถี่ที่นับได้** (เช่น ลดลงร้อยละ 50, อย่างน้อย 1 ชิ้นต่อเดือน) · Red Zone ละ 2–4 ข้อ
+- ค่าเป้าหมายต้องสมเหตุสมผลกับฐานเดิม (เช่น เดิมได้ร้อยละ 94 ไม่ควรตั้ง 80) ถ้าเป็นข้อเสนอของ AI ที่ไม่มีในการ์ด ให้ต่อท้ายว่า (ข้อเสนอ AI)
+- เรียงในอาร์เรย์ kpis: ข้อ 2 หลักก่อน ตามด้วยข้อ 3 หลักของมัน
+ขั้นที่ 4 — KRA ผู้เกี่ยวข้อง: ครู (KPI 2.x) ผู้บริหาร (KPI 3.x) ผู้ปกครองและชุมชน (KPI 4.x) กลุ่มละ 1–3 KPI ที่สนับสนุน Red Zone โดยตรง
+ในส่วนสรุป: บอกว่า Red Zone ใดต่อยอด/คงเดิม/ใหม่ เพราะอะไร (1 บรรทัดต่อข้อ)` },
   s5: { title: 'ออกแบบแผนกิจกรรมและเครื่องมือวัด', why: 'ต้องจับคู่กิจกรรมกับ KPI วิเคราะห์คุณภาพกิจกรรมเดิม และหาเครื่องมือวัดที่ใช้ได้จริง',
     task: `แยกตาม Red Zone ปีที่ 2:
 1) กิจกรรม: ระบุว่าทำอยู่แล้ว (existing:true) หรือใหม่ รวมกิจกรรมที่ซ้ำ ตัดกิจกรรมที่ไม่ส่งผลต่อ KPI และเขียนชื่อกิจกรรมให้เห็นวิธีทำ (ใคร ทำอะไร บ่อยแค่ไหน)
@@ -745,7 +763,8 @@ function ctxBlock(sid) {
   if (['s4', 's5'].includes(sid)) out.push('- ผลการเปลี่ยนแปลงของนักเรียน (DE ปลายน้ำ): ' + j(y.changes), '- KRA อื่นปีที่ 1: ' + j(y.kra_other));
   if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
-  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'vision_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'] }[sid] || [];
+  if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
+  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'] }[sid] || [];
   const got = prior.filter(k => st.results[k]);
   if (got.length) { out.push('\n## ผลที่ทีมยืนยันแล้วในขั้นก่อนหน้า'); got.forEach(k => out.push(`- ${k}: ` + j(st.results[k]))); }
   return out.join('\n');
@@ -1332,7 +1351,7 @@ function editorHtml(key, d) {
     case 'iceberg_y2': return `<p class="small mute">หนึ่งบรรทัด = หนึ่งข้อ</p>` + LAYERS.map(([k, l]) => `<fieldset class="fset"><legend>${l}</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('สิ่งที่เป็นอยู่', ta(k + '.asis', lines((d[k] || {}).asis)))}</div><div class="grow">${fld('สิ่งที่อยากให้เกิด', ta(k + '.tobe', lines((d[k] || {}).tobe)))}</div></div></fieldset>`).join('');
     case 'vision_y2': return fld('Vision 1 ปี', ta('text', d.text || '', 8));
     case 'redzone_review': return items(r => `<div class="row"><div class="grow">${fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`)}</div><div>${fld('สถานะ', `<select data-f="status">${['', 'บรรลุ', 'บรรลุบางส่วน', 'ยังไม่บรรลุ'].map(o => `<option ${o === r.status ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('เชิงปริมาณ', ta('quant', r.quant, 2)) + fld('เชิงคุณภาพ', ta('qual', r.qual, 2)) + fld('สิ่งที่ยังไปไม่ถึง', ta('gap', r.gap, 2)), { redzone: '', status: '', quant: '', qual: '', gap: '' });
-    case 'redzones_y2': return items(r => `<div class="row"><div class="grow">${fld('ชื่อ Red Zone', `<input data-f="name" value="${esc(r.name)}">`)}</div><div>${fld('ประเภท', `<select data-f="type">${['คงเดิม', 'ต่อยอด', 'ใหม่'].map(o => `<option ${o === r.type ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('KPI (บรรทัดละข้อ)', ta('kpis', lines(r.kpis), 4)) + fld('หมายเหตุ/แนวทางต่อยอด', ta('note', r.note || '', 2)), { name: '', type: 'ใหม่', kpis: [] })
+    case 'redzones_y2': return items(r => `<div class="row"><div class="grow">${fld('ชื่อ Red Zone', `<input data-f="name" value="${esc(r.name)}">`)}</div><div>${fld('ประเภท', `<select data-f="type">${['คงเดิม', 'ต่อยอด', 'ใหม่'].map(o => `<option ${o === r.type ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('KPI (บรรทัดละข้อ · KPI 1.n = เชิงคุณภาพจาก Vision · KPI 1.n.m = มีร้อยละ/จำนวนนับได้)', ta('kpis', lines(r.kpis), 6)) + fld('ที่มา/เหตุผล (ภูเขาน้ำแข็ง/Vision)', ta('reason', r.reason || '', 2)) + fld('หมายเหตุ/แนวทางต่อยอด', ta('note', r.note || '', 2)) + `<input type="hidden" data-f="from" value="${esc(r.from || '')}">`, { name: '', type: 'ใหม่', kpis: [] })
       + `<fieldset class="fset"><legend>KRA ผู้เกี่ยวข้อง (KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน) — บรรทัดละ 1 KPI</legend>${['ครู', 'ผู้บริหาร', 'ผู้ปกครองและชุมชน'].map(k => fld('KRA ' + k, ta('kra.' + k, lines((L(d.kra_other).find(x => x.kra === k) || {}).kpis), 3))).join('')}</fieldset>`;
     case 'plan_y2': return `<p class="small mute">กิจกรรม: ขึ้นต้นบรรทัดด้วย * = กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</p>` + items(p => fld('Red Zone', `<input data-f="redzone" value="${esc(p.redzone)}">`) + fld('KPI', ta('kpis', lines(p.kpis), 3)) + fld('กิจกรรม', ta('activities', L(p.activities).map(a => (a.existing ? '* ' : '') + T(a)).join('\n'), 5)) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('วิเคราะห์คุณภาพกิจกรรมเดิม', ta('quality', lines(p.quality), 4))}</div><div class="grow">${fld('การวัดประเมินผล/เครื่องมือ', ta('measure', lines(p.measure), 4))}</div></div>`, { redzone: '', kpis: [], activities: [], quality: [], measure: [] });
     case 'roles_y2': return items(r => fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('ความรู้ความสามารถของครู', ta('teacher_ability', lines(r.teacher_ability), 4))}</div><div class="grow">${fld('Gap ครู', ta('teacher_gap', lines(r.teacher_gap), 4))}</div></div><div class="row" style="align-items:flex-start"><div class="grow">${fld('ผู้บริหาร/ฝ่ายวิชาการ', ta('admin', lines(r.admin), 4))}</div><div class="grow">${fld('ผู้ปกครอง/ชุมชน', ta('parent', lines(r.parent), 4))}</div></div>`, { redzone: '', teacher_ability: [], teacher_gap: [], admin: [], parent: [] })
@@ -1355,7 +1374,7 @@ function readEditor(key, ed) {
   if (key === 'vision_y2') d.text = get(ed, 'text').trim();
   const fs = Array.from(ed.querySelectorAll('fieldset[data-i]'));
   if (key === 'redzone_review') d.items = fs.map(f => ({ redzone: get(f, 'redzone'), status: get(f, 'status'), quant: get(f, 'quant'), qual: get(f, 'qual'), gap: get(f, 'gap') }));
-  if (key === 'redzones_y2') { d.items = fs.map(f => ({ name: get(f, 'name'), type: get(f, 'type'), kpis: toList(get(f, 'kpis')), note: get(f, 'note') })); d.kra_other = ['ครู', 'ผู้บริหาร', 'ผู้ปกครองและชุมชน'].map(k => ({ kra: k, kpis: toList(get(ed, 'kra.' + k)) })).filter(k => k.kpis.length); }
+  if (key === 'redzones_y2') { d.items = fs.map(f => ({ name: get(f, 'name'), type: get(f, 'type'), from: get(f, 'from'), reason: get(f, 'reason'), kpis: toList(get(f, 'kpis')), note: get(f, 'note') })); d.kra_other = ['ครู', 'ผู้บริหาร', 'ผู้ปกครองและชุมชน'].map(k => ({ kra: k, kpis: toList(get(ed, 'kra.' + k)) })).filter(k => k.kpis.length); }
   if (key === 'plan_y2') d.items = fs.map(f => ({ redzone: get(f, 'redzone'), kpis: toList(get(f, 'kpis')), activities: toList(get(f, 'activities')).map(t => ({ text: t.replace(/^\*\s*/, ''), existing: /^\*/.test(t) })), quality: toList(get(f, 'quality')), measure: toList(get(f, 'measure')) }));
   if (key === 'roles_y2') { d.items = fs.map(f => ({ redzone: get(f, 'redzone'), teacher_ability: toList(get(f, 'teacher_ability')), teacher_gap: toList(get(f, 'teacher_gap')), admin: toList(get(f, 'admin')), parent: toList(get(f, 'parent')) })); d.summary = { teacher: toList(get(ed, 's.teacher')), admin: toList(get(ed, 's.admin')), parent: toList(get(ed, 's.parent')) }; }
   if (key === 'timeline_y2') d.rows = L(d.rows);
@@ -1490,19 +1509,25 @@ async function makePPT() {
 /* ================= ผู้เข้าร่วม (มือถือ) ================= */
 const PADS = ['#fff59d', '#ffcdd2', '#bbdefb', '#c8e6c9', '#ffe0b2', '#e1bee7', '#b2ebf2', '#f8bbd0'];
 // Red Zone ระดับขั้นตอน: ขั้นที่ทุกหมวดต้องระบุ Red Zone (3.1, 3.2, 5, 6) ให้เลือก Red Zone ก่อน แล้วทุกแผ่นผูกกับ Red Zone นั้น
-const stepRzKind = s => (s.cats.length && s.cats.every(c => c.rz && c.rz !== 'any' && !c.tl)) ? s.cats[0].rz : null;
+const stepRzKind = s => s.id === 's4' ? 's4' : (s.cats.length && s.cats.every(c => c.rz && c.rz !== 'any' && !c.tl)) ? s.cats[0].rz : null;
 const RZC = ['#dc2626', '#2563eb', '#16a34a', '#9333ea', '#ea580c', '#0891b2'];
 function joinPads(s) {
   if (s.id === 's7') {
     const cat = s.cats.find(c => c.tl);
     return tlActs().map((a, i) => ({ key: 'tl' + i, cat, label: a.activity, rz: a.redzone, act: a.activity }));
   }
+  if (s.id === 's4') {
+    const c = k => s.cats.find(x => x.k === k);
+    if (st.jsrz.s4 === '__new') return [{ key: 'new', cat: c('new'), label: 'เสนอ Red Zone ใหม่' }];
+    const isNew = !rzList('rev').includes(st.jsrz.s4);
+    return [{ key: 'extend', cat: c('extend'), label: isNew ? 'เหตุผล/ที่มาของ Red Zone นี้ (จากภูเขาน้ำแข็ง/Vision)' : 'ต่อยอด/ปรับ Red Zone นี้อย่างไร' }, { key: 'kpi', cat: c('kpi'), label: 'KPI ที่เสนอ (มีตัวเลขวัดได้)' }];
+  }
   if (s.id === 's5') return s.cats.filter(c => c.k !== 'measure').map(c => ({ key: c.k, cat: c, label: c.k === 'quality' ? 'วิเคราะห์ระดับคุณภาพกิจกรรมเดิม' : c.label }));
   return s.cats.map(c => ({ key: c.k, cat: c, label: c.label }));
 }
 // ---------- Step 5: รายการมีเลขข้อ / ระดับคุณภาพ / เครื่องมือวัด ----------
 const QLV = ['ยังไม่เห็นการเปลี่ยนแปลงที่ชัดเจน', 'ครูเริ่มปรับการสอน ผลต่อเด็กยังน้อย', 'เด็กบางส่วนดีขึ้น โรงเรียนเริ่มนำไปใช้', 'เด็กส่วนใหญ่บรรลุ มีระบบสนับสนุนชัดเจน', 'บรรลุเป้าหมาย ต่อเนื่องและยั่งยืน'];
-const s5k = (k) => (st.jsrz.s5 || '') + '|' + k;
+const s5k = (k) => (st.jsrz[st.step] || '') + '|' + k;
 function s5Acts() {
   const rz = st.jsrz.s5 || ''; const out = [];
   const mine = stepItems('s5').filter(i => i.group_no == st.me.g && (i.meta || {}).rz === rz);
@@ -1514,7 +1539,7 @@ function s5Acts() {
 }
 function nlHtml(k) {
   const a = st.jl[s5k(k)] = (st.jl[s5k(k)] && st.jl[s5k(k)].length ? st.jl[s5k(k)] : ['']);
-  return `<div class="nlist" data-k="${k}" data-cat="${k}">${a.map((t, i) => `<div class="nl"><span class="num">${i + 1}.</span><input value="${esc(t)}" placeholder="${i === 0 ? 'พิมพ์กิจกรรม แล้วกด Enter เพื่อขึ้นข้อใหม่' : 'กิจกรรมข้อถัดไป…'}" oninput="nlIn('${k}',${i},this.value)" onkeydown="nlKey(event,'${k}',${i})" onpaste="nlPaste(event,'${k}',${i})"></div>`).join('')}</div>`;
+  return `<div class="nlist" data-k="${k}" data-cat="${k}">${a.map((t, i) => `<div class="nl"><span class="num">${i + 1}.</span><input value="${esc(t)}" placeholder="${i === 0 ? (k === 'kpi' ? 'พิมพ์ KPI 1 ข้อ แล้วกด Enter เพื่อขึ้นข้อใหม่' : 'พิมพ์กิจกรรม แล้วกด Enter เพื่อขึ้นข้อใหม่') : (k === 'kpi' ? 'KPI ข้อถัดไป…' : 'กิจกรรมข้อถัดไป…')}" oninput="nlIn('${k}',${i},this.value)" onkeydown="nlKey(event,'${k}',${i})" onpaste="nlPaste(event,'${k}',${i})"></div>`).join('')}</div>`;
 }
 function nlRedraw(k, focus) { const el = document.querySelector(`.nlist[data-k="${k}"]`); if (!el) return; el.outerHTML = nlHtml(k); if (focus != null) { const ins = document.querySelectorAll(`.nlist[data-k="${k}"] input`); const f = ins[Math.min(focus, ins.length - 1)]; if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } } }
 function nlIn(k, i, v) { st.jl[s5k(k)][i] = v; presenceTyping(k); clearTimeout(nlIn.h); nlIn.h = setTimeout(() => s5Refresh(), 400); }
@@ -1580,7 +1605,7 @@ function renderJoin() {
   const tlMS = DEPPTX.monthsOf(R('timeline_y2').range);
   const rzKind = stepRzKind(s);
   const rzs = rzKind ? rzList(rzKind) : [];
-  const srz = rzKind ? (st.jsrz[s.id] && rzs.includes(st.jsrz[s.id]) ? st.jsrz[s.id] : '') : '';
+  const srz = rzKind ? (st.jsrz[s.id] && (rzs.includes(st.jsrz[s.id]) || (s.id === 's4' && st.jsrz[s.id] === '__new')) ? st.jsrz[s.id] : '') : '';
   const pads = joinPads(s); st.jpads = pads;
   const mine = stepItems(s.id).filter(i => i.group_no == st.me.g);
   const ci = c => Math.max(0, s.cats.findIndex(x => x.k === c));
@@ -1601,21 +1626,25 @@ function renderJoin() {
   // ช่วงเวลาที่ตัวเองเคยเสนอไว้ (Step 7) ใช้เป็นค่าเริ่มต้น
   if (s.id === 's7') pads.forEach(p => { if (!st.jmon[p.key]) { const last = mine.filter(i => (i.meta || {}).act === p.act && (i.meta || {}).rz === p.rz).pop(); st.jmon[p.key] = last ? L(last.meta.months).map(Number) : []; } });
   const locked = rzKind && !srz;
-  const rzIdx = rzs.indexOf(srz);
+  const rzIdx = Math.max(0, rzs.indexOf(srz));
+  const srzLabel = srz === '__new' ? '➕ Red Zone ใหม่' : srz;
   const padHtml = (p, i) => {
     const c = p.cat, k = p.key;
     const mineN = s.id === 's7' ? mine.filter(x => (x.meta || {}).act === p.act).length : mine.filter(x => x.cat === c.k && (!rzKind || (x.meta || {}).rz === srz)).length;
     return `<div class="pslot"><div class="pnote ${locked ? 'locked' : ''}" style="--pc:${PADS[(s.id === 's7' ? rzList('tl').indexOf(p.rz) : i) % PADS.length]};--ac:${s.id === 's7' ? '#ea580c' : c.color}">
       <div class="tape"></div>
-      ${s.id === 's7' ? `<div class="prz7">📍 ${esc(p.rz)}</div>` : rzKind && srz ? `<div class="prz7" style="background:${RZC[rzIdx % RZC.length]}">📍 ${esc(srz)}</div>` : ''}
+      ${s.id === 's7' ? `<div class="prz7">📍 ${esc(p.rz)}</div>` : rzKind && srz ? `<div class="prz7" style="background:${srz === '__new' ? '#475569' : RZC[rzIdx % RZC.length]}">📍 ${esc(srzLabel)}</div>` : ''}
       <div class="phead"><span class="pno">${i + 1}</span><span class="plab">${esc(p.label)}</span><span class="pcnt">${mineN || ''}</span></div>
-      ${s.id === 's5' && !locked && (c.k === 'act_old' || c.k === 'act_new') ? nlHtml(c.k)
+      ${s.id === 's4' && !locked && c.k === 'kpi' ? `<div class="plbl">1 บรรทัด = 1 KPI ใส่ร้อยละ/จำนวนครั้งที่นับได้ (ผู้ดำเนินการจะเรียงเลข KPI ให้)</div>` + nlHtml('kpi')
+        : s.id === 's4' && !locked && c.k === 'new' ? `<div class="plbl">ชื่อ Red Zone ใหม่ (ปัญหาของนักเรียน)</div><input id="s4newName" class="s4nn" placeholder="เช่น ขาดความรู้ทางการเงิน" value="${esc(st.jdraft.s4new || '')}" oninput="st.jdraft.s4new=this.value;presenceTyping('new')">
+          <div class="plbl" style="margin-top:8px">ที่มา/เหตุผล (เชื่อมกับภูเขาน้ำแข็งหรือ Vision)</div><textarea data-cat="new" oninput="presenceTyping('new')" placeholder="เช่น ภูเขาน้ำแข็งชั้นปรากฏการณ์: นักเรียนติดหนี้ร้านค้า…">${esc(st.jdraft['s4:new'] || '')}</textarea>`
+        : s.id === 's5' && !locked && (c.k === 'act_old' || c.k === 'act_new') ? nlHtml(c.k)
         : s.id === 's5' && !locked && c.k === 'quality' ? `<div class="plbl">เลือกระดับให้กิจกรรมเดิมแต่ละข้อ (จากแผ่นที่ 1)</div><div id="p3body" class="p3" data-cat="quality">${qualHtml()}</div>`
         : s.id === 's7' ? `<div class="plbl">🗓 เสนอช่วงเวลาดำเนินกิจกรรม (แตะเลือกได้หลายเดือน)</div><div class="monpick" data-cat="${k}">${tlMS.map(m => `<button class="${L(st.jmon[k]).includes(m.m) ? 'act' : ''}" onclick="padMon('${k}',${m.m},this)">${m.label}</button>`).join('')}</div>`
         : `${c.rz && !rzKind ? `<select data-cat="${k}" class="prz"><option value="">— เลือก Red Zone —</option>${rzList(c.rz).map(r => `<option ${r === st.jrzs[k] ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
         <textarea data-cat="${k}" oninput="presenceTyping('${c.k}')" ${locked ? 'disabled' : ''} placeholder="${locked ? 'เลือก Red Zone ด้านบนก่อน' : 'เขียนความคิด 1 ข้อ ต่อ 1 แผ่น…'}" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();padSend('${k}')}">${esc(st.jdraft[s.id + ':' + k] || '')}</textarea>`}
       ${st.me.name ? `<label class="pname"><input type="checkbox" ${st.jshow ? 'checked' : ''} onchange="setJShow(this.checked)"> 👤 แสดงชื่อ “${esc(st.me.name)}” บนโพสต์อิท</label>` : ''}
-      <button class="pstick" ${locked ? 'disabled' : ''} onclick="padSend('${k}')">${s.id === 's7' ? '📌 แปะช่วงเวลา' : s.id === 's5' && c.k === 'quality' ? '📌 แปะระดับคุณภาพ' : s.id === 's5' ? '📌 แปะทุกข้อ' : '📌 แปะโพสต์อิท'}</button>
+      <button class="pstick" ${locked ? 'disabled' : ''} onclick="padSend('${k}')">${s.id === 's7' ? '📌 แปะช่วงเวลา' : s.id === 's4' && c.k === 'kpi' ? '📌 แปะทุกข้อ' : s.id === 's4' && c.k === 'new' ? '➕ เสนอ Red Zone นี้' : s.id === 's5' && c.k === 'quality' ? '📌 แปะระดับคุณภาพ' : s.id === 's5' ? '📌 แปะทุกข้อ' : '📌 แปะโพสต์อิท'}</button>
       ${locked ? '<div class="plock">👆 เลือก Red Zone ด้านบนก่อนเขียน</div>' : ''}
     </div></div>`;
   };
@@ -1623,7 +1652,7 @@ function renderJoin() {
   <div class="join pjoin">
     <details class="q" ${st.jqOpen === false ? '' : 'open'} ontoggle="st.jqOpen=this.open"><summary class="qn">โจทย์ (แตะเพื่อย่อ/ขยาย)</summary><ol class="qs" style="margin:6px 0 0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</details>
     ${s.id === 's1' || s.id === 's3a' ? `<details style="margin:10px 0"><summary class="k">ดูข้อมูลปีที่ 1</summary><div style="margin-top:8px">${reviewY1(s)}</div></details>` : ''}
-    ${rzKind ? `<div class="srz"><div class="srzh">📍 ขั้นที่ 1: เลือก Red Zone ที่กลุ่มกำลังคิด</div><div class="srzb">${rzs.map((r, k) => `<button class="${r === srz ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setStepRz('${s.id}',${k})"><span class="n">${k + 1}</span>${esc(r)}</button>`).join('')}</div>${srz ? `<div class="srzh" style="margin-top:8px">✏️ ขั้นที่ 2: เขียนลงโพสต์อิทของ Red Zone นี้ (ปัดเลือกหมวด)</div>` : ''}</div>` : ''}
+    ${rzKind ? `<div class="srz"><div class="srzh">📍 ขั้นที่ 1: เลือก Red Zone ที่กลุ่มกำลังคิด</div><div class="srzb">${rzs.map((r, k) => `<button class="${r === srz ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setStepRz('${s.id}',${k})"><span class="n">${k + 1}</span>${esc(r)}${s.id === 's4' ? `<small class="rzt">${rzList('rev').includes(r) ? 'ต่อยอด/ปรับ' : 'ใหม่'}</small>` : ''}</button>`).join('')}${s.id === 's4' ? `<button class="${srz === '__new' ? 'act' : ''} rznew" style="--rc:#475569" onclick="st.jsrz.s4='__new';render.force=true;render()"><span class="n">+</span>เสนอ Red Zone ใหม่</button>` : ''}</div>${s.id === 's4' && srz && srz !== '__new' ? s4RefKpi(srz) : ''}${srz ? `<div class="srzh" style="margin-top:8px">✏️ ขั้นที่ 2: เขียนลงโพสต์อิทของ Red Zone นี้ (ปัดเลือกหมวด)</div>` : ''}</div>` : ''}
     ${s.id === 's7' ? `<div class="srz"><div class="srzh">🗓 กิจกรรมทั้งหมดมาจากแผน Step 5 — เลือกเฉพาะช่วงเวลา แล้วกดแปะ (แก้ไขได้ แปะใหม่จะใช้ค่าล่าสุด)</div></div>` : ''}
     ${!pads.length ? `<div class="panel mute">${s.id === 's7' ? 'ยังไม่มีกิจกรรมจากแผน Step 5 — รอผู้ดำเนินการสรุปแผนก่อน' : 'ไม่มีหมวด'}</div>` : `
     <div class="padhint ${pads.length < 2 ? 'hidden' : ''}"><span>👈 ปัดเพื่อเลือก${s.id === 's7' ? 'กิจกรรม' : 'หมวด'} 👉</span><span class="pcount"><b id="pnum">${cur + 1}</b> / ${pads.length}</span></div>
@@ -1642,6 +1671,11 @@ function renderJoin() {
   </div>`;
   renderDot();
   requestAnimationFrame(() => { const t = $('#ptrack'); if (t) t.scrollLeft = cur * t.clientWidth * PSTEP(); });
+}
+function s4RefKpi(n) {
+  const r = L(y1().redzones_revised).find(x => x.name === n);
+  const mine = stepItems('s4').filter(i => (i.meta || {}).rz === n && i.cat === 'kpi');
+  return `<details class="s4ref" open><summary>📋 KPI ของ Red Zone นี้ ${r ? '(ร่างจาก DE ปลายน้ำ)' : ''} — ใช้เป็นฐานต่อยอด</summary>${r ? `<ul>${L(r.kpis).map(k => `<li>${rich(k)}</li>`).join('')}</ul>` : ''}${r && r.from ? `<div class="small mute">ปรับจาก Red Zone เดิม: ${esc(r.from)}</div>` : ''}${mine.length ? `<div class="small" style="margin-top:4px"><b>KPI ที่ทุกกลุ่มเสนอแล้ว (${mine.length})</b></div><ul>${mine.map(i => `<li>${esc(i.content)} <small class="mute">· ${esc(gname(i.group_no))}</small></li>`).join('')}</ul>` : ''}</details>`;
 }
 function setStepRz(sid, k) { const s = STEP[sid]; st.jsrz[sid] = rzList(stepRzKind(s))[k]; if (navigator.vibrate) navigator.vibrate(15); render.force = true; render(); }
 const PSTEP = () => { const t = $('#ptrack'), sl = t && t.querySelector('.pslot'); return t && sl ? sl.offsetWidth / t.clientWidth : 1; };
@@ -1666,6 +1700,24 @@ async function padSend(key) {
   const meta = {}; if (!st.jshow) meta.anon = true; meta.cid = CID;
   let content;
   const note = document.querySelector(`.pnote [data-cat="${key}"]`)?.closest('.pnote') || document.querySelector('.pnote');
+  if (s.id === 's4' && (key === 'new' || key === 'kpi')) {
+    if (key === 'new') {
+      const name = ($('#s4newName') && $('#s4newName').value || '').trim(); if (!name) { $('#s4newName').focus(); return toast('ใส่ชื่อ Red Zone ใหม่ก่อน'); }
+      if (rzList('s4').includes(name)) { st.jsrz.s4 = name; render.force = true; render(); return toast('มี Red Zone นี้แล้ว — เลือกให้แล้ว เพิ่ม KPI ได้เลย'); }
+      const ta = document.querySelector('.pnote textarea[data-cat="new"]'); const reason = (ta && ta.value || '').trim();
+      try {
+        await addItems([{ step: 's4', cat: 'new', group_no: st.me.g, author: st.me.name, content: name, meta: Object.assign({}, meta, { rz: name }) }, ...(reason ? [{ step: 's4', cat: 'extend', group_no: st.me.g, author: st.me.name, content: reason, meta: Object.assign({}, meta, { rz: name }) }] : [])]);
+        st.jdraft.s4new = ''; st.jdraft['s4:new'] = ''; st.jsrz.s4 = name; st.jidx = 1; render.force = true; render();
+        toast('➕ เสนอ Red Zone ใหม่แล้ว — ใส่ KPI ต่อได้เลย');
+      } catch (e) { }
+      return;
+    }
+    const rz = st.jsrz.s4; const rows = L(st.jl[s5k('kpi')]).map(t => String(t).trim()).filter(Boolean);
+    if (!rows.length) return toast('พิมพ์ KPI อย่างน้อย 1 ข้อ');
+    note.classList.add('fly');
+    try { await addItems(rows.map(t => ({ step: 's4', cat: 'kpi', group_no: st.me.g, author: st.me.name, content: t, meta: Object.assign({}, meta, { rz }) }))); st.jl[s5k('kpi')] = ['']; nlRedraw('kpi'); toast(`📌 แปะ KPI แล้ว ${rows.length} ข้อ`); } catch (e) { }
+    setTimeout(() => note.classList.remove('fly'), 450); return;
+  }
   if (s.id === 's5' && (key === 'act_old' || key === 'act_new' || key === 'quality')) {
     const rz = st.jsrz.s5; if (!rz) return toast('เลือก Red Zone ด้านบนก่อน');
     let rows;
