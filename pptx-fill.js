@@ -16,21 +16,22 @@
     const src = String(text == null ? '' : text);
     const parts = [];
     const re = o.who
-      ? /\*\*([^*]+)\*\*|((?:KPI|KRA)\s*\d+(?:\.\d+)*)|(ร้อยละ\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*%)|((?<=^|\s)(?:นักเรียน|ครู|ผู้บริหาร|ผู้อำนวยการ|ชุมชนและผู้ปกครอง|ผู้ปกครองและชุมชน))/g
-      : /\*\*([^*]+)\*\*|((?:KPI|KRA)\s*\d+(?:\.\d+)*)|(ร้อยละ\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*%)/g;
+      ? /==([^=]+)==|\*\*([^*]+)\*\*|((?:KPI|KRA)\s*\d+(?:\.\d+)*)|(ร้อยละ\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*%)|((?<=^|\s)(?:นักเรียน|ครู|ผู้บริหาร|ผู้อำนวยการ|ชุมชนและผู้ปกครอง|ผู้ปกครองและชุมชน))/g
+      : /==([^=]+)==|\*\*([^*]+)\*\*|((?:KPI|KRA)\s*\d+(?:\.\d+)*)|(ร้อยละ\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*%)/g;
     let last = 0, m;
     while ((m = re.exec(src))) {
       if (m.index > last) parts.push({ t: src.slice(last, m.index) });
-      if (m[1] != null) parts.push({ t: m[1], k: 'mark' });
-      else if (m[2] != null) parts.push({ t: m[2], k: 'code' });
-      else if (m[3] != null) parts.push({ t: m[3], k: 'num' });
-      else parts.push({ t: m[4], k: 'who' });
+      if (m[1] != null) parts.push({ t: m[1].replace(/\*\*/g, ''), k: 'hl', b: /\*\*/.test(m[1]) });
+      else if (m[2] != null) parts.push({ t: m[2], k: 'mark' });
+      else if (m[3] != null) parts.push({ t: m[3], k: 'code' });
+      else if (m[4] != null) parts.push({ t: m[4], k: 'num' });
+      else parts.push({ t: m[5], k: 'who' });
       last = re.lastIndex;
     }
     if (last < src.length) parts.push({ t: src.slice(last) });
     return parts.length ? parts : [{ t: '' }];
   }
-  const plain = s => String(s == null ? '' : s).replace(/\*\*/g, '');
+  const plain = s => String(s == null ? '' : s).replace(/\*\*|==/g, '');
   // ตำแหน่งกล่องข้อมูล (EMU) — ใช้ร่วมกันทั้งไฟล์ PPT และหน้าเว็บ
   const LAYOUT = {
     dream: { slide: 21, bg: 's21', knowledge: [650000, 1200000, 11300000, 1290000], attribute: [2750000, 3010000, 9200000, 1500000], ability: [300000, 5040000, 11650000, 1720000] },
@@ -84,7 +85,7 @@
     const algn = p.align ? ` algn="${p.align}"` : '';
     if (p.bullet) ppr = `<a:pPr marL="228600" indent="-228600"${algn}><a:spcBef><a:spcPts val="200"/></a:spcBef><a:buFont typeface="Arial"/><a:buChar char="${p.bullet === true ? '•' : esc(p.bullet)}"/></a:pPr>`;
     else ppr = `<a:pPr marL="0" indent="0"${algn}><a:spcBef><a:spcPts val="200"/></a:spcBef><a:buNone/></a:pPr>`;
-    const runs = (p.runs || tokens(p.text, { who: p.who }).map(g => ({ text: g.t, b: p.b || !!g.k, color: g.k ? KCOL[g.k] : p.color, hl: p.hl })))
+    const runs = (p.runs || tokens(p.text, { who: p.who }).map(g => ({ text: g.t, b: p.b || (g.k === 'hl' ? !!g.b : !!g.k), color: g.k && g.k !== 'hl' ? KCOL[g.k] : (g.k === 'hl' && g.b ? KCOL.mark : p.color), hl: g.k === 'hl' ? 'FFF176' : p.hl })))
       .map(r => `<a:r>${rPr(r, p.sz || sz)}<a:t>${esc(r.text)}</a:t></a:r>`).join('');
     return `<a:p>${ppr}${runs}<a:endParaRPr lang="th-TH" sz="${Math.round((p.sz || sz) * 100)}" dirty="0"/></a:p>`;
   }
