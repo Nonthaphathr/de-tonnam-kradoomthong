@@ -358,6 +358,8 @@ body.present .owntag{font-size:.65em}
 .s9big span{font-size:24px}.s9big b{font-size:15px;color:#0f172a}.s9big small{color:#64748b;font-size:12px;line-height:1.4}
 .stepsep{display:flex;align-items:center;gap:8px;margin:14px 6px 6px;font-size:12px;font-weight:600;color:#64748b;letter-spacing:.02em;white-space:nowrap}.stepsep.first{margin-top:2px}
 .stepsep::after{content:'';flex:1;height:1px;background:#e2e8f0}
+.credit{margin:18px 6px 4px;padding-top:10px;border-top:1px dashed #e2e8f0;font-size:11.5px;line-height:1.5;color:#94a3b8;text-align:center}
+.mcredit{display:none;border-top:0;margin:24px 0 8px}@media (max-width:900px){.mcredit{display:block}}body.present .credit{display:none}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1060,7 +1062,7 @@ function renderFac() {
   <div class="wrap">
     <nav class="steps">${STEPS.map(x => `${stepSep(x)}<button class="stepbtn ${x.id === st.step ? 'act' : ''}" onclick="go('${x.id}')">
       ${settings().current_step === x.id ? '<span class="live">มือถือ</span>' : ''}<span class="cnt">${stepItems(x.id).length || ''}</span>
-      <b>Step ${x.no}</b> ${esc(x.title)}<div class="t">${x.time} น.</div>${canEdit() && boardOn(x) ? ` <span class="pushq ${settings().current_step === x.id ? 'on' : ''}" role="button" title="${settings().current_step === x.id ? 'โจทย์นี้อยู่บนมือถือแล้ว' : 'ส่งโจทย์ Step ' + x.no + ' ขึ้นมือถือ'}" onclick="event.stopPropagation();${settings().current_step === x.id ? '' : `askPush('${x.id}')`}"><span class="pi">📲</span>${settings().current_step === x.id ? 'อยู่บนมือถือ' : 'ส่งโจทย์'}</span>` : ''}</button>`).join('')}</nav>
+      <b>Step ${x.no}</b> ${esc(x.title)}<div class="t">${x.time} น.</div>${canEdit() && boardOn(x) ? ` <span class="pushq ${settings().current_step === x.id ? 'on' : ''}" role="button" title="${settings().current_step === x.id ? 'โจทย์นี้อยู่บนมือถือแล้ว' : 'ส่งโจทย์ Step ' + x.no + ' ขึ้นมือถือ'}" onclick="event.stopPropagation();${settings().current_step === x.id ? '' : `askPush('${x.id}')`}"><span class="pi">📲</span>${settings().current_step === x.id ? 'อยู่บนมือถือ' : 'ส่งโจทย์'}</span>` : ''}</button>`).join('')}<div class="credit">✨ ออกแบบและพัฒนาระบบโดย<br><b style="font-weight:500;color:#64748b">ครูนนทพัทธ์ หิรัญเรือง</b></div></nav>
     <main id="main">${stepHead(s)}
       <div class="tabs noprint">
         ${s.review ? `<button class="${st.tab === 'review' ? 'act' : ''}" onclick="setTab('review')"><span class="ti">📂</span><span>ข้อมูลปีที่ 1</span></button>` : ''}
@@ -1069,7 +1071,7 @@ function renderFac() {
         ${MP[s.id] ? `<button class="${st.tab === 'prompt' ? 'act' : ''}" onclick="setTab('prompt')"><span class="ti">🤖</span><span>Master Prompt</span></button>` : ''}
       </div>
       <div id="body">${tabBody(s)}</div>
-    </main>
+    <div class="credit mcredit noprint">✨ ออกแบบและพัฒนาระบบโดย ครูนนทพัทธ์ หิรัญเรือง</div></main>
   </div>
   ${st.tab === 'board' && canEdit() ? addBar(s, sel) + `<button class="fab fabd ${st.compose ? 'on' : ''}" onclick="toggleCompose()" aria-label="เพิ่มการ์ด" title="เพิ่มการ์ด (กด N)"><span class="fi">${st.compose ? '✕' : '＋'}</span><span class="fl">${st.compose ? 'ปิด' : 'เพิ่มการ์ด'}</span></button>` : ''}`;
   renderDot(); renderTypers();
@@ -1156,8 +1158,8 @@ function ownerTag(t) {
   const who = []; hit.forEach(i => { const m = i.meta || {}; const w = (!m.anon && i.author ? i.author + ' · ' : '') + gname(i.group_no); if (!who.includes(w)) who.push(w); });
   return ` <span class="owntag" title="${esc(who.join('\n'))}">🏷 ${esc(who.slice(0, 2).join(', '))}${who.length > 2 ? ` +${who.length - 2}` : ''}</span>`;
 }
-// เส้นแบ่งกลุ่ม step ในแถบข้าง: Step โรงเรียน (1–9) / Step โครงการ (9.1–9.2)
-function stepSep(x) { const i = STEPS.indexOf(x); const lab = i === 0 ? '🏫 Step โรงเรียน' : x.id === 's9a' ? '📁 Step โครงการ' : ''; return lab ? `<div class="stepsep ${i === 0 ? 'first' : ''}"><span>${lab}</span></div>` : ''; }
+// เส้นแบ่งกลุ่ม step ในแถบข้าง: Step DE โครงการ (1–9) / Step มอบหมายงานของโรงเรียน (9.1–9.2)
+function stepSep(x) { const i = STEPS.indexOf(x); const lab = i === 0 ? '🧭 Step DE โครงการ' : x.id === 's9a' ? '🏫 Step มอบหมายงานของโรงเรียน' : ''; return lab ? `<div class="stepsep ${i === 0 ? 'first' : ''}"><span>${lab}</span></div>` : ''; }
 function nameToggle() { return `<label class="small row noprint nametg"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> 🏷 แสดงป้ายชื่อผู้เขียน</label>`; }
 function setHideNames(v) { st.hideNames = v; localStorage.setItem('de_hidenames', v ? '1' : '0'); render.force = true; render(); }
 document.addEventListener('click', e => {
