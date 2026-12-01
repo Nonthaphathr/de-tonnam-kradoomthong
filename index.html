@@ -42,7 +42,7 @@ header.top button.pri{background:#fff;color:var(--pri)}
 .dot{width:10px;height:10px;border-radius:50%;background:#fbbf24;display:inline-block}
 .dot.on{background:#4ade80}.dot.off{background:#f87171}
 .wrap{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 60px)}
-nav.steps{background:#fff;border-right:1px solid var(--line);padding:10px;overflow:auto;max-height:calc(100vh - 60px);position:sticky;top:60px}
+nav.steps{background:#fff;border-right:1px solid var(--line);padding:10px 10px 24px;overflow-y:auto;overscroll-behavior:contain;height:calc(100vh - var(--navtop,60px));max-height:calc(100vh - var(--navtop,60px));position:sticky;top:var(--navtop,60px);align-self:start}
 .stepbtn{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);padding:8px 10px;margin:2px 0;border-radius:10px}
 .stepbtn .t{font-size:12px;color:var(--mute);font-family:'Sarabun'}
 .stepbtn.act{background:#e6f2f0;color:var(--pri)}
@@ -109,8 +109,8 @@ table.t ul{margin:0;padding-left:18px}
 .score button{min-width:42px}
 .score button.act{background:var(--pri);color:#fff}
 header.top.demo{background:linear-gradient(90deg,#b45309,#d97706)}
-.demobar{background:#fef3c7;border-bottom:2px solid #f59e0b;padding:8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:60px;z-index:19}
-.demobar b{font-family:'Kanit';color:#92400e}
+.demobar{background:#fef3c7;border-bottom:2px solid #f59e0b;padding:8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:var(--hh,60px);z-index:19}
+.demobar b{font-family:'Kanit';color:#92400e;white-space:nowrap;flex:none}
 .demobar button{background:#fff;color:#92400e;border:1px solid #f59e0b;font-size:14px;padding:5px 10px}
 /* ---------- slide views (พื้นหลังจากไฟล์ต้นแบบ) ---------- */
 .slide{position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;background-size:100% 100%;background-repeat:no-repeat;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);margin:0 auto 14px;max-width:1280px;background-color:#fff}
@@ -131,6 +131,11 @@ header.top.demo{background:linear-gradient(90deg,#b45309,#d97706)}
 .rawtag{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fef9c3;border:1px solid #facc15;border-left:6px solid #eab308;color:#713f12;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:14px}
 .rawtag b{font-family:'Kanit';font-weight:500}
 .rawtag button{background:#fff;border:1px solid #eab308;color:#713f12;font-size:13px;padding:4px 10px}
+.ov.gt td.thg{background:#00b050;font-weight:600;text-align:center;vertical-align:middle;color:#000}
+.ov.gt td.thl{background:#a9d08e;font-weight:600;text-align:center;font-size:calc(14 * 100cqw / 960)}
+.ov.gt td.thm{background:#f2f2f2;font-weight:600;text-align:center;padding:0}
+.tled .tlr{display:grid;grid-template-columns:minmax(120px,1fr) 2.4fr auto auto auto;gap:6px;margin:4px 0}
+@media (max-width:760px){.tled .tlr{grid-template-columns:1fr auto auto auto}.tled .tlr .act{grid-column:1/2;grid-row:2}.tled .tlr .rz{grid-column:1/-1}}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -216,10 +221,9 @@ body.present .note{font-size:19px}
   .brand{min-width:0}
   .t-full,.hacts{display:none}.t-short{display:inline}
   .menubtn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;font-size:20px;border-radius:12px;flex:none}
-  .demobar{top:56px;padding:6px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .demobar{top:var(--hh,56px);padding:6px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .demobar .dhint{display:none}.demobar button{white-space:nowrap;flex:none}
-  .stepsel{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:stretch;position:sticky;top:56px;z-index:18;background:rgba(244,247,246,.96);backdrop-filter:blur(6px);padding:8px 10px;border-bottom:1px solid var(--line)}
-  body:has(.demobar) .stepsel{top:100px}
+  .stepsel{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:stretch;position:sticky;top:var(--navtop,56px);z-index:18;background:rgba(244,247,246,.96);backdrop-filter:blur(6px);padding:8px 10px;border-bottom:1px solid var(--line)}
   .stepsel>button{background:#fff;border:1px solid var(--line);color:var(--pri);font-size:24px;padding:0;border-radius:12px}
   .stepsel .cur{font-size:15px;display:grid;grid-template-columns:1fr auto;text-align:left;padding:6px 12px;color:var(--ink);line-height:1.3}
   .stepsel .cur small{grid-column:1;font-size:12px;color:var(--mute);font-family:'Sarabun'}
@@ -517,7 +521,7 @@ function compose(sid) {
         const o = prev.find(r => r.activity === T(a) && r.redzone === p.redzone);
         rows.push({ redzone: p.redzone, activity: T(a), months: o ? o.months : [] });
       }));
-      return { rows };
+      return { rows, range: R('timeline_y2').range };
     }
     case 's9': return { rows: ALIGN_ROWS.map((t, i) => ((R('alignment').rows || [])[i]) || { score: 0, reason: '' }) };
   }
@@ -652,8 +656,11 @@ function renderFac() {
   const keepFocus = document.activeElement && document.activeElement.id;
   const keepVal = $('#addText') ? $('#addText').value : '';
   const sel = { cat: $('#addCat') && $('#addCat').value, g: $('#addG') && $('#addG').value, rz: $('#addRz') && $('#addRz').value };
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest('.tled') && app.dataset.step === st.step && !render.force) { partialFac(s); return; }
   if (st.editing || st.tab === 'prompt') { if (app.dataset.step === st.step && app.dataset.tab === st.tab && !render.force) { partialFac(s); return; } }
   render.force = false;
+  const navScroll = $('nav.steps') ? $('nav.steps').scrollTop : null;
   app.dataset.step = st.step; app.dataset.tab = st.tab;
   app.innerHTML = `
   <header class="top ${IS_DEMO ? 'demo' : ''}">
@@ -688,7 +695,22 @@ function renderFac() {
   ${st.tab === 'board' && canEdit() ? addBar(s, sel) + `<button class="fab ${st.compose ? 'on' : ''}" onclick="toggleCompose()" aria-label="เพิ่มการ์ด">${st.compose ? '✕' : '＋'}</button>` : ''}`;
   renderDot();
   if ($('#addText')) { $('#addText').value = keepVal; if (keepFocus === 'addText') $('#addText').focus(); }
+  layoutVars();
+  const nav = $('nav.steps');
+  if (nav) {
+    if (navScroll != null) nav.scrollTop = navScroll;
+    const a = nav.querySelector('.stepbtn.act');
+    if (a && (a.offsetTop < nav.scrollTop || a.offsetTop + a.offsetHeight > nav.scrollTop + nav.clientHeight)) nav.scrollTop = a.offsetTop - nav.clientHeight / 2 + a.offsetHeight / 2;
+  }
 }
+// ความสูงแถบหัว + แถบโหมดซ้อม เพื่อให้แถบขั้นตอนด้านข้างติดที่และเลื่อนได้สุด
+function layoutVars() {
+  const h = $('header.top'), db = $('.demobar');
+  const hh = h ? h.offsetHeight : 60, dh = db ? db.offsetHeight : 0;
+  document.documentElement.style.setProperty('--hh', hh + 'px');
+  document.documentElement.style.setProperty('--navtop', (hh + dh) + 'px');
+}
+window.addEventListener('resize', () => layoutVars());
 function headerActions() {
   const a = [{ icon: '📱', label: 'QR เข้าร่วม', fn: 'openQR()' }, { icon: '📊', label: 'สร้าง PPT', fn: 'openPPT()' }, { icon: '🖥', label: 'นำเสนอ', fn: 'togglePresent()' }];
   if (!IS_DEMO) a.push({ icon: '🧪', label: 'โหมดซ้อม', fn: `location.href='?s=${DEMO_SID}'` });
@@ -819,8 +841,9 @@ function resultView(s) {
       : `${viewToggle()}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button><button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span></div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}</div>` : '');
   if (st.editing) return tools + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">👁 ตัวอย่างบนสไลด์ (อัปเดตทันทีเมื่อพิมพ์) — หน้าตาเดียวกับไฟล์ PPT</div><div id="preview">${show(key, st.draft || {})}</div></div><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div>`;
+  if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
-  return tools + rawTag(key, data) + `<div class="vis">${show(key, data)}</div>`;
+  return tools + rawTag(key, data) + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '');
 }
 /* ---- ภาพผลลัพธ์บนพื้นหลังสไลด์ต้นแบบ (ตำแหน่งเดียวกับไฟล์ PPT) ---- */
 const DL = DEPPTX.LAYOUT, SW = 12192000, SH = 6858000;
@@ -908,18 +931,56 @@ function rolesSummarySlide(d) {
   return slide('s44', ovTable(DL.summary.body, DL.summary.colW, [{ cells: [P(t), P(a), P(p)] }], { max: 13, min: 8 }));
 }
 function timelineSlides(d, edit) {
-  const rows = L(d.rows), per = DL.timeline.perSlide, out = [];
-  const b = DL.timeline.body;
+  const rows = L(d.rows), per = DL.timeline.perSlide, out = [], ms = DEPPTX.monthsOf(d.range);
+  const f = DL.timeline.frame, [h0, h1] = DL.timeline.hdrH, rh = DL.timeline.rowH;
+  const cw = DL.timeline.colW, fixed = cw[0] + cw[1], monW = cw.slice(2).reduce((x, y) => x + y, 0), tot = fixed + monW;
+  const cols = [cw[0], cw[1], ...ms.map(() => monW / ms.length)].map(c => (c / tot * 100).toFixed(3) + '%');
   for (let i = 0; i < Math.max(rows.length, 1); i += per) {
     const ch = rows.slice(i, i + per);
-    const tot = DL.timeline.colW.reduce((x, y) => x + y, 0);
     let prev = i > 0 ? rows[i - 1].redzone : null;
-    const tr = ch.map((r, k) => { const show = r.redzone !== prev; prev = r.redzone; const ri = i + k; const ms = L(r.months).map(Number);
-      return `<tr style="height:${(100 / Math.max(ch.length, 1)).toFixed(2)}%"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}</td>${MONTHS.map(m => `<td class="m ${ms.includes(m[0]) ? 'on' : ''}" ${edit ? `onclick="toggleMonth(${ri},${m[0]})"` : ''}></td>`).join('')}</tr>`; }).join('');
-    out.push(slide('s43', `<div class="ov tbl gt ${edit ? 'edit' : ''}" style="left:${pc(b[0], SW)};top:${pc(b[1], SH)};width:${pc(b[2], SW)};height:${pc(Math.max(ch.length, 1) * DL.timeline.rowH, SH)};--pt:11;background:#fff"><table><colgroup>${DL.timeline.colW.map(c => `<col style="width:${c / tot * 100}%">`).join('')}</colgroup>${tr}</table></div>`));
+    const H = h0 + h1 + Math.max(ch.length, 1) * rh;
+    const body = ch.map((r, k) => { const show = r.redzone !== prev; prev = r.redzone; const ri = i + k; const on = L(r.months).map(Number);
+      return `<tr style="height:${(rh / H * 100).toFixed(2)}%"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}</td>${ms.map(m => `<td class="m ${on.includes(m.m) ? 'on' : ''}" ${edit ? `onclick="tlToggle(${ri},${m.m})" title="${m.label}"` : ''}></td>`).join('')}</tr>`; }).join('');
+    out.push(slide('s43', `<div class="ov tbl gt ${edit ? 'edit' : ''}" style="left:${pc(f[0], SW)};top:${pc(f[1], SH)};width:${pc(f[2], SW)};height:${pc(H, SH)};--pt:11;background:#fff">
+      <table><colgroup>${cols.map(c => `<col style="width:${c}">`).join('')}</colgroup>
+      <tr class="th0" style="height:${(h0 / H * 100).toFixed(2)}%"><td rowspan="2" class="thg">ประเด็น<br>Red Zone</td><td rowspan="2" class="thg">กิจกรรม</td><td colspan="${ms.length}" class="thl">ช่วงเดือนในปี พ.ศ. ${DEPPTX.yearsLabel(ms)}</td></tr>
+      <tr class="th1" style="height:${(h1 / H * 100).toFixed(2)}%">${ms.map(m => `<td class="thm" style="font-size:calc(${ms.length > 9 ? 10 : 11} * 100cqw / 960)">${m.label}</td>`).join('')}</tr>${body}</table></div>`));
   }
-  return out.join('') + (!rows.length ? '<p class="mute">ยังไม่มีกิจกรรม — ทำแผนใน Step 5 ก่อน แล้วกด "สร้างร่างจากการ์ด"</p>' : '');
+  return out.join('') + (!rows.length ? '<p class="mute">ยังไม่มีกิจกรรม — ทำแผนใน Step 5 ก่อน แล้วกด "สร้างร่างจากการ์ด" หรือเพิ่มแถวเอง</p>' : '');
 }
+// ---- แก้ Timeline ได้โดยตรงจากหน้าสรุปผล ----
+function tlData() {
+  if (st.editing && st.draftKey === 'timeline_y2') return st.draft;
+  if (!st.results.timeline_y2) st.results.timeline_y2 = compose('s7') || { rows: [] };
+  return st.results.timeline_y2;
+}
+function tlChanged(soft) {
+  if (st.editing && st.draftKey === 'timeline_y2') { if (soft) { $('#preview').innerHTML = show('timeline_y2', st.draft); return; } return refreshEditor(); }
+  if (soft && $('#tlvis')) $('#tlvis').innerHTML = show('timeline_y2', st.results.timeline_y2);
+  else { const b = $('#body'); if (b) b.innerHTML = tabBody(STEP[st.step]); }
+  clearTimeout(tlChanged.h);
+  tlChanged.h = setTimeout(() => saveResult('timeline_y2', st.results.timeline_y2), 700);
+}
+function tlToggle(ri, m) { const r = tlData().rows[ri]; r.months = L(r.months).map(Number); r.months = r.months.includes(m) ? r.months.filter(x => x !== m) : [...r.months, m]; tlChanged(); }
+function tlRange(patch) { const d = tlData(); d.range = Object.assign({ start: 11, year: 2569, count: 9 }, d.range || {}, patch); d.range.count = Math.max(1, Math.min(12, d.range.count)); tlChanged(); }
+function tlRow(i, patch) { Object.assign(tlData().rows[i], patch); clearTimeout(tlRow.h); tlRow.h = setTimeout(() => tlChanged(true), 300); }
+function tlDel(i) { tlData().rows.splice(i, 1); tlChanged(); }
+function tlMove(i, dir) { const a = tlData().rows, j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; tlChanged(); }
+function tlAdd() { const a = tlData().rows; (tlData().rows = a || []).push({ redzone: a.length ? a[a.length - 1].redzone : '', activity: 'กิจกรรมใหม่', months: [] }); tlChanged(); }
+function tlEditor(d) {
+  const r = Object.assign({ start: 11, year: 2569, count: 9 }, d.range || {});
+  const ms = DEPPTX.monthsOf(r);
+  return `<div class="panel tled noprint"><div class="row" style="margin-bottom:8px"><b class="k grow">🗓 ช่วงเดือนของ Timeline</b>
+    <label class="small">เริ่ม <select style="width:auto" onchange="tlRange({start:+this.value})">${DEPPTX.TH_M.map((t, i) => `<option value="${i + 1}" ${i + 1 === +r.start ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label class="small">ปี พ.ศ. <select style="width:auto" onchange="tlRange({year:+this.value})">${[2568, 2569, 2570].map(y => `<option ${y === +r.year ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
+    <span class="seg"><button onclick="tlRange({count:${r.count - 1}})" ${r.count <= 1 ? 'disabled' : ''}>－ เดือน</button><button class="act" disabled>${r.count} เดือน</button><button onclick="tlRange({count:${r.count + 1}})" ${r.count >= 12 ? 'disabled' : ''}>＋ เดือน</button></span>
+    <button class="sm ghost" onclick="tlRange({count:12})">ครบรอบปี (12)</button></div>
+    <div class="small mute" style="margin-bottom:8px">${ms[0].label} ${ms[0].y} – ${ms[ms.length - 1].label} ${ms[ms.length - 1].y} · คลิกช่องเดือนบนตารางเพื่อเปิด/ปิด · บันทึกอัตโนมัติ</div>
+    <div class="tlrows">${L(d.rows).map((x, i) => `<div class="tlr"><input class="rz" value="${esc(x.redzone)}" placeholder="Red Zone" oninput="tlRow(${i},{redzone:this.value})"><input class="act" value="${esc(x.activity)}" placeholder="กิจกรรม" oninput="tlRow(${i},{activity:this.value})">
+      <button class="sm ghost" onclick="tlMove(${i},-1)">⬆</button><button class="sm ghost" onclick="tlMove(${i},1)">⬇</button><button class="sm danger" onclick="tlDel(${i})">✕</button></div>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="sm" onclick="tlAdd()">➕ เพิ่มกิจกรรม</button>${L(R('plan_y2').items).length ? `<button class="sm ghost" onclick="tlFromPlan()">↻ ดึงกิจกรรมจากแผน Step 5 (คงเดือนเดิม)</button>` : ''}</div></div>`;
+}
+function tlFromPlan() { const c = compose('s7'); const d = tlData(); d.rows = c.rows; tlChanged(); }
 function alignSlide(d, rf) {
   const rows = ALIGN_ROWS.map((t, i) => (L(d.rows)[i]) || { score: 0, reason: '' });
   rf = rf || {};
@@ -935,7 +996,7 @@ function visual(key, d) {
     case 'redzones_y2': return rzSlides(d);
     case 'plan_y2': return `<p class="small noprint"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว/ทำต่อ · <span class="k-mark">แดง</span> = คำสำคัญ · <span class="k-num">น้ำเงิน</span> = ค่าเป้าหมาย</p>` + planSlides(d);
     case 'roles_y2': return rolesSlides(d) + rolesSummarySlide(d);
-    case 'timeline_y2': return timelineSlides(d, st.editing && st.draftKey === 'timeline_y2');
+    case 'timeline_y2': return timelineSlides(d, canEdit());
     case 'alignment': return alignSlide(d, R('reflection'));
   }
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
@@ -959,9 +1020,9 @@ function listView(key, d) {
     case 'plan_y2': return `<p class="small"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว</p>` + L(d.items).map(p => lcard('KRA นักเรียน : ' + esc(p.redzone), `<div class="lgrid"><div><small>KPI</small>${lst(p.kpis)}</div><div><small>กิจกรรม</small>${lst(p.activities)}</div><div><small>คุณภาพกิจกรรมเดิม</small>${lst(p.quality)}</div><div><small>การวัดประเมินผล</small>${lst(p.measure)}</div></div>`, 'c-rz')).join('');
     case 'roles_y2': return L(d.items).map(r => lcard(esc(r.redzone), `<div class="lgrid"><div><small>ความสามารถครู</small>${lst(r.teacher_ability)}</div><div><small>Gap ครู</small>${lst(r.teacher_gap)}</div><div><small>ผู้บริหาร/วิชาการ</small>${lst(r.admin)}</div><div><small>ผู้ปกครอง/ชุมชน</small>${lst(r.parent)}</div></div>`, 'c-rz')).join('')
       + (d.summary && (L(d.summary.teacher).length + L(d.summary.admin).length + L(d.summary.parent).length) ? lcard('สรุปบทบาทรวม', `<div class="lgrid"><div><small>ครู</small>${lst(d.summary.teacher)}</div><div><small>ผอ.และฝ่ายวิชาการ</small>${lst(d.summary.admin)}</div><div><small>ผู้ปกครอง</small>${lst(d.summary.parent)}</div></div>`) : '');
-    case 'timeline_y2': { const ed = st.editing && st.draftKey === 'timeline_y2'; let prev = null;
+    case 'timeline_y2': { const ed = canEdit(); let prev = null; const MS = DEPPTX.monthsOf(d.range);
       return `<div class="ltl">${L(d.rows).map((r, ri) => { const show = r.redzone !== prev; prev = r.redzone; const ms = L(r.months).map(Number);
-        return `${show ? `<div class="ltlrz">${esc(r.redzone)}</div>` : ''}<div class="ltlrow"><div class="act">${esc(r.activity)}</div><div class="mons">${MONTHS.map(m => `<span class="${ms.includes(m[0]) ? 'on' : ''}" ${ed ? `onclick="toggleMonth(${ri},${m[0]})"` : ''}>${m[1]}</span>`).join('')}</div></div>`; }).join('') || '<p class="mute">ยังไม่มีกิจกรรม</p>'}</div>`; }
+        return `${show ? `<div class="ltlrz">${esc(r.redzone)}</div>` : ''}<div class="ltlrow"><div class="act">${esc(r.activity)}</div><div class="mons" style="grid-template-columns:repeat(${MS.length},minmax(0,1fr))">${MS.map(m => `<span class="${ms.includes(m.m) ? 'on' : ''}" ${ed ? `onclick="tlToggle(${ri},${m.m})"` : ''}>${m.label}</span>`).join('')}</div></div>`; }).join('') || '<p class="mute">ยังไม่มีกิจกรรม</p>'}</div>`; }
     case 'alignment': { const rf = st.results.__rf || R('reflection');
       return ALIGN_ROWS.map((t, i) => { const r = L(d.rows)[i] || {}; return lcard(`${i + 1}. ${t}`, `<div class="score-big">${r.score ? `${r.score}<small>/3</small> ${'●'.repeat(+r.score)}${'○'.repeat(3 - r.score)}` : '<span class="mute">ยังไม่ให้คะแนน</span>'}</div><div>${rich(r.reason || '')}</div>`); }).join('')
         + (L(rf.learned).length + L(rf.apply).length ? lcard('🪞 Reflection', `<div class="lgrid"><div><small>สิ่งที่ได้เรียนรู้</small>${lst(rf.learned)}</div><div><small>สิ่งที่จะนำไปใช้</small>${lst(rf.apply)}</div></div>`) : ''); }
@@ -1012,9 +1073,7 @@ function editorHtml(key, d) {
     case 'plan_y2': return `<p class="small mute">กิจกรรม: ขึ้นต้นบรรทัดด้วย * = กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</p>` + items(p => fld('Red Zone', `<input data-f="redzone" value="${esc(p.redzone)}">`) + fld('KPI', ta('kpis', lines(p.kpis), 3)) + fld('กิจกรรม', ta('activities', L(p.activities).map(a => (a.existing ? '* ' : '') + T(a)).join('\n'), 5)) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('วิเคราะห์คุณภาพกิจกรรมเดิม', ta('quality', lines(p.quality), 4))}</div><div class="grow">${fld('การวัดประเมินผล/เครื่องมือ', ta('measure', lines(p.measure), 4))}</div></div>`, { redzone: '', kpis: [], activities: [], quality: [], measure: [] });
     case 'roles_y2': return items(r => fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('ความรู้ความสามารถของครู', ta('teacher_ability', lines(r.teacher_ability), 4))}</div><div class="grow">${fld('Gap ครู', ta('teacher_gap', lines(r.teacher_gap), 4))}</div></div><div class="row" style="align-items:flex-start"><div class="grow">${fld('ผู้บริหาร/ฝ่ายวิชาการ', ta('admin', lines(r.admin), 4))}</div><div class="grow">${fld('ผู้ปกครอง/ชุมชน', ta('parent', lines(r.parent), 4))}</div></div>`, { redzone: '', teacher_ability: [], teacher_gap: [], admin: [], parent: [] })
       + `<fieldset class="fset" data-sum="1"><legend>สรุปบทบาทรวม (สไลด์ "บทบาทครู/ผอ./ผู้ปกครอง") — เว้นว่างได้ ระบบจะรวมจากด้านบนให้</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('ครู', ta('s.teacher', lines((d.summary || {}).teacher)))}</div><div class="grow">${fld('ผอ.และฝ่ายวิชาการ', ta('s.admin', lines((d.summary || {}).admin)))}</div><div class="grow">${fld('ผู้ปกครอง', ta('s.parent', lines((d.summary || {}).parent)))}</div></div></fieldset>`;
-    case 'timeline_y2': return `<p class="small mute">คลิกช่องเดือนบนสไลด์ด้านบนเพื่อเปิด/ปิด · แก้ชื่อกิจกรรมได้ด้านล่าง</p>
-      <details style="margin-top:10px"><summary>แก้ไขรายการกิจกรรม</summary>${L(d.rows).map((r, i) => `<div class="row" style="margin:4px 0"><input style="width:30%" value="${esc(r.redzone)}" oninput="st.draft.rows[${i}].redzone=this.value"><input class="grow" style="width:auto" value="${esc(r.activity)}" oninput="st.draft.rows[${i}].activity=this.value"><button class="sm danger" onclick="st.draft.rows.splice(${i},1);refreshEditor()">✕</button></div>`).join('')}
-      <button class="sm" onclick="(st.draft.rows=st.draft.rows||[]).push({redzone:'',activity:'กิจกรรมใหม่',months:[]});refreshEditor()">➕ เพิ่มแถว</button></details>`;
+    case 'timeline_y2': return tlEditor(d);
     case 'alignment': {
       const rf = R('reflection'), its = stepItems('s9');
       const pick = (k, c) => L(rf[k]).length ? lines(rf[k]) : its.filter(i => i.cat === c).map(i => i.content).join('\n');
@@ -1048,7 +1107,8 @@ function livePreview() {
     $('#preview').innerHTML = key === 'alignment' && viewMode() === 'slide' ? alignSlide(st.draft, st.results.__rf) : show(key, st.draft);
   }, 250);
 }
-function toggleMonth(ri, m) { const r = st.draft.rows[ri]; r.months = L(r.months).map(Number); r.months = r.months.includes(m) ? r.months.filter(x => x !== m) : [...r.months, m]; refreshEditor(); }
+function toggleMonth(ri, m) { return tlToggle(ri, m); }
+function _oldToggleMonth(ri, m) { const r = st.draft.rows[ri]; r.months = L(r.months).map(Number); r.months = r.months.includes(m) ? r.months.filter(x => x !== m) : [...r.months, m]; refreshEditor(); }
 function moveItem(i, dir) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); const a = st.draft.items, j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; refreshEditor(); }
 function delItem(i) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); st.draft.items.splice(i, 1); refreshEditor(); }
 function addDraftItem(tpl) { const key = RESULT_OF[st.step]; readEditor(key, $('#editor')); (st.draft.items = st.draft.items || []).push(JSON.parse(JSON.stringify(tpl))); refreshEditor(); }

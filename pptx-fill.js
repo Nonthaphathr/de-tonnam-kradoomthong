@@ -42,12 +42,12 @@
     rzold: { slide: 29, bg: 's29', box: [520000, 1420000, 11150000, 4700000], colW: [3, 8] },
     review: { slide: 30, bg: 's30', box: [520000, 1560000, 11150000, 4600000], colW: [2.2, 3.2, 3.6, 3] },
     rzlist: { slide: 32, bg: 's32', box: [6200000, 1950000, 5750000, 4150000] },
-    rztable: { slide: 33, bg: 's33', frame: [5301602, 2122428, 6308889, 3969596], body: [5301602, 2644140, 6308889, 3447884], colW: [2576306, 3732583] },
-    plan: { slide: 36, bg: 's36', kra: [177606, 941129, 11814048, 523220], hdr0: [185928, 1572366, 2164984, 744114], body: [185928, 2316480, 11814048, 4093139], colW: [2164984, 3826867, 4154458, 1667739] },
+    rztable: { slide: 33, bg: 's33', frame: [5301602, 2122428, 6308889, 3969596], body: [5301602, 2662428, 6308889, 3429596], colW: [2576306, 3732583], hdrH: 540000 },
+    plan: { slide: 36, bg: 's36', kra: [177606, 941129, 11814048, 523220], hdr0: [185928, 1572366, 2164984, 1000000], body: [185928, 2572366, 11814048, 3837253], hdrH: 1000000, colW: [2164984, 3826867, 4154458, 1667739] },
     roles: { slide: 39, bg: 's39', hdr0: [245362, 1244002, 1888284, 1369658], body: [245362, 2613660, 11701274, 4120346], colW: [1888284, 2331654, 2229428, 1420124, 1915892, 1915892] },
-    timeline: { slide: 43, bg: 's43', body: [261763, 2407920, 11603300, 4273397], rowH: 500825, perSlide: 8, colW: [1022995, 2517499, 839413, 847039, 910272, 946241, 992029, 963686, 878654, 878655, 806817] },
+    timeline: { slide: 43, bg: 's43', frame: [261763, 1208797, 11603300], hdrH: [363405, 500825], rowH: 500825, perSlide: 8, colW: [1022995, 2517499, 839413, 847039, 910272, 946241, 992029, 963686, 878654, 878655, 806817] },
     summary: { slide: 44, bg: 's44', body: [185928, 1752600, 11814048, 5046692], colW: [3986719, 4153702, 3673627] },
-    align: { slide: 49, bg: 's49', body: [691954, 3657600, 11084408, 1744286], colW: [847845, 2772557, 4580184, 2883822] },
+    align: { slide: 49, bg: 's49', body: [691954, 3939166, 11084408, 1600000], hdrH: 1250000, colW: [847845, 2772557, 4580184, 2883822] },
     reflect: { slide: 50, bg: 's50', learned: [900000, 2850000, 5150000, 3400000], apply: [6200000, 2850000, 5150000, 3400000] }
   };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -292,7 +292,16 @@
 
   // ---------- ข้อมูล ----------
   const LAYERS = [['phenomenon', 'ปรากฏการณ์ (ของนักเรียน)'], ['pattern', 'แบบแผนพฤติกรรม (ครู ผอ. ผู้ปกครอง)'], ['structure', 'โครงสร้าง (เชิงระบบ)'], ['values', 'ค่านิยมและคุณค่า (ครู ผอ. ผู้ปกครอง)']];
-  const MONTHS = [11, 12, 1, 2, 3, 4, 5, 6, 7];
+  const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  // ช่วงเดือนของ Timeline: {start: เดือนเริ่ม (1-12), year: พ.ศ.ของเดือนเริ่ม, count: 1-12}
+  function monthsOf(range) {
+    const r = Object.assign({ start: 11, year: 2569, count: 9 }, range || {});
+    const n = Math.max(1, Math.min(12, +r.count || 9));
+    const out = [];
+    for (let i = 0; i < n; i++) { const m = ((+r.start - 1 + i) % 12) + 1; const y = +r.year + Math.floor((+r.start - 1 + i) / 12); out.push({ m, y, label: TH_M[m - 1] }); }
+    return out;
+  }
+  const yearsLabel = ms => { const a = ms[0].y, b = ms[ms.length - 1].y; return a === b ? `${a}` : `${a} - ${b}`; };
 
   const B = a => ({ x: a[0], y: a[1], w: a[2], h: a[3] });
   async function build(buf, res, deps) {
@@ -440,6 +449,7 @@
       await perItem(ctx, pkg, 33, chunks, async (d, ch) => {
         const f = shapeById(d, 10), tbl = tblOf(f), rows = rowsOf(tbl);
         const tpl = rows[1];
+        rows[0].setAttribute('h', LAYOUT.rztable.hdrH);
         if (ch.kra) {
           const hc = cellsOf(rows[0]);
           setCell(ctx, d, hc[0], [{ text: 'KRA (ผู้เกี่ยวข้อง)', b: true, align: 'ctr' }], 13);
@@ -460,6 +470,7 @@
       await perItem(ctx, pkg, 36, plan, async (d, it) => {
         setShapeText(ctx, d, shapeById(d, 27), [{ text: 'KRA นักเรียน : ' + (it.redzone || ''), b: true, color: 'B91C1C' }], { sz: 20 });
         const tbl = tblOf(shapeById(d, 23)); const rows = rowsOf(tbl); const g = getXfrm(shapeById(d, 23));
+        rows[0].setAttribute('h', LAYOUT.plan.hdrH);
         const cw = colWidths(tbl);
         setCell(ctx, d, cellsOf(rows[0])[0], [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (it.redzone || ''), b: true, align: 'ctr' }], 13);
         const cells = [bullets(it.kpis, { bullet: false }), bullets(it.activities, { hlExisting: true }), bullets(it.quality), bullets(it.measure)];
@@ -486,14 +497,40 @@
       });
     }
     if (hideEx) { hide(await S(40)); hide(await S(41)); }
-    // ----- Step 7 Timeline -----
+    // ----- Step 7 Timeline (จำนวนเดือนปรับได้ 1–12 คอลัมน์ ย่อความกว้างให้พอดีตาราง) -----
     const tl = arr(res.timeline_y2 && res.timeline_y2.rows);
     if (tl.length) {
       const per = LAYOUT.timeline.perSlide;
+      const ms = monthsOf(res.timeline_y2.range);
+      const N = ms.length;
       const chunks = []; for (let i = 0; i < tl.length; i += per) chunks.push(tl.slice(i, i + per));
+      const fitCells = (tr, n) => {
+        let cs = cellsOf(tr);
+        while (cs.length > n) { removeNode(cs[cs.length - 1]); cs = cellsOf(tr); }
+        while (cs.length < n) { tr.appendChild(cs[cs.length - 1].cloneNode(true)); cs = cellsOf(tr); }
+        return cs;
+      };
       await perItem(ctx, pkg, 43, chunks, async (d, chunk) => {
         const fr = shapeById(d, 25); const tbl = tblOf(fr); const rows = rowsOf(tbl);
-        const tpl = rows[rows.length - 1].cloneNode(true); cleanRow(tpl);
+        // คอลัมน์: 2 คอลัมน์แรกคงเดิม คอลัมน์เดือนแบ่งความกว้างรวมเท่ากัน
+        const grid = elsNS(tbl, A, 'tblGrid')[0];
+        const gcs = elsNS(grid, A, 'gridCol');
+        const monW = gcs.slice(2).reduce((x, g) => x + (+g.getAttribute('w')), 0);
+        gcs.slice(2).forEach(removeNode);
+        for (let i = 0; i < N; i++) { const g = gcs[1].cloneNode(true); g.setAttribute('w', Math.floor(monW / N)); grid.appendChild(g); }
+        // แถวหัว 1: ช่องรวม "ช่วงเดือนในปี"
+        const r0 = cellsOf(rows[0]);
+        const span = r0.find(c => c.getAttribute('gridSpan'));
+        const hm = r0.find(c => c.getAttribute('hMerge'));
+        r0.filter(c => c.getAttribute('hMerge')).forEach(removeNode);
+        span.setAttribute('gridSpan', N);
+        if (N === 1) span.removeAttribute('gridSpan');
+        for (let i = 1; i < N; i++) rows[0].appendChild(hm.cloneNode(true));
+        setCell(ctx, d, span, [{ text: 'ช่วงเดือนในปี พ.ศ. ' + yearsLabel(ms), b: true, align: 'ctr' }], 16);
+        // แถวหัว 2: ชื่อเดือน
+        const r1 = fitCells(rows[1], 2 + N);
+        ms.forEach((m, i) => setCell(ctx, d, r1[i + 2], [{ text: m.label, b: true, align: 'ctr' }], N > 9 ? 11 : 12));
+        const tpl = rows[rows.length - 1].cloneNode(true); cleanRow(tpl); fitCells(tpl, 2 + N);
         rows.slice(2).forEach(removeNode);
         let prev = null;
         chunk.forEach(r => {
@@ -502,8 +539,8 @@
           const show = r.redzone !== prev; prev = r.redzone;
           setCell(ctx, d, cs[0], show ? [{ text: r.redzone || '', b: true, color: 'B91C1C' }] : [{ text: '' }], 11);
           setCell(ctx, d, cs[1], [{ text: r.activity || '' }], visLen(r.activity || '') > 60 ? 9.5 : 11);
-          const ms = (r.months || []).map(Number);
-          MONTHS.forEach((m, mi) => { if (cs[mi + 2]) { setCell(ctx, d, cs[mi + 2], [{ text: '' }], 10); if (ms.includes(m)) setCellFill(ctx, d, cs[mi + 2], 'F4B183'); } });
+          const on = (r.months || []).map(Number);
+          ms.forEach((m, mi) => { setCell(ctx, d, cs[mi + 2], [{ text: '' }], 10); if (on.includes(m.m)) setCellFill(ctx, d, cs[mi + 2], 'F4B183'); });
           tbl.appendChild(tr);
         });
       });
@@ -530,6 +567,7 @@
       const al = arr(res.alignment && res.alignment.rows);
       if (al.length) {
         const tbl = tblOf(shapeById(d, 14)); const rows = rowsOf(tbl);
+        rows[0].setAttribute('h', LAYOUT.align.hdrH);
         al.slice(0, 3).forEach((a, i) => {
           const cs = cellsOf(rows[i + 1]);
           setCell(ctx, d, cs[2], [{ text: a.score ? `${a.score} คะแนน` : '', b: true, align: 'ctr', color: 'B91C1C' }], 14);
@@ -554,6 +592,6 @@
     return pkg.zip.generateAsync({ type: deps.outType || 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
   }
 
-  const api = { build, fit, needH, layoutTable, LAYOUT, tokens, plain, KCOL };
+  const api = { build, fit, needH, layoutTable, LAYOUT, tokens, plain, KCOL, monthsOf, yearsLabel, TH_M };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DEPPTX = api;
 })(typeof window !== 'undefined' ? window : globalThis);
