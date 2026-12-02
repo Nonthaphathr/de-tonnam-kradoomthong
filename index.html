@@ -400,6 +400,8 @@ body.present .owntag{font-size:.65em}
 .kchip{font-size:12px;padding:2px 8px;margin:0 4px 4px 0;border-radius:999px;border:1px solid #c4b5fd;background:#fff;color:#6d28d9;cursor:pointer}.kchip.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
 .csum{border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:14px}.csum.warn{background:#fffbeb;border:1px solid #fde68a}.csum.ok{background:#f0fdf4;border:1px solid #bbf7d0}
 .chain td{font-size:13.5px;vertical-align:top}.chain .ck{background:#faf5ff}.chain tr.crz td{background:#f1f5f9;font-family:'Kanit';font-weight:500}.chain tr.crz .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.cgap{color:#b45309;font-size:12.5px;font-weight:500}
+.iagate{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0f766e,#1e3a8a)}.iabox{background:#fff;border-radius:20px;padding:24px 20px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.ialogo{width:72px;height:72px;margin:0 auto}.iabox h2{margin:0;font-size:20px}.iabox p{margin:0;color:#475569;font-size:15px;line-height:1.5}.iabig{font-size:18px;padding:14px}.iahow{font-size:13px;background:#f1f5f9;border-radius:10px;padding:10px;line-height:1.6;color:#334155}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -2800,7 +2802,26 @@ async function s5SendMeasure() {
   rows.forEach(x => delete st.jm[s5k(x.a.text)]);
   toast('📏 ส่งเครื่องมือวัดแล้ว ' + rows.length + ' ข้อ'); s5Refresh();
 }
+// ---- เปิดจากแอป LINE / Messenger / Facebook ฯลฯ → แนะนำให้เปิดในเบราว์เซอร์ ----
+function inAppName() { const u = navigator.userAgent || ''; if (/\bLine\//i.test(u)) return 'LINE'; if (/FBAN|FBAV|FB_IAB|Messenger/i.test(u)) return /Messenger/i.test(u) ? 'Messenger' : 'Facebook'; if (/Instagram/i.test(u)) return 'Instagram'; if (/TikTok|musical_ly|BytedanceWebview/i.test(u)) return 'TikTok'; return ''; }
+function extUrl() { const u = new URL(location.href); u.searchParams.delete('openExternalBrowser'); return u.toString(); }
+function openExt() {
+  const app = inAppName(), href = extUrl(), ua = navigator.userAgent;
+  if (app === 'LINE') { const u = new URL(href); u.searchParams.set('openExternalBrowser', '1'); location.href = u.toString(); return; }
+  if (/Android/i.test(ua)) { location.href = 'intent://' + href.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(href) + ';end'; return; }
+  location.href = 'x-safari-' + href; setTimeout(() => toast('ถ้ายังไม่เปิด ให้แตะ ⋯ มุมขวา แล้วเลือก “เปิดในเบราว์เซอร์”'), 1200);
+}
+function inAppGate(app) {
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), name = inAppName();
+  app.innerHTML = `<div class="iagate"><div class="iabox"><img src="logo-192.png" alt="" class="ialogo"><h2>เปิดในเบราว์เซอร์เพื่อใช้งานได้เต็มที่</h2>
+    <p>ตอนนี้เปิดอยู่ในแอป <b>${esc(name)}</b> ซึ่งอาจลาก-วางการ์ด บันทึกชื่อ หรือรับข้อมูลสดไม่ครบ</p>
+    <button class="pri iabig" onclick="openExt()">🌐 เปิดใน${ios ? ' Safari' : ' Chrome'}</button>
+    <button class="ghost" onclick="navigator.clipboard.writeText(extUrl()).then(()=>toast('คัดลอกลิงก์แล้ว — วางในเบราว์เซอร์'),()=>prompt('คัดลอกลิงก์นี้',extUrl()))">📋 คัดลอกลิงก์</button>
+    <div class="iahow"><b>ถ้ากดแล้วไม่เปิด:</b> แตะ ${name === 'LINE' ? '⋮ หรือ ↗ มุมขวาบน' : '⋯ มุมขวาบน/ล่าง'} แล้วเลือก <b>“เปิดในเบราว์เซอร์”</b>${ios ? ' หรือ “เปิดใน Safari”' : ''}</div>
+    <a href="#" class="small mute" onclick="sessionStorage.setItem('de_inapp_ok','1');render.force=true;render();return false">ใช้ต่อในแอปนี้</a></div></div>`;
+}
 function renderJoin() {
+  if (inAppName() && !sessionStorage.getItem('de_inapp_ok')) { const app = $('#app') || document.body; return inAppGate(app); }
   const s = STEP[st.step] || STEPS[0];
   const app = $('#app');
   if (!st.me) {
