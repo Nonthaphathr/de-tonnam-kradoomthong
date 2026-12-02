@@ -37,6 +37,7 @@ textarea{resize:vertical;line-height:1.5}
 .grow{flex:1}
 .mute{color:var(--mute)}
 .small{font-size:13px}
+.bqw{display:inline-flex;align-items:center;gap:6px}.bq{width:150px;padding:4px 10px;font-size:13px;border-radius:999px;border:1px solid #cbd5e1;font-family:'Sarabun'}.bq:focus{width:210px;outline:2px solid #0e7490}.note.bqh{display:none!important}
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:13px;background:#eef2f7;font-family:'Kanit'}
 .hidden{display:none!important}
 /* ---------- layout ---------- */
@@ -1315,7 +1316,7 @@ function normalize(key, o) {
 /* ================= render ================= */
 function render() {
   cancelAnimationFrame(render.h);
-  render.h = requestAnimationFrame(() => MODE === 'join' ? renderJoin() : renderFac());
+  render.h = requestAnimationFrame(() => { MODE === 'join' ? renderJoin() : renderFac(); applyBq(); });
 }
 function renderDot() { const d = $('#live'); if (d) d.className = 'dot ' + (st.live === 'on' ? 'on' : st.live === 'off' ? 'off' : ''); }
 
@@ -1569,7 +1570,7 @@ function tabBody(s) {
 }
 function setTab(t) { if (st.editing && t !== 'result') return guardNav(() => setTab(t)); st.tab = t; st.editing = false; render.force = true; render(); }
 const boardOn = s => !s.noBoard || !!(settings().board_on || {})[s.id];
-function go(id) { if (st.editing && id !== st.step) return guardNav(() => go(id)); const s = STEP[id]; st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = firstTab(s); render.force = true; render(); scrollTo(0, 0); }
+function go(id) { if (st.editing && id !== st.step) return guardNav(() => go(id)); const s = STEP[id]; if (id !== st.step) st.bq = ''; st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = firstTab(s); render.force = true; render(); scrollTo(0, 0); }
 function firstTab(s) { if (s.review) return 'review'; const k = RESULT_OF[s.id]; if (MP[s.id] && k && st.results[k] && hasData(st.results[k])) return 'result'; /* เคยนำเข้าผลแล้ว → เปิดสรุปผลเลย */ const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id], explain: !!EXPL[s.id] }; return tabOrder(s).find(t => on[t]) || 'result'; }
 function togglePresent() { document.body.classList.toggle('present'); pzReset(); laser(false); if (!document.body.classList.contains('present')) pzExitTools(); if (document.body.classList.contains('present')) { pzBar(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); } else document.exitFullscreen && document.fullscreenElement && document.exitFullscreen(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present') && !$('#modal') && !$('#vlov')) { document.body.classList.remove('present'); pzExitTools(); pzReset(); laser(false); } });
@@ -1675,6 +1676,11 @@ function s4Board() {
 }
 st.setView = localStorage.getItem('de_setview') === '1';
 function setSetView(v) { st.setView = v; localStorage.setItem('de_setview', v ? '1' : '0'); render.force = true; render(); }
+function applyBq() {
+  const q = String(st.bq || '').trim().toLowerCase().replace(/\s+/g, ' '), ns = document.querySelectorAll('#main .board .note, #main .setlane .note'); let hit = 0;
+  ns.forEach(n => { const m = !q || n.textContent.toLowerCase().replace(/\s+/g, ' ').includes(q); n.classList.toggle('bqh', !m); if (m) hit++; });
+  const c = document.getElementById('bqn'); if (c) c.textContent = q ? `พบ ${hit}/${ns.length}` : '';
+}
 function setLanes(s, vis) {
   const key = i => { const m = i.meta || {}; return m.set || ('c|' + (m.cid || i.author || i.group_no) + '|' + (m.rz || '') + '|' + i.group_no); };
   const lanes = {}; vis.forEach(i => { (lanes[key(i)] = lanes[key(i)] || []).push(i); });
@@ -1691,7 +1697,7 @@ function boardView(s) {
   const rf = st.rzf && st.rzf[s.id] || 'all';
   const vis = its.filter(i => (f === 'all' || i.group_no == f) && (rf === 'all' || (i.meta || {}).rz === rf));
   return `<div class="gf noprint">${gs.map(g => `<button class="${String(f) === String(g.no) ? 'act' : ''}" onclick="st.gfilter='${g.no}';render()">${g.no !== 'all' ? `<span class="sw" style="background:${GCOL[g.no] || '#fff'}"></span> ` : ''}${esc(g.name)} <span class="mute small">${g.no === 'all' ? its.length : its.filter(i => i.group_no == g.no).length}</span></button>`).join('')}
-    ${urBtns()}<label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${urBtns()}<span class="bqw"><input id="bq" class="bq" type="search" placeholder="🔍 ค้นหาความเห็น" value="${esc(st.bq || '')}" oninput="st.bq=this.value;applyBq()" autocomplete="off"><small id="bqn" class="mute"></small></span><label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="small row"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
     ${s.id !== 's4' && s.id !== 's2b' ? `<label class="small row" title="จัดคำตอบที่คนเดียวกันส่งมาพร้อมกันให้อยู่แถวเดียวกัน"><input type="checkbox" style="width:auto" ${st.setView ? 'checked' : ''} onchange="setSetView(this.checked)"> 🗂 เรียงเป็นชุดโพสอิท</label>` : ''}
     ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}
