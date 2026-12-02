@@ -403,6 +403,7 @@ body.present .owntag{font-size:.65em}
 .iagate{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0f766e,#1e3a8a)}.iabox{background:#fff;border-radius:20px;padding:24px 20px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .ialogo{width:72px;height:72px;margin:0 auto}.iabox h2{margin:0;font-size:20px}.iabox p{margin:0;color:#475569;font-size:15px;line-height:1.5}.iabig{font-size:18px;padding:14px}.iahow{font-size:13px;background:#f1f5f9;border-radius:10px;padding:10px;line-height:1.6;color:#334155}
 .lice{position:relative}.licebg{position:absolute;inset:0;width:100%;height:100%;opacity:.16;z-index:1;pointer-events:none;mix-blend-mode:multiply}
+.srctag.auto{border-style:dashed;background:#fff7ed}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1228,13 +1229,25 @@ function srcToggle() { return `<label class="owntg srctg noprint" title="แส�
 function setSrc(v) { st.showSrc = v; localStorage.setItem('de_kpisrc', v ? '1' : '0'); render.force = true; render(); }
 const kpiCode = t => (DEPPTX.plain(T(t)).match(/^\s*KPI\s*(\d+(?:\.\d+)+)/i) || [])[1] || '';
 function kpiSrcData() { const d = st.editing && st.draftKey === 'redzones_y2' && st.draft ? st.draft : st.results.redzones_y2; return L(d && d.kpi_src); }
-function kpiSrcOf(code) { return kpiSrcData().find(x => kpiCode(x.kpi) === code); }
+function kpiSrcOf(code) { return kpiSrcData().find(x => kpiCode(x.kpi) === code) || kpiSrcAuto(code); }
+// ถ้า AI ไม่ได้ส่ง kpi_src มา: จับคู่อัตโนมัติจากการ์ด KPI ข้อมูลปีที่ 1 และเป้าหมายโครงการ
+function kpiSrcAuto(code) {
+  const d = st.editing && st.draftKey === 'redzones_y2' && st.draft ? st.draft : st.results.redzones_y2 || {};
+  const k = [...L(d.items), ...L(d.kra_other)].flatMap(r => L(r.kpis)).find(x => kpiCode(x) === code); if (!k) return null;
+  const n = ownNorm(String(k).replace(/^\s*KPI\s*[\d.]+/i, '')), g = ownBig(n), sim = t => { const m = ownNorm(t), h = ownBig(m); if (!h.size || !g.size) return 0; let c = 0; h.forEach(b => { if (g.has(b)) c++; }); return Math.max(2 * c / (h.size + g.size), m.length > 5 && n.includes(m) ? 1 : 0); };
+  const from = [];
+  stepItems('s4').filter(i => i.cat === 'kpi').forEach(i => { if (sim(i.content) >= .45) from.push({ type: 'card', ref: cardCode(i), text: i.content }); });
+  const yk = [...L(y1().redzones_revised), ...L(y1().redzones)].flatMap(r => L(r.kpis)); yk.forEach(t => { const tx = DEPPTX.plain(T(t)).replace(/^\s*KPI\s*[\d.]+/i, ''); if (sim(tx) >= .5 && !from.some(f => f.text === tx)) from.push({ type: 'y1', text: tx }); });
+  L(R('aplan_' + FY).projects).forEach((p, i) => String(p.target || '').split(/\n/).forEach(t => { if (t.trim() && sim(t) >= .5) from.push({ type: 'project', ref: 'P' + (i + 1), text: t.trim() }); }));
+  if (!from.length) from.push({ type: 'ai', text: 'ไม่พบต้นทางที่ตรงกัน — น่าจะเป็นข้อที่ AI สังเคราะห์/ปรับถ้อยคำเอง' });
+  return { kpi: k, from: from.slice(0, 6), why: 'ระบบจับคู่อัตโนมัติจากความคล้ายของข้อความ (ผลนี้ไม่ได้มาจาก AI — ใช้ Master Prompt ชุดใหม่จะได้ที่มาที่แม่นกว่า)', auto: true };
+}
 function srcTag(t) {
   if ((st._ownStep || st.step) !== 's4') return ''; const c = kpiCode(t); if (!c) return '';
   const x = kpiSrcOf(c);
-  if (!x) return kpiSrcData().length ? ` <span class="srctag none" title="ไม่มีข้อมูลแหล่งที่มา">📚 —</span>` : '';
+  if (!x) return ` <span class="srctag none" title="ไม่มีข้อมูลแหล่งที่มา">📚 —</span>`;
   const ty = Array.from(new Set(L(x.from).map(f => (SRC_T[f.type] || SRC_T.ai)[0])));
-  return ` <span class="srctag" role="button" onclick="event.stopPropagation();kpiSrcModal('${c}')" title="ดูแหล่งที่มาของ KPI ${c}">📚 ${ty.join('')}</span>`;
+  return ` <span class="srctag ${x.auto ? 'auto' : ''}" role="button" onclick="event.stopPropagation();kpiSrcModal('${c}')" title="ดูแหล่งที่มาของ KPI ${c}">📚 ${ty.join('')}</span>`;
 }
 function kpiSrcModal(code) {
   const x = kpiSrcOf(code); if (!x) return; const its = stepItems('s4'), ps = L(R('aplan_' + FY).projects);
@@ -1305,7 +1318,8 @@ function tabBody(s) {
 }
 function setTab(t) { if (st.editing && t !== 'result') return guardNav(() => setTab(t)); st.tab = t; st.editing = false; render.force = true; render(); }
 const boardOn = s => !s.noBoard || !!(settings().board_on || {})[s.id];
-function go(id) { if (st.editing && id !== st.step) return guardNav(() => go(id)); const s = STEP[id]; st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = s.review ? 'review' : boardOn(s) ? 'board' : (RESULT_OF[id] || s.summary ? 'result' : 'board'); render.force = true; render(); scrollTo(0, 0); }
+function go(id) { if (st.editing && id !== st.step) return guardNav(() => go(id)); const s = STEP[id]; st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = firstTab(s); render.force = true; render(); scrollTo(0, 0); }
+function firstTab(s) { if (s.review) return 'review'; const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id] }; return tabOrder(s).find(t => on[t]) || 'result'; }
 function togglePresent() { document.body.classList.toggle('present'); pzReset(); laser(false); if (document.body.classList.contains('present')) { pzBar(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); } else document.exitFullscreen && document.fullscreenElement && document.exitFullscreen(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present') && !$('#modal') && !$('#vlov')) { document.body.classList.remove('present'); pzReset(); laser(false); } });
 /* ---- โหมดนำเสนอ: ซูม / ลากเลื่อน / เลเซอร์ ---- */
