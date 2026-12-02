@@ -784,6 +784,7 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 .ra-h{top:var(--navtop,60px)!important}
 .pjtbl thead th{position:sticky;top:var(--navtop,60px);z-index:5}.kapop .pjtbl thead th{top:0}
 @media(min-width:1100px){.pjwrap{overflow:visible}}
+.icegrp{margin:12px 0;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px}.icegrp summary{cursor:pointer;font-weight:600;color:#92400e}.igi{margin:10px 0;padding-top:8px;border-top:1px dashed #fcd34d}.ign{display:inline-block;font-size:12px;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 10px;margin-right:6px}.igf{margin:4px 0 4px 18px;padding:0;font-size:13.5px;color:#475569}.igw{font-size:13.5px;color:#065f46;background:#ecfdf5;border-radius:8px;padding:4px 10px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -1089,7 +1090,7 @@ const RESULT_OF = { s2a: 'dream_y2', s2b: 'iceberg_y2', s2c: 'vision_y2', s3b: '
 /* ================= Master Prompt ================= */
 const SCHEMA = {
   dream_y2: '{"knowledge":["..."],"attribute":["..."],"ability":["..."]}',
-  iceberg_y2: '{"phenomenon":{"asis":["..."],"tobe":["..."]},"pattern":{"asis":[],"tobe":[]},"structure":{"asis":[],"tobe":[]},"values":{"asis":[],"tobe":[]}}',
+  iceberg_y2: '{"phenomenon":{"asis":["..."],"tobe":["..."]},"pattern":{"asis":[],"tobe":[]},"structure":{"asis":[],"tobe":[]},"values":{"asis":[],"tobe":[]},"grouping":[{"layer":"phenomenon|pattern|structure|values","side":"asis|tobe","issue":"ข้อความประเด็นที่สรุป (ตรงกับที่ใส่ในชั้นนั้น)","from":["ความเห็น/การ์ดต้นทางที่ถูกรวม (ย่อได้ ใส่รหัสการ์ดถ้ามี)"],"why":"เหตุผลที่รวมความเห็นเหล่านี้เป็นประเด็นนี้ เพราะ…"}]}',
   vision_y2: '{"text":"**นักเรียน**… **วลีสำคัญ**… **ครู**… **ผู้บริหาร**… **ชุมชนและผู้ปกครอง**…","links":{"วลีสำคัญ":["ข้อความประเด็นจากรายการ ICE (คัดลอกตรงตัว)"],"ครู":["ครู: …"]}}',
   redzone_review: '{"items":[{"redzone":"...","status":"บรรลุ|บรรลุบางส่วน|ยังไม่บรรลุ","quant":"...","qual":"...","gap":"..."}]}',
   redzones_y2: '{"items":[{"name":"ขาด...","type":"คงเดิม|ต่อยอด|ใหม่","from":"ชื่อ Red Zone ปลายน้ำที่ต่อยอดมา (ถ้าเป็นข้อใหม่ใส่ \\"\\")","reason":"ที่มาจากภูเขาน้ำแข็ง/Vision/ผลการเปลี่ยนแปลง (สั้น)","kpis":["KPI 1.1 นักเรียน... (เชิงคุณภาพ ไม่มีตัวเลข)","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน... (วัดได้)","KPI 1.1.2 ..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}],"kpi_src":[{"kpi":"KPI 1.1.1","from":[{"type":"card|vision|iceberg|y1|project|ai","ref":"C12 หรือ P3 หรือ ชื่อชั้น (ถ้ามี)","text":"ข้อความต้นทางสั้น ๆ"}],"why":"เหตุผลที่สังเคราะห์เป็น KPI นี้ (1 บรรทัด)"}]}',
@@ -1110,7 +1111,8 @@ const MP = {
   s2b: { title: 'เรียบเรียงภูเขาน้ำแข็ง 4 ชั้น', why: 'จัดการ์ดเข้าชั้นที่ถูกต้อง และจับคู่ "เป็นอยู่ → อยากให้เกิด" ให้ตอบกัน',
     task: `1) ตรวจว่าการ์ดอยู่ถูกชั้น: ปรากฏการณ์ (พฤติกรรม/ผลการเรียนของนักเรียน) · แบบแผนพฤติกรรม (สิ่งที่ครู ผอ. ผู้ปกครองทำซ้ำ ๆ) · โครงสร้าง (กฎ ระบบ หลักสูตร เวลา ทรัพยากร) · ค่านิยม (ความเชื่อว่าเด็กเก่ง/ครูดี/โรงเรียนดีคืออะไร)
 2) **จัดกลุ่มความเห็นที่คล้ายกันแล้วสรุปเป็นข้อความสั้น ๆ** (ข้อละไม่เกิน ~12 คำ หรือ 1 บรรทัด) ห้ามยกข้อความยาวของการ์ดมาทั้งก้อน ชั้นละไม่เกิน 5 ข้อ ต่อฝั่ง (เป็นอยู่/อยากให้เกิด) เพื่อให้ภูเขาน้ำแข็งทั้ง 4 ชั้นอยู่ในสไลด์หน้าเดียว ถ้ามีความเห็นมาก ให้รวมเป็นประเด็นหลักแทนการแตกเป็นหลายข้อ — ใส่รหัสการ์ดที่รวมไว้ท้ายข้อ เช่น [C3,C8,C15] ในชั้นแบบแผนพฤติกรรมและค่านิยมให้ขึ้นต้นด้วยผู้กระทำ "ครู: / ผอ.: / ผู้ปกครอง:"
-3) ด้าน "อยากให้เกิด" ต้องตอบโจทย์ข้อ "เป็นอยู่" ในชั้นเดียวกัน และเขียนเป็นภาพที่สังเกตได้` },
+3) ด้าน "อยากให้เกิด" ต้องตอบโจทย์ข้อ "เป็นอยู่" ในชั้นเดียวกัน และเขียนเป็นภาพที่สังเกตได้
+4) **รายละเอียดการจัดกลุ่ม (grouping — บังคับ)**: ทุกประเด็นที่สรุปลงในภูเขาน้ำแข็ง ต้องมีหนึ่งรายการใน "grouping" ระบุ layer, side (asis/tobe), issue (ข้อความประเด็นตรงตัวกับที่ใส่ในชั้นนั้น), from (ความเห็น/การ์ดต้นทางทั้งหมดที่ถูกรวมเข้าประเด็นนี้ ย่อให้สั้น) และ why (อธิบายชัดเจนว่า "รวมความเห็นใดเข้าเป็นประเด็นใด เพราะ…" เช่น พูดถึงเรื่องเดียวกัน/เป็นสาเหตุเดียวกัน/เป็นระดับเดียวกัน) ถ้าย้ายการ์ดข้ามชั้นให้บอกเหตุผลใน why ด้วย ห้ามละเว้นความเห็นใดโดยไม่บอก — ถ้าตัดทิ้งให้ใส่ใน grouping ด้วย issue = "(ไม่นำมาใช้)" พร้อมเหตุผล` },
   s2c: { title: 'เขียน Vision 1 ปี', why: 'งานเขียนที่ต้องกลั่นทั้งภาพเด็ก ภูเขาน้ำแข็ง และ Red Zone ให้เป็นย่อหน้าเดียว',
     task: `เขียน Vision ระยะ 1 ปี เป็นย่อหน้าเดียว ตามโครงสร้างเดียวกับ Vision ปีที่ 1 คือ
 "นักเรียน … ครู … ผู้บริหาร … ชุมชนและผู้ปกครอง …"
@@ -1289,6 +1291,7 @@ function vlFit(links) {
   return out;
 }
 function normalize(key, o) {
+  if (key === 'iceberg_y2' && o) o.grouping = L(o.grouping).filter(g => g && typeof g === 'object').map(g => ({ layer: String(g.layer || ''), side: String(g.side || ''), issue: String(g.issue || ''), from: L(g.from).map(String), why: String(g.why || g.reason || '') }));
   if (key === 'vision_y2' && o && o.links) o.links = vlFit(o.links);
   if (Array.isArray(o)) o = key === 'timeline_y2' || key === 'alignment' ? { rows: o } : { items: o };
   if (key === 'plan_y2') (o.items || []).forEach(p => p.activities = L(p.activities).map(a => typeof a === 'string' ? { text: a.replace(/^\*\s*/, ''), existing: /^\*/.test(a) } : a));
@@ -1534,7 +1537,8 @@ function exSync() { const ps = EXPL[st.step], m = $('#exMain'); if (!m || !ps) r
   m.querySelector('.exl').disabled = !i; m.querySelector('.exr').disabled = i >= ps.length - 1; m.querySelector('.exc').textContent = `${i + 1} / ${ps.length}`; document.querySelectorAll('.exth img').forEach((t, k) => t.classList.toggle('act', k === i)); }
 function exFull() { const e = $('#exMain'); if (e && !document.fullscreenElement) e.requestFullscreen && e.requestFullscreen().catch(() => {}); }
 document.addEventListener('keydown', e => { if (st.tab !== 'explain' || !EXPL[st.step] || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); exGo(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopPropagation(); exGo(-1); } }, true);
-function tabOrder(s) { return s.id === 's9b' ? ['prompt', 'result', 'board'] : s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c'].includes(s.id) ? ['board', 'prompt', 'result', 'explain'] : ['s5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
+function tabOrder(s) { const o = tabOrder0(s); return EXPL[s.id] ? ['explain', ...o.filter(x => x !== 'explain')] : o; }
+function tabOrder0(s) { return s.id === 's9b' ? ['prompt', 'result', 'board'] : s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c'].includes(s.id) ? ['board', 'prompt', 'result', 'explain'] : ['s5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
 function tabBtn(s, t) {
   const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id], explain: !!EXPL[s.id] }[t]; if (!on) return '';
   const [ic, lab] = { pick: ['📥', 'ดึง Redzone'], board: ['🗂', 'ระดมความคิด'], result: ['📈', 'สรุปผล'], prompt: ['🤖', 'Master Prompt'], explain: ['🖼', 'เปิดสไลด์อธิบาย'] }[t];
@@ -1822,7 +1826,7 @@ function resultView0(s) {
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data && key === 'redzone_review') { const d = compose('s3b'); if (hasData(d)) return tools + `<div class="small mute noprint" style="margin-bottom:8px">📂 แสดงข้อมูลจากไฟล์ DE ปลายน้ำ (ปีงบ 68) อัตโนมัติ — ${canEdit() ? 'กด ✏️ แก้ไขผลสรุป เพื่อปรับแล้วบันทึก' : 'ยังไม่ได้ปรับแก้'}</div><div class="vis">${show(key, d)}</div>`; }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
-  return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '') + (key === 'plan_y2' ? actLinkPanel() : '');
+  return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'iceberg_y2' ? iceGroupHtml(data) : '') + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '') + (key === 'plan_y2' ? actLinkPanel() : '');
 }
 
 /* ---- ตรวจว่าข้อมูลต้นทาง (Step 4) เปลี่ยนหลังบันทึกขั้นถัดไป: แจ้งเตือน + ให้ผู้ใช้กดยืนยันอัปเดตเอง (ไม่เขียนทับอัตโนมัติ) ---- */
@@ -2827,6 +2831,14 @@ function summaryView() {
 
 /* ---- editor ---- */
 const lines = a => L(a).map(T).join('\n');
+const GL = { phenomenon: 'ปรากฏการณ์', pattern: 'แบบแผนพฤติกรรม', structure: 'โครงสร้าง', values: 'ค่านิยม' }, GS = { asis: 'เป็นอยู่', tobe: 'อยากให้เกิด' };
+const gKey = (t, M) => { t = String(t || '').trim(); const k = Object.keys(M).find(k => t === k || t.startsWith(M[k].slice(0, 4))); return k || ''; };
+function iceGroupText(d) { return L(d.grouping).map(g => [GL[g.layer] || g.layer, GS[g.side] || g.side, g.issue, L(g.from).join('; '), g.why].join(' | ')).join('\n'); }
+function iceGroupParse(t) { return toList(t).map(l => { const p = l.split('|').map(x => x.trim()); return { layer: gKey(p[0], GL), side: gKey(p[1], GS), issue: p[2] || '', from: String(p[3] || '').split(/;|；/).map(x => x.trim()).filter(Boolean), why: p.slice(4).join(' | ') }; }).filter(g => g.issue || g.why); }
+function iceGroupHtml(d) {
+  const gs = L((d || {}).grouping); if (!gs.length) return '';
+  return `<details class="icegrp" open><summary>🧩 รายละเอียดการจัดกลุ่มความเห็น (AI รวมความใด → เป็นประเด็นใด เพราะอะไร) · ${gs.length} ประเด็น</summary>${gs.map(g => `<div class="igi"><div class="igh"><span class="ign">${esc(GL[g.layer] || g.layer)} · ${esc(GS[g.side] || g.side)}</span> <b>${esc(DEPPTX.plain(g.issue))}</b></div>${L(g.from).length ? `<ul class="igf">${L(g.from).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${g.why ? `<div class="igw">💡 เพราะ: ${esc(g.why)}</div>` : ''}</div>`).join('')}</details>`;
+}
 const toList = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 // ---- Step 5: การ์ดใหม่ที่ยังไม่อยู่ในผลสรุป ----
 function planMissing(d) {
@@ -2937,7 +2949,7 @@ function editorHtml(key, d) {
     <button onclick="addDraftItem(${esc(JSON.stringify(add))})">➕ เพิ่มรายการ</button>`;
   switch (key) {
     case 'dream_y2': return `<p class="small mute">หนึ่งบรรทัด = หนึ่งข้อ</p>` + fld('📘 ความรู้/ความเข้าใจ', ta('knowledge', lines(d.knowledge), 6)) + fld('💗 คุณลักษณะ/ทัศนคติ/เจตคติ', ta('attribute', lines(d.attribute), 6)) + fld('🛠 ความสามารถ', ta('ability', lines(d.ability), 6));
-    case 'iceberg_y2': return `<p class="small mute">หนึ่งบรรทัด = หนึ่งข้อ</p>` + LAYERS.map(([k, l]) => `<fieldset class="fset"><legend>${l}</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('สิ่งที่เป็นอยู่', ta(k + '.asis', lines((d[k] || {}).asis)))}</div><div class="grow">${fld('สิ่งที่อยากให้เกิด', ta(k + '.tobe', lines((d[k] || {}).tobe)))}</div></div></fieldset>`).join('');
+    case 'iceberg_y2': return `<p class="small mute">หนึ่งบรรทัด = หนึ่งข้อ</p><fieldset class="fset"><legend>🧩 รายละเอียดการจัดกลุ่มความเห็น</legend><div class="small mute">บรรทัดละ 1 ประเด็น: ชั้น | ฝั่ง | ประเด็น | ความเห็นที่รวม (คั่นด้วย ;) | เหตุผล</div>${ta('grouping', iceGroupText(d))}</fieldset>` + LAYERS.map(([k, l]) => `<fieldset class="fset"><legend>${l}</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('สิ่งที่เป็นอยู่', ta(k + '.asis', lines((d[k] || {}).asis)))}</div><div class="grow">${fld('สิ่งที่อยากให้เกิด', ta(k + '.tobe', lines((d[k] || {}).tobe)))}</div></div></fieldset>`).join('');
     case 'vision_y2': return fld('Vision 1 ปี', ta('text', d.text || '', 8));
     case 'redzone_review': return items(r => `<div class="row"><div class="grow">${fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`)}</div><div>${fld('สถานะ', `<select data-f="status">${['', 'บรรลุ', 'บรรลุบางส่วน', 'ยังไม่บรรลุ'].map(o => `<option ${o === r.status ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('เชิงปริมาณ', ta('quant', r.quant, 2)) + fld('เชิงคุณภาพ', ta('qual', r.qual, 2)) + fld('สิ่งที่ยังไปไม่ถึง', ta('gap', r.gap, 2)), { redzone: '', status: '', quant: '', qual: '', gap: '' });
     case 'redzones_y2': return items(r => `<div class="row"><div class="grow">${fld('ชื่อ Red Zone', `<input data-f="name" value="${esc(r.name)}">`)}</div><div>${fld('ประเภท', `<select data-f="type">${['คงเดิม', 'ต่อยอด', 'ใหม่'].map(o => `<option ${o === r.type ? 'selected' : ''}>${o}</option>`).join('')}</select>`)}</div></div>` + fld('KPI (บรรทัดละข้อ · KPI 1.n = เชิงคุณภาพจาก Vision · KPI 1.n.m = มีร้อยละ/จำนวนนับได้)', ta('kpis', lines(r.kpis), 6)) + fld('ที่มา/เหตุผล (ภูเขาน้ำแข็ง/Vision)', ta('reason', r.reason || '', 2)) + fld('หมายเหตุ/แนวทางต่อยอด', ta('note', r.note || '', 2)) + `<input type="hidden" data-f="from" value="${esc(r.from || '')}">`, { name: '', type: 'ใหม่', kpis: [] })
@@ -2961,7 +2973,7 @@ function readEditor(key, ed) {
   const get = (root, f) => { const e = root.querySelector(`[data-f="${f}"]`); return e ? e.value : ''; };
   const d = st.draft || {};
   if (key === 'dream_y2') ['knowledge', 'attribute', 'ability'].forEach(k => d[k] = toList(get(ed, k)));
-  if (key === 'iceberg_y2') LAYERS.forEach(([k]) => d[k] = { asis: toList(get(ed, k + '.asis')), tobe: toList(get(ed, k + '.tobe')) });
+  if (key === 'iceberg_y2') { LAYERS.forEach(([k]) => d[k] = { asis: toList(get(ed, k + '.asis')), tobe: toList(get(ed, k + '.tobe')) }); if (ed.querySelector('[data-f="grouping"]')) d.grouping = iceGroupParse(get(ed, 'grouping')); }
   if (key === 'vision_y2') d.text = get(ed, 'text').trim();
   const fs = Array.from(ed.querySelectorAll('fieldset[data-i]'));
   if (key === 'projects_y2') { const old = L(d.items); d.items = fs.map((f, fi) => ({ ...(old[fi] || {}), ...Object.fromEntries(PJ_EDIT.map(([k]) => [k, get(f, k)])), issue: '', match: get(f, 'match') || 'ตรง', use: !!(f.querySelector('[data-f="use"]') || {}).checked })); }
