@@ -749,6 +749,25 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 .icb-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.icb .col{background:rgba(255,255,255,.72);min-height:70px}
 .icb-wl{position:relative;height:0;border-top:3px dashed #0284c7;z-index:2}.icb-wl span{position:absolute;right:12px;top:-12px;background:#0284c7;color:#fff;font-size:12px;border-radius:99px;padding:1px 10px}
 @media(max-width:760px){.icb-cols{grid-template-columns:1fr}.ice0 .icb-in,.ice3 .icb-in{padding:0 4%}.ice1 .icb-in,.ice2 .icb-in{padding:0 2%}}
+
+/* คอลัมน์เป็นกระดานฟลิบชาร์ตกรอบไม้สีน้ำตาล มีโพสอิทแปะ */
+.board .col{border-top:0;border-radius:4px;background:#fffef9;box-shadow:0 0 0 6px #8a5a2b,0 0 0 7px #5b3a17,0 10px 18px rgba(0,0,0,.22);padding-top:34px;margin:14px 8px 10px;position:relative}
+.board .col::before{content:"";position:absolute;left:-6px;right:-6px;top:-6px;height:26px;border-radius:6px 6px 0 0;background:linear-gradient(#a8743a,#8a5a2b 60%,#6f4520);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+.board .col::after{content:"";position:absolute;top:-12px;left:0;right:0;height:30px;pointer-events:none;background:
+ linear-gradient(var(--cc),var(--cc)) 18px 8px/16px 18px no-repeat,
+ linear-gradient(#fde047,#fde047) calc(100% - 52px) 9px/15px 16px no-repeat,
+ linear-gradient(#f9a8d4,#f9a8d4) calc(100% - 30px) 10px/14px 15px no-repeat,
+ radial-gradient(circle,#e2e8f0 0 4px,#64748b 5px 6px,transparent 7px) 50% 2px/16px 16px no-repeat;transform:rotate(-1deg)}
+.board .col h4{margin-top:-4px;border-bottom:2px solid var(--cc,#94a3b8);padding-bottom:6px;margin-bottom:10px}
+.board{gap:26px 18px}
+.icb .col{box-shadow:none;margin:0;padding-top:10px;border-top:5px solid var(--cc);border-radius:12px}.icb .col::before,.icb .col::after{display:none}.icb .col h4{border-bottom:0;margin-top:0;padding-bottom:0;margin-bottom:8px}
+.nflip{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:20px;perspective:1400px;animation:nfbg .3s}
+@keyframes nfbg{from{opacity:0}to{opacity:1}}
+.nfcard{position:relative;width:min(640px,92vw);min-height:260px;background:var(--gc);border-radius:6px 6px 26px 6px;padding:26px 30px;box-shadow:0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;transform-origin:center;animation:nfin .55s cubic-bezier(.2,.8,.25,1)}
+.nflip.out .nfcard{animation:nfout .38s ease-in forwards}.nflip.out{animation:nfbg .38s reverse forwards}
+@keyframes nfin{from{transform:rotateY(-100deg) scale(.4);opacity:0}60%{opacity:1}to{transform:none}}
+@keyframes nfout{to{transform:rotateY(100deg) scale(.4);opacity:0}}
+.nfc{font-size:14px;font-weight:600;color:#b91c1c}.nft{line-height:1.45;font-weight:500;word-break:break-word;flex:1}.nfw{font-size:15px;color:#475569}
 </style>
 </head>
 <body>
@@ -1649,7 +1668,7 @@ const monChips = i => { const ms = L((i.meta || {}).months).map(Number); if (!ms
 function setRzf(k) { const s = STEP[st.step]; const its = stepItems(s.id); const all = Array.from(new Set([...rzList(s.cats.find(c => c.rz).rz), ...its.map(i => (i.meta || {}).rz).filter(Boolean)])); st.rzf = st.rzf || {}; st.rzf[s.id] = k === 'all' ? 'all' : all[k]; render.force = true; render(); }
 function noteHtml(i) {
   const s = STEP[i.step]; const dr = canEdit() && !i.hidden;
-  return `<div class="note ${i.starred ? 'star' : ''}" ${dr ? `draggable="true" ondragstart="ndStart(event,'${i.id}')" ondragend="ndEnd(event)"` : ''} style="--gc:${GCOL[i.group_no] || '#fff'};${i.hidden ? 'opacity:.4' : ''}">${i.starred ? '<span class="pinic" title="ปักหมุด">📌</span>' : ''}
+  return `<div class="note ${i.starred ? 'star' : ''}" data-id="${i.id}" ${dr ? `draggable="true" ondragstart="ndStart(event,'${i.id}')" ondragend="ndEnd(event)"` : ''} style="--gc:${GCOL[i.group_no] || '#fff'};${i.hidden ? 'opacity:.4' : ''}">${i.starred ? '<span class="pinic" title="ปักหมุด">📌</span>' : ''}
     ${i.step === 's4' && boardCat(i) === 'new' ? `<span class="rzkind">${(i.meta || {}).reason || i.cat === 'extend' ? '💬 เหตุผล/ที่มา' : '🆕 ชื่อ Red Zone ใหม่'}</span>` : ''}${esc(i.content)}${i.cat === 'tl' ? monChips(i) : ''}${(i.cat === 'measure' || i.cat === 'quality') && (i.meta || {}).act && i.cat === 'measure' ? `<div class="small mute">↳ ${esc(i.meta.act)}</div>` : ''}
     ${s5Meta(i)}<div class="meta">${(i.meta || {}).rz ? `<span class="rzTag">${esc(i.meta.rz)}</span>` : ''}${nameTag(i)}${(i.meta || {}).merged ? '<span class="small">✓ อยู่ใน Timeline</span>' : ''}${i.votes ? `<span>❤️ ${i.votes}</span>` : ''}</div>
     <div class="acts noprint"><button title="เห็นด้วย (กดอีกครั้งเพื่อยกเลิก)" onclick="vote('${i.id}')">${localStorage.getItem('de_v_' + i.id) ? '💖' : '🤍'}</button>
@@ -1666,6 +1685,18 @@ function iceBoard(s, vis) {
     return `<div class="col icbc ${asis ? 'asis' : 'tobe'}" style="--cc:${asis ? '#64748b' : '#dc2626'}" ${canEdit() ? `ondragover="ndOver(event)" ondragleave="ndLeave(event)" ondrop="ndDrop(event,'${c.k}')"` : ''}><h4><span>${asis ? '📍 เป็นอยู่' : '🌟 อยากให้เกิด'}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`; };
   return `<div class="icb">${LY.map(([k, lab, sub, cl], n) => `${n === 1 ? '<div class="icb-wl"><span>🌊 ระดับผิวน้ำ — เหนือน้ำ = มองเห็น · ใต้น้ำ = มองไม่เห็น</span></div>' : ''}<section class="icb-r ${cl}"><div class="icb-sh"></div><div class="icb-in"><div class="icb-h"><b>${lab}</b><small>${sub}</small></div><div class="icb-cols">${['asis', 'tobe'].map(t => s.cats.find(c => c.k === k + '_' + t)).filter(Boolean).map(col).join('')}</div></div></section>`).join('')}</div>`;
 }
+
+// ดับเบิลคลิกโพสอิท → ขยายแบบพลิก (flip)
+function noteFlip(id) {
+  const i = st.items.get(id); if (!i) return; const old = $('#nflip'); if (old) old.remove();
+  const m = i.meta || {}; const c = (STEP[i.step].cats.find(c => c.k === i.cat) || {}).label || '';
+  const z = document.createElement('div'); z.id = 'nflip'; z.className = 'nflip';
+  z.innerHTML = `<div class="nfcard" style="--gc:${GCOL[i.group_no] || '#fde68a'}">${i.starred ? '<span class="pinic" style="font-size:34px;top:-18px;left:18px">📌</span>' : ''}<div class="nfc">${esc(m.rz ? m.rz : c)}</div><div class="nft" style="font-size:${i.content.length > 140 ? 24 : i.content.length > 60 ? 32 : 42}px">${esc(i.content)}</div>${s5Meta(i)}<div class="nfw">${esc((m.anon || !i.author ? '' : i.author + ' · ') + gname(i.group_no))}${i.votes ? ` · ❤️ ${i.votes}` : ''}</div><div class="small mute" style="margin-top:10px">แตะที่ใดก็ได้เพื่อปิด · Esc</div></div>`;
+  z.onclick = () => { z.classList.add('out'); setTimeout(() => z.remove(), 380); };
+  document.body.appendChild(z);
+}
+document.addEventListener('dblclick', e => { const n = e.target.closest && e.target.closest('.note[data-id]'); if (!n || e.target.closest('.acts,button,select,input,textarea')) return; try { getSelection().removeAllRanges(); } catch (x) { } noteFlip(n.dataset.id); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const z = $('#nflip'); if (z) z.click(); } });
 // ลากการ์ดไปวางต่างหมวด (เฉพาะแอดมิน PIN)
 function s5Meta(i) { const m = i.meta || {}; if (i.step !== 's5' || (i.cat !== 'act_new' && i.cat !== 'act_old' && i.cat !== 'measure' && i.cat !== 'kpilink')) return ''; const a = []; if (m.project) a.push(`<span class="s5chip pj">🏷 ${esc(m.project)}</span>`); L(m.kpis).forEach(k => a.push(`<span class="s5chip">KPI ${esc(k)}</span>`)); return a.length ? `<div class="s5chips">${a.join('')}</div>` : ''; }
 let _dragId = null;
