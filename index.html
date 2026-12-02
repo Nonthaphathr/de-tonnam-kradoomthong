@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="pptx-fill.js?v=63"></script>
+<script src="pptx-fill.js?v=64"></script>
 <script src="demo.js?v=59"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
@@ -2166,7 +2166,7 @@ function projView(d) {
     ${pjChecklist(f)}${kaFab()}
     <div class="pjwrap"><h3 class="pjt">ตารางความเชื่อมโยงแผน DE กับแผนปฏิบัติการ ปีงบประมาณ ${FY}${f ? `<br><small style="color:#B91C1C">Red Zone: ${esc(f)}</small>` : ''}</h3>
     <table class="pjtbl"><thead><tr>${ed ? '<th class="noprint" style="width:48px">ใช้</th>' : ''}<th style="width:46px">ลำดับ</th>${PJ_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
-    ${it.map((r, n) => { const i = r._i; return `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${n + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([fk]) => `<td>${fk === 'issue' ? pjIssueCell(r, i, ed) : fk === 'own' ? pjOwnCell(r, i, ed) : fk === 'percent' ? pctBar(r.percent) + (ed ? `<div class="noprint"><b class="pjdel" title="แก้เปอร์เซ็นต์" onclick="itemEdit('projects_y2:items.${i}.percent')">✏️</b></div>` : '') : cellEd('projects_y2', i, fk, r[fk], ed)}${fk === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
+    ${it.map((r, n) => { const i = r._i; return `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${n + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([fk]) => `<td>${fk === 'issue' ? pjIssueCell(r, i, ed) : fk === 'own' ? pjOwnCell(r, i, ed) : fk === 'percent' ? pctBar(r.percent)  : cellEd('projects_y2', i, fk, r[fk], ed)}${fk === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
     </tbody></table></div>`;
 }
 // ---- 9.1 มุมมองการ์ด (ใช้งานหลัก) ----
@@ -2185,7 +2185,7 @@ function pjCards(d) {
     const nrel = (sp.k ? sp.k.split('\n').filter(Boolean).length : 0) + (sp.a ? sp.a.split('\n').filter(Boolean).length : 0);
     return `<article class="pj2c ${r.use === false ? 'off' : ''}">
       <div class="pj2h">${ed ? `<label class="pj2sw" title="ใช้โครงการนี้"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)"><i></i></label>` : ''}<div class="pj2n">${cellEd('projects_y2', i, 'project', r.project, ed)}${r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</div>${ed ? `<b class="pj2del" title="ลบโครงการ" onclick="pjDel(${i})">🗑</b>` : ''}</div>
-      <div class="pj2m"><span class="pj2o">👤 ${cellEd('projects_y2', i, 'owner', r.owner, ed)}</span><span class="pj2p">${pctBar(r.percent) || '<span class="mute small">— %</span>'}${ed ? `<b class="pjdel noprint" title="แก้เปอร์เซ็นต์" onclick="itemEdit('projects_y2:items.${i}.percent')">✏️</b>` : ''}</span></div>
+      <div class="pj2m"><span class="pj2o">👤 ${cellEd('projects_y2', i, 'owner', r.owner, ed)}</span><span class="pj2p">${pctBar(r.percent) || '<span class="mute small">— %</span>'}</span></div>
       <div class="pj2l">รับผิดชอบ KPI <span class="mute">(กดเพื่อเลือก)</span></div>
       <div class="pj2ts">${ks.map(tog).join('') || '<span class="mute small">Red Zone นี้ยังไม่มี KPI 3 หลัก</span>'}${kc.length ? `<details class="pj2kra" ${kc.some(c => o.includes(c)) ? 'open' : ''}><summary>👥 KPI ผู้เกี่ยวข้อง ${kc.filter(c => o.includes(c)).length ? `(${kc.filter(c => o.includes(c)).length})` : ''}</summary>${kc.map(tog).join('')}</details>` : ''}</div>
       ${r.next || ed ? `<div class="pj2x"><span>➡️</span>${cellEd('projects_y2', i, 'next', r.next, ed)}</div>` : ''}
@@ -2593,13 +2593,18 @@ function timelineSlides(d, edit) {
   const f = DL.timeline.frame, [h0, h1] = DL.timeline.hdrH, rh = DL.timeline.rowH;
   const cw = DL.timeline.colW, fixed = cw[0] + cw[1], monW = cw.slice(2).reduce((x, y) => x + y, 0), tot = fixed + monW;
   const cols = [cw[0], cw[1], ...ms.map(() => monW / ms.length)].map(c => (c / tot * 100).toFixed(3) + '%');
-  for (let i = 0; i < Math.max(rows.length, 1); i += per) {
-    const ch = rows.slice(i, i + per);
+  // แบ่งหน้าตามความยาวข้อความ (ฟอนต์เท่ากันทุกแถว): แถวยาวกินพื้นที่หลายหน่วย เกินงบก็ขึ้นหน้าใหม่
+  const actTxt = a => String(a || '').replace(/^\s*\*(?!\*)\s*/, '');
+  const cost = r => { const n = Math.ceil(Math.max(1, DEPPTX.plain(actTxt(r.activity)).replace(/[ัิ-ฺ็-๎]/g, '').length) / 50); return Math.max(1, Math.ceil(n / 3)); };
+  const pages = []; { let cur = [], used = 0; rows.forEach((r, ri) => { const c = cost(r); if (cur.length && used + c > per) { pages.push(cur); cur = []; used = 0; } cur.push({ r, ri, c }); used += c; }); if (cur.length) pages.push(cur); }
+  if (!pages.length) pages.push([]);
+  for (const pg of pages) {
+    const ch = pg.map(x => x.r); const i = pg.length ? pg[0].ri : 0;
     let prev = i > 0 ? rows[i - 1].redzone : null;
-    const H = h0 + h1 + Math.max(ch.length, 1) * rh;
-    const body = ch.map((r, k) => { const show = r.redzone !== prev; prev = r.redzone; const ri = i + k; const on = L(r.months).map(Number);
+    const H = h0 + h1 + Math.max(pg.reduce((a, x) => a + x.c, 0), 1) * rh;
+    const body = pg.map(({ r, ri, c }) => { const show = r.redzone !== prev; prev = r.redzone; const on = L(r.months).map(Number);
       const cnt = r._cnt || {};
-      return `<tr style="height:${(rh / H * 100).toFixed(2)}%"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(r.activity || '')}${r._n && st.showOwners && r._who && r._who.length ? ` <span class="cardtag" title="${esc(r._who.join(', '))}">📱 ${esc(r._who.slice(0, 2).join(', '))}${r._who.length > 2 ? ' +' + (r._who.length - 2) : ''}</span>` : r._n ? ` <span class="cardtag">📱 ${r._n}</span>` : ''}</td>${st._gantt ? ganttCells(ms, on) : ms.map(m => `<td class="m ${on.includes(m.m) ? 'on' : ''}" ${edit ? `onclick="tlToggle(${ri},${m.m})" title="${m.label}"` : ''}>${cnt[m.m] && edit ? `<span class="vc">${cnt[m.m]}</span>` : ''}</td>`).join('')}</tr>`; }).join('');
+      return `<tr style="height:${(rh * c / H * 100).toFixed(2)}%"><td class="rzc">${show ? esc(r.redzone || '') : ''}</td><td>${esc(actTxt(r.activity)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '')}${r._n && st.showOwners && r._who && r._who.length ? ` <span class="cardtag" title="${esc(r._who.join(', '))}">📱 ${esc(r._who.slice(0, 2).join(', '))}${r._who.length > 2 ? ' +' + (r._who.length - 2) : ''}</span>` : r._n ? ` <span class="cardtag">📱 ${r._n}</span>` : ''}</td>${st._gantt ? ganttCells(ms, on) : ms.map(m => `<td class="m ${on.includes(m.m) ? 'on' : ''}" ${edit ? `onclick="tlToggleEv(${ri},${m.m},event)" title="${m.label} (Shift+คลิก = เลือกต่อเนื่องจากเดือนก่อนหน้า)"` : ''}>${cnt[m.m] && edit ? `<span class="vc">${cnt[m.m]}</span>` : ''}</td>`).join('')}</tr>`; }).join('');
     out.push(slide('s43', `<div class="ov tbl gt ${edit ? 'edit' : ''}" style="left:${pc(f[0], SW)};top:${pc(f[1], SH)};width:${pc(f[2], SW)};height:${pc(H, SH)};--pt:11;background:#fff">
       <table><colgroup>${cols.map(c => `<col style="width:${c}">`).join('')}</colgroup>
       <tr class="th0" style="height:${(h0 / H * 100).toFixed(2)}%"><td rowspan="2" class="thg">ประเด็น<br>Red Zone</td><td rowspan="2" class="thg">กิจกรรม</td><td colspan="${ms.length}" class="thl">ช่วงเดือนในปี พ.ศ. ${DEPPTX.yearsLabel(ms)}</td></tr>
@@ -2649,6 +2654,20 @@ function tlChanged(soft) {
   tlChanged.h = setTimeout(() => saveResult('timeline_y2', st.results.timeline_y2), 700);
 }
 // ผู้ดำเนินการคลิกเดือน = กำหนดเอง (manual) สำหรับกิจกรรมนั้น
+let tlLast = null;
+function tlToggleEv(ri, m, e) {
+  const sh = e && e.shiftKey, prev = tlLast; tlLast = { ri, m };
+  if (!sh || !prev || prev.ri !== ri || prev.m === m) return tlToggle(ri, m);
+  const d = tlData(), eff = tlEffective(d).rows[ri]; if (!eff) return;
+  const k = tlKey(eff.redzone, eff.activity); d.rows = L(d.rows); let r = d.rows.find(x => tlKey(x.redzone, x.activity) === k);
+  if (!r) { r = { redzone: eff.redzone, activity: eff.activity, months: [] }; d.rows.push(r); }
+  if (!r.manual) { r.months = eff.months.slice(); r.manual = true; }
+  const order = DEPPTX.monthsOf(d.range).map(x => x.m), a = order.indexOf(prev.m), b = order.indexOf(m);
+  if (a < 0 || b < 0) return tlToggle(ri, m);
+  const rng = order.slice(Math.min(a, b), Math.max(a, b) + 1);
+  r.months = Array.from(new Set([...r.months, ...rng]));   // เลือกช่วงต่อเนื่อง (Shift+คลิก)
+  tlChanged();
+}
 function tlToggle(ri, m) {
   const d = tlData(), eff = tlEffective(d).rows[ri]; if (!eff) return;
   const k = tlKey(eff.redzone, eff.activity);
@@ -3075,7 +3094,7 @@ function importAI(key) {
     let o = parseAI($('#aiPaste').value);
     if (key === 'alignment' && o.reflection) { saveResult('reflection', o.reflection); delete o.reflection; }
     if (key === 'alignment') { const ap0 = L(R('aplan_' + FY).projects); L(o.rows).forEach(r => { if (r && r.reason) r.reason = String(r.reason).replace(/\(?\bP(\d{1,3})\b\)?/g, (m, n) => ap0[+n - 1] ? '“' + ap0[+n - 1].name + '”' : m); }); }
-    if (key === 'tools_y2' && (o.projects || o.tools)) { ingestPT(o); render.force = true; render(); toast('นำเข้าตารางโครงการที่ตรวจแล้ว (9.1) และเครื่องมือวัด (9.2) แล้ว'); return; }
+    if (key === 'tools_y2' && (o.projects || o.tools)) { ingestPT(o); st.tab = 'result'; st.editing = false; st.draft = null; render.force = true; render(); toast('นำเข้าตารางโครงการที่ตรวจแล้ว (9.1) และเครื่องมือวัด (9.2) แล้ว'); return; }
     if (key === 'alignment' && (o.projects || o.tools)) {
       const ap = L(R('aplan_' + FY).projects);
       if (Array.isArray(o.projects)) saveResult('projects_y2', { items: o.projects.map(p => { const m = /^P(\d+)$/i.exec(String(p.code || '').trim()); const src = m ? ap[+m[1] - 1] : ap.find(x => x.name === p.project); return { redzone: p.redzone || '', project: p.project || (src || {}).name || '', owner: p.owner || (src || {}).owner || '', percent: Math.max(0, Math.min(100, Math.round(+String(p.percent ?? '').replace(/[^\d.]/g, '') || 0))), issue: p.kpi_rel || p.act_rel ? '' : p.issue || '', kpi_rel: p.kpi_rel ?? (p.issue ? undefined : ''), act_rel: p.act_rel ?? (p.issue ? undefined : ''), ...(Array.isArray(p.kpis) ? { kpis: p.kpis.map(x => (String(x).match(/\d+\.\d+\.\d+/) || [String(x)])[0]) } : {}), next: p.next || '', note: p.note || '', match: p.match || 'ตรง', code: p.code || '', use: true }; }).sort((a, b) => b.percent - a.percent).filter((p, i, arr) => arr.slice(0, i).filter(x => x.redzone === p.redzone).length < 5), _src: 'ai' });
@@ -3444,7 +3463,7 @@ function renderJoin() {
           <div class="plbl" style="margin-top:8px">ที่มา/เหตุผล (เชื่อมกับภูเขาน้ำแข็งหรือ Vision)</div><textarea data-cat="new" oninput="presenceTyping('new')" placeholder="เช่น ภูเขาน้ำแข็งชั้นปรากฏการณ์: นักเรียนติดหนี้ร้านค้า…">${esc(st.jdraft['s4:new'] || '')}</textarea>`
         : s.id === 's5' && !locked && (c.k === 'act_old' || c.k === 'act_new') ? nlHtml(c.k)
         : s.id === 's5' && !locked && c.k === 'quality' ? `<div class="plbl">เลือกระดับให้กิจกรรมเดิมแต่ละข้อ (จากแผ่นที่ 1)</div><div id="p3body" class="p3" data-cat="quality">${qualHtml()}</div>`
-        : s.id === 's7' ? `<div class="plbl">🗓 เสนอช่วงเวลาดำเนินกิจกรรม (แตะเลือกได้หลายเดือน)</div><div class="monpick" data-cat="${k}">${tlMS.map(m => `<button class="${L(st.jmon[k]).includes(m.m) ? 'act' : ''}" onclick="padMon('${k}',${m.m},this)">${m.label}</button>`).join('')}</div>`
+        : s.id === 's7' ? `<div class="plbl">🗓 เสนอช่วงเวลาดำเนินกิจกรรม (แตะเลือกได้หลายเดือน)</div><div class="monpick" data-cat="${k}">${tlMS.map(m => `<button class="${L(st.jmon[k]).includes(m.m) ? 'act' : ''}" onclick="padMon('${k}',${m.m},this,event)">${m.label}</button>`).join('')}</div>`
         : `${c.rz && !rzKind ? `<select data-cat="${k}" class="prz"><option value="">— เลือก Red Zone —</option>${rzList(c.rz).map(r => `<option ${r === st.jrzs[k] ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}
         <textarea data-cat="${k}" oninput="presenceTyping('${c.k}')" ${locked ? 'disabled' : ''} placeholder="${locked ? 'เลือก Red Zone ด้านบนก่อน' : 'เขียนความคิด 1 ข้อ ต่อ 1 แผ่น…'}" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();padSend('${k}')}">${esc(st.jdraft[s.id + ':' + k] || '')}</textarea>`}
       ${st.me.name ? `<label class="pname"><input type="checkbox" ${st.jshow ? 'checked' : ''} onchange="setJShow(this.checked)"> 👤 แสดงชื่อ “${esc(st.me.name)}” บนโพสต์อิท</label>` : ''}
@@ -3713,7 +3732,13 @@ async function padSend(key) {
   setTimeout(() => note.classList.remove('fly'), 450);
 }
 function padRz(cat, btn) { st.jrzs[cat] = btn.textContent; btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('act', b === btn)); }
-function padMon(cat, m, btn) { const a = L(st.jmon[cat]); st.jmon[cat] = a.includes(m) ? a.filter(x => x !== m) : [...a, m]; btn.classList.toggle('act'); presenceTyping(/^tl\d/.test(cat) ? 'tl' : cat); }
+let padMonLast = {};
+function padMon(cat, m, btn, ev) {
+  const prev = padMonLast[cat]; padMonLast[cat] = m;
+  if (ev && ev.shiftKey && prev != null && prev !== m) { const ms = DEPPTX.monthsOf(R('timeline_y2').range).map(x => x.m), a0 = ms.indexOf(prev), b0 = ms.indexOf(m); if (a0 >= 0 && b0 >= 0) { const rng = ms.slice(Math.min(a0, b0), Math.max(a0, b0) + 1); st.jmon[cat] = Array.from(new Set([...L(st.jmon[cat]), ...rng])); render.force = true; render(); return; } }
+  padMonOne(cat, m, btn);
+}
+function padMonOne(cat, m, btn) { const a = L(st.jmon[cat]); st.jmon[cat] = a.includes(m) ? a.filter(x => x !== m) : [...a, m]; btn.classList.toggle('act'); presenceTyping(/^tl\d/.test(cat) ? 'tl' : cat); }
 function setJShow(v) { st.jshow = v; localStorage.setItem('de_jshow', v ? '1' : '0'); document.querySelectorAll('.pname input').forEach(i => i.checked = v); if (LIVE) LIVE.track(meState(false)).catch(() => { }); }
 const ROLES = ['ผู้บริหาร', 'ครู', 'ผู้ปกครอง', 'นักเรียน', 'กรรมการสถานศึกษา', 'บุคลากร'];
 function loadProf() { try { return JSON.parse(localStorage.getItem('de_prof') || '{}') || {}; } catch (e) { return {}; } }

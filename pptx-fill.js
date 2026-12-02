@@ -641,8 +641,8 @@
       const N = ms.length;
       // ความสูงแถว: ประเมินจากข้อความ (ให้ลูกศร Gantt วางตรงแถวเสมอ) แล้วแบ่งหน้าตามความสูงรวม
       const CW = LAYOUT.timeline.colW, RH = LAYOUT.timeline.rowH, BUDGET = per * RH;
-      const actSz = r => visLen(r.activity || '') > 60 ? 9.5 : 11;
-      const rowHOf = (r, show) => Math.ceil(Math.max(RH, needH([{ text: r.activity || '' }], CW[1], actSz(r)) * 1.08, show ? needH([{ text: r.redzone || '' }], CW[0], 11) * 1.12 : 0) / 1000) * 1000;
+      const actSz = () => 10.5; /* ฟอนต์เท่ากันทุกแถว — ยาวเกินให้ขึ้นหน้าใหม่ */
+      const rowHOf = (r, show) => Math.ceil(Math.max(RH, needH([{ text: String(r.activity || '').replace(/^\s*\*(?!\*)\s*/, '') }], CW[1], actSz(r)) * 1.08, show ? needH([{ text: r.redzone || '' }], CW[0], 11) * 1.12 : 0) / 1000) * 1000;
       const chunks = []; { let cur = [], used = 0, prev = null;
         tl.forEach(r => { const h0 = rowHOf(r, r.redzone !== prev || !cur.length); if (cur.length && used + h0 > BUDGET) { chunks.push(cur); cur = []; used = 0; } const h = rowHOf(r, !cur.length || r.redzone !== prev); cur.push(Object.assign({}, r, { _h: h })); used += h; prev = r.redzone; });
         if (cur.length) chunks.push(cur); }
@@ -670,7 +670,7 @@
           const show = r.redzone !== prev; prev = r.redzone; const h = r._h;
           box(g.x, y, W0, h, show ? [{ text: r.redzone || '', b: true, color: 'B91C1C' }] : [], { fill: F.rz, anchor: 't', max: 11, min: 8 });
           if (!show) addTextBox(ctx, d, { x: g.x, y, w: W0, h, paras: [{ text: ' ' }], fill: F.rz, line: LN, sz: 8 });
-          box(g.x + W0, y, W1, h, [{ text: r.activity || '' }], { fill: F.act, anchor: 'ctr', max: actSz(r), min: 8 });
+          box(g.x + W0, y, W1, h, [{ text: String(r.activity || '').replace(/^\s*\*(?!\*)\s*/, '') }], { fill: F.act, anchor: 'ctr', max: actSz(r), min: actSz(r) });
           ms.forEach((m, i) => addTextBox(ctx, d, { x: g.x + W0 + W1 + i * WM, y, w: WM, h, paras: [{ text: ' ' }], fill: 'FFFFFF', line: LN, sz: 8 }));
           const on = (r.months || []).map(Number);
           let a = -1; ms.forEach((m, mi) => { const isOn = on.includes(m.m); if (isOn && a < 0) a = mi; if (a >= 0 && (!isOn || mi === N - 1)) { arrows.push({ a, b: isOn ? mi : mi - 1, y, h }); a = -1; } });
