@@ -774,6 +774,7 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 .phelp{margin-top:10px;background:#dcfce7;border:1px solid #86efac;color:#166534;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.45}
 .urb{display:inline-flex;gap:6px;margin-left:auto}.urb button{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-family:inherit}.urb button:disabled{opacity:.4;cursor:default}.urb+.sortsel{margin-left:0!important}
 .s4merged{margin-top:4px;padding:4px 8px;background:#ecfdf5;border-left:3px solid #10b981;border-radius:6px;font-size:12.5px;color:#065f46}.s4mg select{margin-top:4px;font-size:12px;max-width:100%;padding:2px 4px}
+.s4icem{margin:8px 0;padding:8px 12px;background:#ecfeff;border-left:3px solid #06b6d4;border-radius:8px;font-size:13px;color:#155e75}
 </style>
 </head>
 <body>
@@ -1640,11 +1641,11 @@ function s4Board() {
   const N = s4N(), rk = s4Rank(), ps = s4Picks(), mx = Math.max(1, ...rk.map(r => r.count));
   const kp = stepItems('s4', canEdit() && st.showHidden).filter(i => i.cat === 'kpi' && (st.gfilter === 'all' || i.group_no == st.gfilter));
   const tag = f => { const x = S4FROM[f]; return x ? `<span class="s4from" style="--cc:${x[1]}">${x[0]}</span>` : ''; };
-  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}</div>` : ''}${(r.merged || []).map(g => `<div class="s4merged">🔗 หลอมรวมจาก “${esc(g.name)}”${g.reason ? ' — ' + esc(g.reason) : ''}${canEdit() ? ` <a href="#" class="noprint" onclick="s4Unmerge(${esc(JSON.stringify(g.name))});return false">ยกเลิก</a>` : ''}</div>`).join('')}${s4MergeUi(r, rk)}</td>
+  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}</div>` : ''}${L(R('rz_ice').matched).filter(m => m.fits && m.fits.trim() === r.name).map(m => `<div class="s4merged">🧊 ภูเขาน้ำแข็งเข้ากับข้อนี้: ${esc(m.phenomenon)}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}${(r.merged || []).map(g => `<div class="s4merged">🔗 หลอมรวมจาก “${esc(g.name)}”${g.reason ? ' — ' + esc(g.reason) : ''}${canEdit() ? ` <a href="#" class="noprint" onclick="s4Unmerge(${esc(JSON.stringify(g.name))});return false">ยกเลิก</a>` : ''}</div>`).join('')}${s4MergeUi(r, rk)}</td>
     <td style="width:38%"><div class="s4bar"><i style="width:${r.count / mx * 100}%"></i><b>${r.count}</b></div><div class="small mute" title="${esc(r.who.map(i => i.author || gname(i.group_no)).join(', '))}">น้ำหนักลำดับ ${r.weight}${r.who.length && !st.hideNames ? ' · ' + esc(r.who.slice(0, 4).map(i => ((i.meta || {}).anon || !i.author) ? gname(i.group_no) : i.author).join(', ')) + (r.who.length > 4 ? ` +${r.who.length - 4}` : '') : ''}</div></td>
     <td class="s4kc">${kp.filter(i => (i.meta || {}).rz === r.name).map(noteHtml).join('') || '<span class="mute small">—</span>'}</td></tr>`).join('');
   return `<div class="s4sum"><div><b>${ps.length}</b> คนส่งแล้ว</div><div>เลือกคนละ <b>${N}</b> เรื่อง</div><div>KPI <b>${kp.length}</b> ข้อ</div><div class="small mute">อันดับ = จำนวนคนที่เลือก (เท่ากันดูน้ำหนักลำดับ: อันดับ 1 = ${N} คะแนน …)</div></div>
-    <table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>`;
+    ${(() => { const z = R('rz_ice'), names = new Set(rk.map(x => x.name)), lost = L(z.matched).filter(m => !names.has((m.fits || '').trim())); return (z.note || lost.length) ? `<div class="s4icem">🧊 <b>สรุปจากภูเขาน้ำแข็ง (AI)</b>${z.note ? `<div>${esc(z.note)}</div>` : ''}${lost.map(m => `<div class="small">↪ ${esc(m.phenomenon)}${m.fits ? ' <b>→ ' + esc(m.fits) + '</b>' : ''}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}</div>` : ''; })()}<table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>`;
 }
 function boardView(s) {
   const its = stepItems(s.id, canEdit() && st.showHidden);
@@ -3007,7 +3008,7 @@ function buildIcePrompt() {
 อ่าน "ปรากฏการณ์ของนักเรียน (สิ่งที่เป็นอยู่)" จากภูเขาน้ำแข็งปีที่ 2 ด้านล่าง แล้วสรุปเป็นประเด็น Red Zone
 - เขียนชื่อแบบ Red Zone = ปัญหาพฤติกรรมของนักเรียน สั้น กระชับ ขึ้นต้นด้วย "ขาด…" หรือ "นักเรียน…" (เช่น "ขาดวินัยในการส่งงาน") ไม่เกิน 12 คำ
 - รวมปรากฏการณ์ที่ซ้ำ/ใกล้เคียงเป็นข้อเดียว ได้ 3–6 ข้อ เรียงจากที่พบบ่อย/รุนแรงก่อน
-- **ห้ามซ้ำ** กับ Red Zone ชุดที่ 1 (ร่างปรับจาก DE ปลายน้ำ) ด้านล่าง ถ้าปรากฏการณ์ตรงกับชุดที่ 1 ให้ข้าม
+- **ห้ามซ้ำ** กับ Red Zone ชุดที่ 1 (ร่างปรับจาก DE ปลายน้ำ) ด้านล่าง ถ้าปรากฏการณ์ตรงกับชุดที่ 1 ไม่ต้องสร้างเป็นข้อใหม่ แต่ให้บันทึกไว้ใน "matched" (ระบุว่าเข้ากับ Red Zone ชุดที่ 1 ข้อไหน และเหตุผลสั้น ๆ) เพื่อแสดงบนบอร์ด
 - reason = ปรากฏการณ์ต้นทางที่ใช้ (คัดลอกสั้น ๆ คั่นด้วย /)
 - ห้ามแต่งข้อเท็จจริงที่ไม่มีในข้อมูล
 
@@ -3019,18 +3020,23 @@ ${icePhen().map(t => '- ' + t).join('\n') || '(ยังไม่มีข้อ
 
 # รูปแบบคำตอบ
 สรุปสั้น 2–3 บรรทัด แล้วตามด้วย JSON ใน code block \`\`\`json เพียงบล็อกเดียว:
-{"items":[{"name":"ขาด...","reason":"ปรากฏการณ์ต้นทาง / ..."}]}`;
+{"items":[{"name":"ขาด...","reason":"ปรากฏการณ์ต้นทาง / ..."}],"matched":[{"phenomenon":"ปรากฏการณ์/ความเห็นที่เหลือ","fits":"ชื่อ Red Zone ชุดที่ 1 ที่เข้ากัน (คัดลอกชื่อให้ตรง)","why":"เหตุผลสั้น ๆ ว่าทำไมเข้ากัน"}],"note":"สรุปภาพรวม 1–2 ประโยค (ไม่บังคับ)"}
+- items: Red Zone ใหม่ที่ไม่ซ้ำชุดที่ 1 (อาจมีเพียง 1–2 ข้อ หรือเป็น [] ถ้าทุกอย่างเข้ากับชุดที่ 1 ได้)
+- matched: ปรากฏการณ์ที่เหลือซึ่งเข้ากันได้กับ Red Zone ชุดที่ 1 (ถ้าไม่มีให้เป็น [])`;
 }
 function iceImport() {
-  try { const o = parseAI($('#icePaste').value); const items = L(o.items || o).map(x => typeof x === 'string' ? { name: x, reason: '' } : { name: String(x.name || '').trim(), reason: String(x.reason || '').trim() }).filter(x => x.name);
-    if (!items.length) return toast('ไม่พบรายการ Red Zone ใน JSON'); st.iceDraft = items; render.force = true; render(); toast('นำเข้าแล้ว — ตรวจ/แก้ แล้วกดบันทึก');
+  try { const o = parseAI($('#icePaste').value); const mt = L(o.matched).map(x => ({ phenomenon: String(x.phenomenon || '').trim(), fits: String(x.fits || '').trim(), why: String(x.why || x.reason || '').trim() })).filter(x => x.fits || x.phenomenon); st.iceMatched = { matched: mt, note: String(o.note || '').trim() };
+    const items = L(o.items || o).map(x => typeof x === 'string' ? { name: x, reason: '' } : { name: String(x.name || '').trim(), reason: String(x.reason || '').trim() }).filter(x => x.name);
+    if (!items.length && !mt.length) return toast('ไม่พบรายการ Red Zone ใน JSON'); st.iceDraft = items; render.force = true; render(); toast('นำเข้าแล้ว — ตรวจ/แก้ แล้วกดบันทึก');
   } catch (e) { toast(e.message); }
 }
+function iceMatchOf() { const o = st.iceMatched || { matched: L(R('rz_ice').matched), note: R('rz_ice').note || '' }; return o; }
+function iceMatchHtml() { const o = iceMatchOf(); if (!o.matched.length && !o.note) return ''; return `<div class="s4icem">${o.note ? `<div>💬 ${esc(o.note)}</div>` : ''}${o.matched.map(m => `<div class="small">↪ ${esc(m.phenomenon)} <b>→ ${esc(m.fits)}</b>${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}</div>`; }
 function iceRows() { return st.iceDraft || L(R('rz_ice').items); }
 function iceEdit(i, f, v) { st.iceDraft = JSON.parse(JSON.stringify(iceRows())); st.iceDraft[i][f] = v; }
 function iceAdd() { st.iceDraft = JSON.parse(JSON.stringify(iceRows())); st.iceDraft.push({ name: '', reason: '' }); render.force = true; render(); }
 function iceDel(i) { st.iceDraft = JSON.parse(JSON.stringify(iceRows())); st.iceDraft.splice(i, 1); render.force = true; render(); }
-async function iceSave() { const items = iceRows().map(x => ({ name: String(x.name || '').trim(), reason: String(x.reason || '').trim() })).filter(x => x.name); if (await saveResult('rz_ice', { items })) { st.iceDraft = null; render.force = true; render(); toast('บันทึกรายการ Red Zone จากภูเขาน้ำแข็งแล้ว'); } }
+async function iceSave() { const items = iceRows().map(x => ({ name: String(x.name || '').trim(), reason: String(x.reason || '').trim() })).filter(x => x.name); const old = R('rz_ice'), mm = st.iceMatched || { matched: L(old.matched), note: old.note || '' }; if (await saveResult('rz_ice', { items, matched: mm.matched, note: mm.note })) { st.iceDraft = null; st.iceMatched = null; render.force = true; render(); toast('บันทึกรายการ Red Zone จากภูเขาน้ำแข็งแล้ว'); } }
 function s4IcePanel() {
   const p = buildIcePrompt(), rows = iceRows(), dirty = !!st.iceDraft, rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones), ed = canEdit();
   return `<div class="s9wrap" style="margin-bottom:14px">
@@ -3038,7 +3044,7 @@ function s4IcePanel() {
     <div class="s9grid"><div class="s9box"><div class="s9bt" style="color:${S4FROM.down[1]}">① ร่างปรับจาก DE ปลายน้ำ 68 <span class="s9tag">${rv.length} ข้อ</span></div><ol class="s4cl">${rv.map(r => `<li>${esc(r.name)}</li>`).join('')}</ol></div>
       <div class="s9box ${rows.length ? 'ok' : 'warn'}"><div class="s9bt" style="color:${S4FROM.ice[1]}">② จากภูเขาน้ำแข็ง (ปรากฏการณ์ · เป็นอยู่) <span class="s9tag">${rows.length} ข้อ${dirty ? ' · ยังไม่บันทึก' : ''}</span></div>
         ${rows.map((r, i) => `<div class="s4ir">${ed ? `<input value="${esc(r.name)}" placeholder="ชื่อ Red Zone" oninput="iceEdit(${i},'name',this.value)"><input class="rs" value="${esc(r.reason)}" placeholder="ที่มา (ปรากฏการณ์)" oninput="iceEdit(${i},'reason',this.value)"><button class="sm ghost" onclick="iceDel(${i})">🗑</button>` : `<b>${esc(r.name)}</b> <span class="small mute">${esc(r.reason)}</span>`}</div>`).join('') || '<div class="s9miss">⚠️ ยังไม่มี — ใช้ Master Prompt ด้านล่าง</div>'}
-        ${ed ? `<div class="s9btns"><button class="sm ghost" onclick="iceAdd()">➕ เพิ่ม/แก้ประเด็นเอง</button><button class="sm ${dirty ? 'pri' : 'ghost'}" onclick="iceSave()">💾 บันทึกรายการ</button></div>` : ''}</div></div>
+        ${iceMatchHtml()}${ed ? `<div class="s9btns"><button class="sm ghost" onclick="iceAdd()">➕ เพิ่ม/แก้ประเด็นเอง</button><button class="sm ${dirty ? 'pri' : 'ghost'}" onclick="iceSave()">💾 บันทึกรายการ</button></div>` : ''}</div></div>
     <details class="s9det" ${rows.length ? '' : 'open'}><summary>🤖 Master Prompt: สรุปปรากฏการณ์ภูเขาน้ำแข็งเป็น Red Zone (${icePhen().length} ปรากฏการณ์)</summary>
       <div class="row" style="gap:8px;margin:8px 0"><button class="pri" onclick="navigator.clipboard.writeText($('#icePrompt').value).then(()=>toast('คัดลอกแล้ว'))">📋 คัดลอก Prompt</button><a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a></div>
       <textarea id="icePrompt" class="prompt" rows="8">${esc(p)}</textarea>
