@@ -432,7 +432,8 @@
     {
       const d = await S(15); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1'); dropPics(d);
       const rz = arr(y1.redzones), rv = arr(y1.redzones_revised);
-      const items = (rz.length ? rz : rv).map((r, i) => ({ text: `${i + 1}. ${r.name}${(rv.find(v => v.from === r.name) || {}).name && (rv.find(v => v.from === r.name) || {}).name !== r.name ? ' → ' + (rv.find(v => v.from === r.name) || {}).name : ''}`, b: true, color: '111827' }));
+      const rvn = n => (rv.find(v => v.from === n) || {}).name;
+      const items = (rz.length ? rz : rv).flatMap((r, i) => [{ text: `${i + 1}. ${r.name}`, b: true, color: '111827' }, ...(rvn(r.name) && rvn(r.name) !== r.name ? [{ text: `(หลัง DE ปลายน้ำเปลี่ยนเป็น : ${rvn(r.name)})`, color: '1D4ED8' }] : [])]);
       rzChart(d, items, 'Red Zone ปีที่ 1 (สำคัญมาก · เร่งด่วนมาก)');
     }
     // 16 Vision: layout Vision + ภูเขาน้ำแข็งด้านสิ่งที่อยากให้เกิด
@@ -517,7 +518,7 @@
       const nd = await dupSlide(ctx, pkg, pkg.order[32].path, b29.el, ctx.ser.serializeToString(await S(33))); const d2 = pkg.docs[nd.path];
       const d = await S(29);
       [2, 3].forEach(id => removeNode(shapeById(d, id)));
-      rzChart(d, rz.map((r, i) => ({ text: `${i + 1}. ${r.name}${rv(r.name) && rv(r.name) !== r.name ? ' → ' + rv(r.name) : ''}`, b: true, color: '111827' })), 'Red Zone ปีที่ 1 (สำคัญมาก · เร่งด่วนมาก)');
+      rzChart(d, rz.flatMap((r, i) => [{ text: `${i + 1}. ${r.name}`, b: true, color: '111827' }, ...(rv(r.name) && rv(r.name) !== r.name ? [{ text: `(หลัง DE ปลายน้ำเปลี่ยนเป็น : ${rv(r.name)})`, color: '1D4ED8' }] : [])]), 'Red Zone ปีที่ 1 (สำคัญมาก · เร่งด่วนมาก)');
       replaceText(d2, 'ภาพเป้าหมายใหม่ในปีที่ 2', 'ทบทวน Red Zone และ KPI'); replaceText(d2, 'Step 4', 'Step 3');
       setShapeText(ctx, d2, shapeById(d2, 5), [{ runs: [{ text: 'โจทย์ 3.1 : ', b: true, color: 'FF6600' }, { text: 'ทบทวน Red Zone และ KPI เดิม', b: true, color: 'FF6600' }], text: 'โจทย์ 3.1 : ทบทวน Red Zone และ KPI เดิม' }], { sz: 24 });
       removeNode(shapeById(d2, 10));

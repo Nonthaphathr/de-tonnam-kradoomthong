@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="pptx-fill.js?v=62"></script>
+<script src="pptx-fill.js?v=63"></script>
 <script src="demo.js?v=58"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
@@ -1369,7 +1369,7 @@ function partialFac(s) {
 }
 function stepHead(s) {
   return `<div class="stephead"><div class="row"><h2 class="grow"><span class="sno">Step ${s.no}</span> ${esc(s.title)}</h2><span class="pill tm">⏰ ${s.time} น.</span>
-    ${canEdit() ? `<button class="sm ${settings().current_step === s.id ? 'pri' : ''}" onclick="askPush('${s.id}')">${settings().current_step === s.id ? '✅ ส่งขึ้นมือถือแล้ว' : '📲 ส่งโจทย์นี้ขึ้นมือถือ'}</button>` : ''}</div>
+    ${canEdit() && boardOn(s) && s.cats.length ? `<button class="sm ${settings().current_step === s.id ? 'pri' : ''}" onclick="askPush('${s.id}')">${settings().current_step === s.id ? '✅ ส่งขึ้นมือถือแล้ว' : '📲 ส่งโจทย์นี้ขึ้นมือถือ'}</button>` : ''}</div>
     <ol class="qs">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>`;
 }
 // ลำดับแท็บตามขั้นตอนการทำงานจริง
@@ -2313,7 +2313,7 @@ function rzOldSlide(y) {
   const X0 = 4950000, Y0 = 1950000, W = 6700000, Hh = 4350000, mx = X0 + W / 2, my = Y0 + Hh / 2;
   const line = (x, y0, w, h, extra = '') => `<div class="ov" style="left:${pc(x, SW)};top:${pc(y0, SH)};width:${pc(w, SW)};height:${pc(h, SH)};background:#111827;padding:0;${extra}"></div>`;
   const lab = (x, y0, w, t, al = 'left') => ov([x, y0, w, 300000], [{ text: t, b: true, color: '7C3AED', align: al === 'right' ? 'r' : 'l' }], { sz: 11 });
-  const items = rz.map((r, i) => ({ text: `${i + 1}. ${r.name}${rv(r.name) && rv(r.name) !== r.name ? ' → ' + rv(r.name) : ''}`, b: true, color: '111827' }));
+  const items = rz.flatMap((r, i) => [{ text: `${i + 1}. ${r.name}`, b: true, color: '111827' }, ...(rv(r.name) && rv(r.name) !== r.name ? [{ text: `(หลัง DE ปลายน้ำเปลี่ยนเป็น : ${rv(r.name)})`, color: '1D4ED8' }] : [])]);
   const s1 = slide('s29', line(X0, Y0, 28000, Hh) + line(X0, Y0 + Hh, W, 28000) + line(mx, Y0 + 150000, 14000, Hh - 250000) + line(X0 + 100000, my, W - 200000, 14000)
     + lab(X0 - 1000000, Y0 - 120000, 980000, 'สำคัญมาก', 'right') + lab(X0 - 1000000, Y0 + Hh - 280000, 980000, 'สำคัญน้อย', 'right') + lab(X0, Y0 + Hh + 20000, 1600000, 'เร่งด่วนน้อย') + lab(X0 + W - 1600000, Y0 + Hh + 20000, 1600000, 'เร่งด่วนมาก', 'right')
     + ov([mx + 120000, Y0 + 100000, W / 2 - 220000, Hh / 2 - 220000], [H('Red Zone ปีที่ 1 (สำคัญมาก · เร่งด่วนมาก)', 'BE123C'), ...items], { max: 18, min: 9, style: 'background:#FFF1F2;border:2px solid #E11D48' })
