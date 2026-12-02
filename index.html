@@ -775,6 +775,9 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 .urb{display:inline-flex;gap:6px;margin-left:auto}.urb button{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-family:inherit}.urb button:disabled{opacity:.4;cursor:default}.urb+.sortsel{margin-left:0!important}
 .s4merged{margin-top:4px;padding:4px 8px;background:#ecfdf5;border-left:3px solid #10b981;border-radius:6px;font-size:12.5px;color:#065f46}.s4mg select{margin-top:4px;font-size:12px;max-width:100%;padding:2px 4px}
 .s4icem{margin:8px 0;padding:8px 12px;background:#ecfeff;border-left:3px solid #06b6d4;border-radius:8px;font-size:13px;color:#155e75}
+.s5mode .pstick:not(.s5all){display:none}.s5send{margin:12px 0;padding:12px;background:#fff;border:2px dashed #7c3aed;border-radius:14px}.s5chk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.s5chk span{font-size:12.5px;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#64748b}.s5chk span.ok{background:#dcfce7;color:#166534}.s5all{width:100%;font-size:17px;padding:14px}.s5all:disabled{opacity:.45}
+.setlane{display:grid;gap:8px;align-items:start;margin-bottom:10px;padding:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px}.setlane .sl-h{font-size:13px}.setlane .sl-c{min-height:40px}.setlane .sl-e{color:#94a3b8;font-size:12.5px;font-style:italic;padding:6px}.sethead{display:grid;gap:8px;padding:0 8px;margin-bottom:4px;font-weight:700;font-size:13px}.sethead span{border-top:3px solid var(--cc);padding-top:4px}
+.nxtrz{display:block;width:100%;margin:12px 0;padding:14px;border:0;border-radius:16px;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;font:700 17px inherit;font-family:inherit;box-shadow:0 4px 14px #dc262655;animation:nxpulse 1.3s ease-in-out infinite}.nxtrz small{display:block;font-weight:400;font-size:12.5px;opacity:.92;margin-top:2px}@keyframes nxpulse{0%,100%{transform:scale(1)}14%{transform:scale(1.045)}28%{transform:scale(1)}42%{transform:scale(1.045)}70%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -863,10 +866,10 @@ const STEPS = [
     cats: [C('teacher_ability', 'ความรู้ความสามารถของครู', '#2563eb', { rz: 'y2' }), C('teacher_gap', 'Gap ครูที่ต้องพัฒนาเพิ่ม', '#dc2626', { rz: 'y2' }), C('admin', 'บทบาทผู้บริหาร/ฝ่ายวิชาการ', '#7c3aed', { rz: 'y2' }), C('parent', 'บทบาทผู้ปกครอง/ชุมชน', '#16a34a', { rz: 'y2' })] },
   { id: 's7', no: '7', title: 'กำหนด Timeline การดำเนินงาน', time: '15.15–15.30', result: 'timeline_y2',
     qs: ['ร่วมกันกำหนด Timeline ในการดำเนินกิจกรรม (พ.ย. 2569 – ก.ค. 2570)'],
-    cats: [C('tl', 'กิจกรรม + ช่วงเวลา', '#ea580c', { rz: 'tl', tl: true })] },
+    cats: [C('tl', 'กิจกรรม + ช่วงเวลา', '#ea580c', { rz: 'tl', tl: true })], noBoard: true },
   { id: 's8', no: '8', title: 'สรุปแผนงานทั้งหมดและนำเสนอ', time: '15.30–16.00', result: null, summary: true,
     qs: ['นำเสนอภาพเด็กที่อยากเห็นฉบับปรับปรุง และ Red Zone ปีที่ 2', 'นำเสนอ KPI และบทบาทของผู้ที่เกี่ยวข้อง', 'นำเสนอแผนกิจกรรม Timeline และการเก็บข้อมูลการเปลี่ยนแปลงของนักเรียน'],
-    cats: [C('feedback', 'ข้อเสนอแนะจากกลุ่มใหญ่', '#0ea5e9')] },
+    cats: [C('feedback', 'ข้อเสนอแนะจากกลุ่มใหญ่', '#0ea5e9')], noBoard: true },
   { id: 's9', no: '9', title: 'เชื่อมกับแผนปฏิบัติการปีงบ 2570 และสะท้อนผล', time: '16.00–16.20', result: 'alignment',
     qs: ['หนึ่งเรื่องสำคัญที่ได้เรียนรู้วันนี้', 'หนึ่งเรื่องที่จะนำไปปรับใช้'],
     hint: 'ความสอดคล้องกับแผนปฏิบัติการ: ให้ AI วิเคราะห์ (แท็บ Master Prompt) แล้วพูดคุยแก้บนสไลด์ร่วมกัน',
@@ -1525,7 +1528,7 @@ function exSync() { const ps = EXPL[st.step], m = $('#exMain'); if (!m || !ps) r
   m.querySelector('.exl').disabled = !i; m.querySelector('.exr').disabled = i >= ps.length - 1; m.querySelector('.exc').textContent = `${i + 1} / ${ps.length}`; document.querySelectorAll('.exth img').forEach((t, k) => t.classList.toggle('act', k === i)); }
 function exFull() { const e = $('#exMain'); if (e && !document.fullscreenElement) e.requestFullscreen && e.requestFullscreen().catch(() => {}); }
 document.addEventListener('keydown', e => { if (st.tab !== 'explain' || !EXPL[st.step] || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); exGo(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopPropagation(); exGo(-1); } }, true);
-function tabOrder(s) { return s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c'].includes(s.id) ? ['board', 'prompt', 'result', 'explain'] : ['s5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
+function tabOrder(s) { return s.id === 's9b' ? ['prompt', 'result', 'board'] : s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c'].includes(s.id) ? ['board', 'prompt', 'result', 'explain'] : ['s5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
 function tabBtn(s, t) {
   const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id], explain: !!EXPL[s.id] }[t]; if (!on) return '';
   const [ic, lab] = { pick: ['📥', 'ดึง Redzone'], board: ['🗂', 'ระดมความคิด'], result: ['📈', 'สรุปผล'], prompt: ['🤖', 'Master Prompt'], explain: ['🖼', 'เปิดสไลด์อธิบาย'] }[t];
@@ -1647,6 +1650,15 @@ function s4Board() {
   return `<div class="s4sum"><div><b>${ps.length}</b> คนส่งแล้ว</div><div>เลือกคนละ <b>${N}</b> เรื่อง</div><div>KPI <b>${kp.length}</b> ข้อ</div><div class="small mute">อันดับ = จำนวนคนที่เลือก (เท่ากันดูน้ำหนักลำดับ: อันดับ 1 = ${N} คะแนน …)</div></div>
     ${(() => { const z = R('rz_ice'), names = new Set(rk.map(x => x.name)), lost = L(z.matched).filter(m => !names.has((m.fits || '').trim())); return (z.note || lost.length) ? `<div class="s4icem">🧊 <b>สรุปจากภูเขาน้ำแข็ง (AI)</b>${z.note ? `<div>${esc(z.note)}</div>` : ''}${lost.map(m => `<div class="small">↪ ${esc(m.phenomenon)}${m.fits ? ' <b>→ ' + esc(m.fits) + '</b>' : ''}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}</div>` : ''; })()}<table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>`;
 }
+st.setView = localStorage.getItem('de_setview') === '1';
+function setSetView(v) { st.setView = v; localStorage.setItem('de_setview', v ? '1' : '0'); render.force = true; render(); }
+function setLanes(s, vis) {
+  const key = i => { const m = i.meta || {}; return m.set || ('c|' + (m.cid || i.author || i.group_no) + '|' + (m.rz || '') + '|' + i.group_no); };
+  const lanes = {}; vis.forEach(i => { (lanes[key(i)] = lanes[key(i)] || []).push(i); });
+  const cols = `150px repeat(${s.cats.length},minmax(0,1fr))`;
+  const arr = Object.values(lanes).sort((a, b) => (a[0].created_at < b[0].created_at ? -1 : 1));
+  return `<div class="sethead" style="grid-template-columns:${cols}"><span style="--cc:#94a3b8">ชุดที่ส่ง</span>${s.cats.map(c => `<span style="--cc:${c.color}">${esc(c.label)}</span>`).join('')}</div>` + (arr.map((xs, n) => `<div class="setlane" style="grid-template-columns:${cols}"><div class="sl-h"><b>ชุด ${n + 1}</b><div>${nameTag(xs[0])}</div>${(xs[0].meta || {}).rz ? `<div class="small mute">📍 ${esc(xs[0].meta.rz)}</div>` : ''}</div>${s.cats.map(c => { const cs = sortCards(xs.filter(i => boardCat(i) === c.k)); return `<div class="sl-c">${cs.map(noteHtml).join('') || '<div class="sl-e">ผู้เขียนไม่ระบุ</div>'}</div>`; }).join('')}</div>`).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>');
+}
 function boardView(s) {
   const its = stepItems(s.id, canEdit() && st.showHidden);
   const gs = [{ no: 'all', name: 'ทุกกลุ่ม' }, { no: 0, name: 'กลุ่มใหญ่' }, ...groups()];
@@ -1658,10 +1670,11 @@ function boardView(s) {
   return `<div class="gf noprint">${gs.map(g => `<button class="${String(f) === String(g.no) ? 'act' : ''}" onclick="st.gfilter='${g.no}';render()">${g.no !== 'all' ? `<span class="sw" style="background:${GCOL[g.no] || '#fff'}"></span> ` : ''}${esc(g.name)} <span class="mute small">${g.no === 'all' ? its.length : its.filter(i => i.group_no == g.no).length}</span></button>`).join('')}
     ${urBtns()}<label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="small row"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
+    ${s.id !== 's4' && s.id !== 's2b' ? `<label class="small row" title="จัดคำตอบที่คนเดียวกันส่งมาพร้อมกันให้อยู่แถวเดียวกัน"><input type="checkbox" style="width:auto" ${st.setView ? 'checked' : ''} onchange="setSetView(this.checked)"> 🗂 เรียงเป็นชุดโพสอิท</label>` : ''}
     ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}
     ${false ? `<label class="small row" title="จัดความเห็นกับ KPI ของผู้เสนอคนเดียวกันให้อยู่แถวเดียวกัน แยกตาม Red Zone"><input type="checkbox" style="width:auto" ${st.rzAlign ? 'checked' : ''} onchange="st.rzAlign=this.checked;localStorage.setItem('de_rzalign',this.checked?'1':'0');render.force=true;render()"> จัดเรียง Red Zone ตรงกับ KPI</label>` : ''}</div>
   ${hasRz && rzAll.length && s.id !== 's4' ? `<div class="gf rzf noprint"><span class="small mute" style="align-self:center">📍 Red Zone:</span><button class="${rf === 'all' ? 'act' : ''}" onclick="setRzf('all')">ทั้งหมด</button>${rzAll.map((r, k) => `<button class="${rf === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setRzf(${k})"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${its.filter(i => (i.meta || {}).rz === r).length}</span></button>`).join('')}</div>` : ''}
-  ${s.id === 's4' ? s4Board() : s.id === 's2b' ? iceBoard(s, vis) : `<div class="board">${s.cats.map(c => {
+  ${s.id === 's4' ? s4Board() : s.id === 's2b' ? iceBoard(s, vis) : st.setView ? setLanes(s, vis) : `<div class="board">${s.cats.map(c => {
     const xs = sortCards(vis.filter(i => boardCat(i) === c.k));
     return `<div class="col" style="--cc:${c.color}" ${canEdit() ? `ondragover="ndOver(event)" ondragleave="ndLeave(event)" ondrop="ndDrop(event,'${c.k}')"` : ''}><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
   }).join('')}</div>`}`;
@@ -3074,7 +3087,8 @@ function importAI(key) {
     const ksrc = o.kpi_src; if (ksrc) delete o.kpi_src; const own = ownStrip(o); if (ksrc) o.kpi_src = ksrc;
     o = normalize(key, o); o._src = 'ai'; if (Object.keys(own).length) o._own = own;
     st.draft = o; st.draftKey = key; st.editing = true; st.tab = 'result'; render.force = true; render();
-    toast('นำเข้าแล้ว ตรวจทานแล้วกด "บันทึกผลสรุป"');
+    const noK = key === 'plan_y2' ? L(o.items).reduce((n, it) => n + L(it.activities).filter(a => !(a && typeof a === 'object' && L(a.kpi).length)).length, 0) : 0;
+    toast(noK ? `นำเข้าแล้ว ⚠️ มี ${noK} กิจกรรมที่ยังไม่ระบุ KPI — ติ๊กเพิ่มในตารางก่อนบันทึก` : 'นำเข้าแล้ว ตรวจทานแล้วกด "บันทึกผลสรุป"');
   } catch (e) { toast(e.message); }
 }
 
@@ -3298,6 +3312,42 @@ function s5Refresh() {
   if (p3 && !(ae && p3.contains(ae))) p3.innerHTML = qualHtml();
   if (p4 && !(ae && p4.contains(ae))) p4.innerHTML = measHtml();
 }
+
+// ---- Step 5 มือถือ: กรอกครบทุกใบแล้วส่งเป็นชุดเดียว ----
+const S5SET = [['act_old', 'กิจกรรมที่ทำอยู่แล้ว'], ['act_new', 'กิจกรรมใหม่'], ['quality', 'คุณภาพกิจกรรมเดิม'], ['measure', 'เครื่องมือวัด'], ['kpilink', 'KPI ที่ตอบ']];
+function s5Collect() {
+  const rz = st.jsrz.s5; const acts = s5Acts(); const o = {};
+  const list = k => L(st.jl[s5k(k)]).map(t => String(t).trim()).filter(Boolean);
+  o.act_old = list('act_old').map(t => ({ cat: 'act_old', content: t, meta: {} }));
+  o.act_new = list('act_new').map(t => ({ cat: 'act_new', content: t, meta: {} }));
+  o.quality = acts.filter(a => a.kind === 'old').map(a => ({ a, q: st.jq[s5k(a.text)] || {} })).filter(x => x.q.level).map(x => ({ cat: 'quality', content: `${x.a.text}: ระดับ ${x.q.level}${x.q.note ? ' — ' + x.q.note.trim() : ''}`, meta: { act: x.a.text, level: +x.q.level } }));
+  o.measure = acts.map(a => ({ a, t: (st.jm[s5k(a.text)] || '').trim() })).filter(x => x.t).map(x => ({ cat: 'measure', content: x.t, meta: { act: x.a.text, project: st.jpj[s5k(x.a.text)] || 'ไม่แน่ใจ' } }));
+  o.kpilink = acts.map(a => ({ a, ks: st.jkp[s5k(a.text)] })).filter(x => x.ks && x.ks.length).map(x => ({ cat: 'kpilink', content: x.a.text, meta: { act: x.a.text, kpis: x.ks.slice() } }));
+  return { rz, acts, o };
+}
+function s5BarHtml() {
+  const { o } = s5Collect(); const n = S5SET.reduce((a, [k]) => a + o[k].length, 0);
+  return `<div class="s5chk">${S5SET.map(([k, l], i) => `<span class="${o[k].length ? 'ok' : ''}">${o[k].length ? '✓' : '○'} ${i + 1}. ${l}${o[k].length ? ' (' + o[k].length + ')' : ' — ผู้เขียนไม่ระบุ'}</span>`).join('')}</div>
+    <button class="pstick s5all" ${n ? '' : 'disabled'} onclick="s5SendAll()">📌 แปะโพสอิททั้งชุด${n ? ' (' + n + ' ข้อ)' : ''} แล้วไป Red Zone ถัดไป</button>
+    <div class="small mute" style="text-align:center;margin-top:4px">กรอกให้ครบทุกใบแล้วกดส่งทีเดียว · ใบที่เว้นว่างจะแสดงว่า “ผู้เขียนไม่ระบุ”</div>`;
+}
+let s5barT; function s5BarSoon() { clearTimeout(s5barT); s5barT = setTimeout(() => { const b = $('#s5bar'); if (b && MODE === 'join') b.innerHTML = s5BarHtml(); }, 250); }
+['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, e => { if (MODE === 'join' && st.step === 's5' && e.target.closest && e.target.closest('.pjoin') && !e.target.closest('#s5bar')) s5BarSoon(); }, true));
+async function s5SendAll() {
+  const { rz, o } = s5Collect(); if (!rz) return toast('เลือก Red Zone ก่อน');
+  const rows = S5SET.flatMap(([k]) => o[k]); if (!rows.length) return toast('กรอกอย่างน้อย 1 ใบก่อนส่ง');
+  const empt = S5SET.filter(([k]) => !o[k].length).map(([, l]) => l);
+  if (empt.length && !confirm('ใบที่ยังไม่กรอก: ' + empt.join(', ') + '\nจะส่งเป็น “ผู้เขียนไม่ระบุ” — ส่งเลยไหม?')) return;
+  const set = CID + '-' + Date.now().toString(36); const meta0 = { rz, cid: CID, set }; if (!st.jshow) meta0.anon = true;
+  try { await addItems(rows.map(r => ({ step: 's5', cat: r.cat, group_no: st.me.g, author: st.me.name, content: r.content, meta: Object.assign({}, r.meta, meta0) }))); } catch (e) { return; }
+  ['act_old', 'act_new'].forEach(k => { st.jl[s5k(k)] = ['']; });
+  s5Acts().forEach(a => { delete st.jq[s5k(a.text)]; delete st.jm[s5k(a.text)]; delete st.jpj[s5k(a.text)]; delete st.jkp[s5k(a.text)]; });
+  if (navigator.vibrate) navigator.vibrate(40);
+  const rl = rzList('s5'), nx = rl[rl.indexOf(rz) + 1];
+  if (nx) { st.jsrz.s5 = nx; st.jidx = 0; toast(`📌 แปะชุดแล้ว ${rows.length} ข้อ — ไป “${nx}”`); }
+  else toast(`📌 แปะชุดแล้ว ${rows.length} ข้อ — ครบทุก Red Zone แล้ว 🎉`);
+  render.force = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 async function s5SendMeasure() {
   const rz = st.jsrz.s5; if (!rz) return toast('เลือก Red Zone ก่อน');
   const rows = s5Acts().map(a => ({ a, t: (st.jm[s5k(a.text)] || '').trim() })).filter(x => x.t);
@@ -3378,7 +3428,7 @@ function renderJoin() {
   const srzLabel = srz === '__new' ? '➕ Red Zone ใหม่' : srz;
   const padHtml = (p, i) => {
     const c = p.cat, k = p.key;
-    const sentIt = (s.id === 's7' || (s.id === 's5' && c.k === 'quality')) ? [] : stepItems(s.id).filter(x => (x.meta || {}).cid === CID && x.cat === c.k && (!rzKind || (x.meta || {}).rz === srz));
+    const sentIt = (s.id === 's7' || s.id === 's5') ? [] : stepItems(s.id).filter(x => (x.meta || {}).cid === CID && x.cat === c.k && (!rzKind || (x.meta || {}).rz === srz));
     if (sentIt.length && !st.jedit[jek(k)] && !locked) return `<div class="pslot"><div class="pnote sent" style="--pc:${PADS[i % PADS.length]};--ac:${c.color}"><div class="tape"></div>
       <div class="phead"><span class="pno">${i + 1}</span><span class="plab">${esc(p.label)}</span><span class="pcnt">${sentIt.length}</span></div>
       <div class="psent">${sentIt.map(x => `<div class="psi">${esc(x.content)}</div>`).join('')}</div>
@@ -3403,7 +3453,7 @@ function renderJoin() {
     </div></div>`;
   };
   app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div><button onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button></div>
-  <div class="join pjoin">
+  <div class="join pjoin ${s.id === 's5' ? 's5mode' : ''}">
     <details class="q" ${st.jqOpen === false ? '' : 'open'} ontoggle="st.jqOpen=this.open"><summary class="qn">โจทย์ (แตะเพื่อย่อ/ขยาย)</summary><ol class="qs" style="margin:6px 0 0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</details>${cmtBtn(s)}
     ${s.id === 's1' || s.id === 's3a' ? `<details style="margin:10px 0"><summary class="k">ดูข้อมูลปีที่ 1</summary><div style="margin-top:8px">${reviewY1(s)}</div></details>` : ''}
     ${rzKind ? `<div class="srz"><div class="srzh">📍 ขั้นที่ 1: เลือก Red Zone ที่กลุ่มกำลังคิด</div><div class="srzb">${rzs.map((r, k) => `<button class="${r === srz ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setStepRz('${s.id}',${k})"><span class="n">${k + 1}</span>${esc(r)}${s.id === 's4' ? `<small class="rzt">${rzList('rev').includes(r) ? 'ต่อยอด/ปรับ' : 'ใหม่'}</small>` : ''}</button>`).join('')}${s.id === 's4' ? `<button class="${srz === '__new' ? 'act' : ''} rznew" style="--rc:#475569" onclick="st.jsrz.s4='__new';render.force=true;render()"><span class="n">+</span>เสนอ Red Zone ใหม่</button>` : ''}</div>${s.id === 's4' && srz && srz !== '__new' ? s4RefKpi(srz) : ''}${srz ? `<div class="srzh" style="margin-top:8px">✏️ ขั้นที่ 2: เขียนลงโพสต์อิทของ Red Zone นี้ (ปัดเลือกหมวด)</div>` : ''}</div>` : ''}
@@ -3415,7 +3465,8 @@ function renderJoin() {
       <div class="ptrack" id="ptrack" onscroll="padScroll()">${pads.map(padHtml).join('')}</div>
       <button class="parrow r" onclick="padGo(1)" aria-label="แผ่นถัดไป">›</button>
     </div>
-    <div class="pdots ${pads.length < 2 ? 'hidden' : ''}">${pads.map((p, i) => `<button class="${i === cur ? 'act' : ''}" style="--pc:${PADS[i % PADS.length]}" onclick="padGo(0,${i})" aria-label="${esc(p.label)}"></button>`).join('')}</div>`}
+    <div class="pdots ${pads.length < 2 ? 'hidden' : ''}">${pads.map((p, i) => `<button class="${i === cur ? 'act' : ''}" style="--pc:${PADS[i % PADS.length]}" onclick="padGo(0,${i})" aria-label="${esc(p.label)}"></button>`).join('')}</div>
+    ${rzKind && srz && s.id !== 's5' && s.id !== 's4' && rzs[rzIdx + 1] ? `<button class="nxtrz" onclick="setStepRz('${s.id}',${rzIdx + 1})">➡️ ไป Red Zone ถัดไป<small>${esc(rzs[rzIdx + 1])}</small></button>` : ''}`}
     ${s.id === 's5' && srz ? `<div class="pwide" style="--pc:#d1fae5"><div class="tape"></div><div class="prz7" style="background:${RZC[rzIdx % RZC.length]}">📍 ${esc(srz)}</div>
       <div class="phead"><span class="pno" style="background:#7c3aed">4</span><span class="plab">การวัดประเมินผล / เครื่องมือวัด — กรอกให้แต่ละกิจกรรม</span></div>
       <div id="p4body">${measHtml()}</div>
@@ -3423,7 +3474,8 @@ function renderJoin() {
     <div class="pwide" style="--pc:#cffafe"><div class="tape"></div><div class="prz7" style="background:${RZC[rzIdx % RZC.length]}">📍 ${esc(srz)}</div>
       <div class="phead"><span class="pno" style="background:#0891b2">5</span><span class="plab">KPI ที่กิจกรรมนี้ตอบ — ติ๊กเลือกให้แต่ละกิจกรรม</span></div>
       <div id="p5body">${kpiHtml()}</div>
-      <button class="pstick" onclick="s5SendKpi()">🎯 บันทึกส่ง KPI ที่เกี่ยวข้อง</button></div>` : ''}
+      <button class="pstick" onclick="s5SendKpi()">🎯 บันทึกส่ง KPI ที่เกี่ยวข้อง</button></div>
+    <div class="s5send" id="s5bar">${s5BarHtml()}</div>` : ''}
     <h4 class="k wallh">โพสต์อิทของ${esc(gname(st.me.g))} (<span id="jCount">${mine.length}</span>)</h4>
     <div class="wall" id="jList">${wall}</div>
   </div>`;
