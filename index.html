@@ -419,6 +419,7 @@ body.present .owntag{font-size:.65em}
 .pjoc{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin-bottom:3px;color:#64748b}.pjoc.on{color:#6d28d9;font-weight:600}.pjoc input{width:16px!important;height:16px;margin:0;accent-color:#7c3aed}.pjoc em{font-style:normal;font-size:11px;background:#f59e0b;color:#fff;border-radius:999px;padding:0 5px}
 .pjck{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:10px}.pjckh{font-family:'Kanit';font-weight:500;margin-bottom:6px}.pjckr+.pjckr{margin-top:6px}.pjcki{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .pjk{font-size:13px;border-radius:8px;padding:3px 9px;border:1px solid}.pjk.ok{background:#f0fdf4;border-color:#bbf7d0}.pjk.multi{background:#fffbeb;border-color:#fcd34d}.pjk.none{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.pjk i{color:#64748b;font-style:normal}.pjk em{font-style:normal;color:#b45309;font-weight:600}
+.cmttop{border-top:1px dashed #e2e8f0}.cmtsec{grid-column:1/-1;font-family:'Kanit';font-weight:500;font-size:14px;color:#0f172a;border-left:5px solid var(--dc);padding:2px 8px;margin-top:6px}.cmtsec small{color:#64748b;font-weight:400}
 .pj2top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:10px}
 .pj2prog{display:flex;align-items:center;gap:12px}.pj2ring{--p:0;width:62px;height:62px;border-radius:50%;background:conic-gradient(#16a34a calc(var(--p)*1%),#fee2e2 0);display:grid;place-items:center;position:relative}.pj2ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff}.pj2ring b{position:relative;font-family:'Kanit';font-size:15px}
 .pj2pt{font-family:'Kanit';font-weight:500;font-size:16px}.pj2stat{border-left:1px solid #e2e8f0;padding-left:14px}.pj2stat b{font-family:'Kanit';font-size:22px}.pj2stat span{color:#64748b;font-size:13px}
@@ -1300,9 +1301,13 @@ function kpiSrcOf(code) { return kpiSrcData().find(x => kpiCode(x.kpi) === code)
 function kpiSrcAuto(code) {
   const d = st.editing && st.draftKey === 'redzones_y2' && st.draft ? st.draft : st.results.redzones_y2 || {};
   const k = [...L(d.items), ...L(d.kra_other)].flatMap(r => L(r.kpis)).find(x => kpiCode(x) === code); if (!k) return null;
-  const n = ownNorm(String(k).replace(/^\s*KPI\s*[\d.]+/i, '')), g = ownBig(n), sim = t => { const m = ownNorm(t), h = ownBig(m); if (!h.size || !g.size) return 0; let c = 0; h.forEach(b => { if (g.has(b)) c++; }); return Math.max(2 * c / (h.size + g.size), m.length > 5 && n.includes(m) ? 1 : 0); };
+  // ตัดคำแม่แบบที่ทุก KPI มีเหมือนกัน (ร้อยละ 80 ของนักเรียน…) ออกก่อนเทียบ ไม่ให้จับคู่กันหมด
+  const core = t => DEPPTX.plain(T(String(t || ''))).replace(/^\s*KPI\s*[\d.]+/i, '').replace(/ร้อยละ\s*[\d.]+|[\d.,%]+|ของนักเรียน|นักเรียน|ทุกคน|ขึ้นไป|มีผลการเรียน|ได้|มี|ไม่/g, ' ');
+  const rzOf = (d.items || []).find(r => L(r.kpis).some(x => kpiCode(x) === code)); const rzName = rzOf ? rzOf.name : '';
+  const n = ownNorm(core(k)), g = ownBig(n), sim = t => { const m = ownNorm(core(t)), h = ownBig(m); if (!h.size || !g.size) return 0; let c = 0; h.forEach(b => { if (g.has(b)) c++; }); return Math.max(2 * c / (h.size + g.size), m.length > 5 && n.includes(m) ? 1 : 0); };
   const from = [];
-  stepItems('s4').filter(i => i.cat === 'kpi').forEach(i => { if (sim(i.content) >= .45) from.push({ type: 'card', ref: cardCode(i), text: i.content }); });
+  stepItems('s4').filter(i => i.cat === 'kpi' && (!rzName || !(i.meta || {}).rz || (i.meta || {}).rz === rzName)).map(i => ({ i, v: sim(i.content) })).filter(x => x.v >= .55).sort((a, b) => b.v - a.v).slice(0, 3)
+    .forEach(({ i, v }) => from.push({ type: 'card', ref: cardCode(i), text: i.content, score: Math.round(v * 100) }));
   const yk = [...L(y1().redzones_revised), ...L(y1().redzones)].flatMap(r => L(r.kpis)); yk.forEach(t => { const tx = DEPPTX.plain(T(t)).replace(/^\s*KPI\s*[\d.]+/i, ''); if (sim(tx) >= .5 && !from.some(f => f.text === tx)) from.push({ type: 'y1', text: tx }); });
   L(R('aplan_' + FY).projects).forEach((p, i) => String(p.target || '').split(/\n/).forEach(t => { if (t.trim() && sim(t) >= .5) from.push({ type: 'project', ref: 'P' + (i + 1), text: t.trim() }); }));
   if (!from.length) from.push({ type: 'ai', text: 'ไม่พบต้นทางที่ตรงกัน — น่าจะเป็นข้อที่ AI สังเคราะห์/ปรับถ้อยคำเอง' });
@@ -1320,7 +1325,7 @@ function kpiSrcModal(code, anchor) {
   const row = f => { const [ic, lab] = SRC_T[f.type] || SRC_T.ai; let ref = esc(f.ref || ''), body = esc(f.text || '');
     if (f.type === 'card') { const ids = String(f.ref || '').match(/C[0-9a-z]+/gi) || []; const cs = ids.map(id => its.find(i => cardCode(i) === id)).filter(Boolean); if (cs.length) { ref = cs.map(i => esc(((i.meta || {}).anon || !i.author ? '' : i.author + ' · ') + gname(i.group_no))).join(', '); if (!body) body = cs.map(i => esc(i.content)).join('<br>'); } }
     if (f.type === 'project') { const m = /P(\d+)/i.exec(f.ref || ''); const p = m && ps[+m[1] - 1]; if (p) { ref = esc(p.name); if (!body) body = esc(p.target || ''); } }
-    return `<li><span class="sic">${ic}</span><div><div class="slab">${lab}${ref ? ` · <b>${ref}</b>` : ''}</div>${body ? `<div class="stx">${body}</div>` : ''}</div></li>`; };
+    return `<li><span class="sic">${ic}</span><div><div class="slab">${lab}${ref ? ` · <b>${ref}</b>` : ''}${f.score ? ` <span class="small" style="color:#15803d">· คล้าย ${f.score}%</span>` : ''}</div>${body ? `<div class="stx">${body}</div>` : ''}</div></li>`; };
   const html = `<div class="ksrc"><h3>📚 ที่มาของ KPI ${esc(code)}</h3><div class="kq">${rich((() => { const d = st.editing && st.draftKey === 'redzones_y2' && st.draft ? st.draft : st.results.redzones_y2 || {}; return [...L(d.items), ...L(d.kra_other)].flatMap(r => L(r.kpis)).find(k => kpiCode(k) === code) || x.kpi; })(), { own: false })}</div><ul>${L(x.from).map(row).join('') || '<li class="mute">ไม่ระบุ</li>'}</ul>${x.why ? `<div class="kwhy">💡 ${esc(x.why)}</div>` : ''}</div>`;
   document.querySelectorAll('.srcpop').forEach(e => e.remove());
   const p = document.createElement('div'); p.className = 'srcpop'; p.innerHTML = `<button class="cmtx" onclick="this.parentNode.remove()">✕</button>` + html; document.body.appendChild(p);
@@ -3258,19 +3263,28 @@ function cmtText(i) { const m = i.meta || {}; if (i.cat === 'pick') return 'เ�
 function cmtRender() {
   if (!st.cmtOpen) return; const s = STEP[st.cmtStep] || STEP[st.step]; const all = stepItems(s.id);
   const gs = Array.from(new Set(all.map(i => +i.group_no))).sort((a, b) => a - b);
-  const xs = all.filter(i => st.cmtG === 'all' || +i.group_no === +st.cmtG).sort((a, b) => a.created_at < b.created_at ? 1 : -1);
-  const catLab = i => { const c = (s.cats || []).find(c => c.k === i.cat); return (i.meta || {}).rz ? i.meta.rz : c ? c.label : ''; };
+  // ประเด็นของการ์ด: Red Zone (ถ้ามี) ไม่งั้นใช้หมวดของ Step — สีโพสต์อิทตามประเด็น
+  const catLab = i => { const c = (s.cats || []).find(c => c.k === i.cat); return (i.meta || {}).rz ? i.meta.rz : c ? c.label : 'ไม่ระบุ'; };
+  const tops = Array.from(new Set(all.map(catLab))); const rzN = L(R('redzones_y2').items).map(r => r.name);
+  const tcol = t => { const k = rzN.indexOf(t); return k >= 0 || all.some(i => (i.meta || {}).rz === t) ? `color-mix(in srgb,${RZC[(k >= 0 ? k : tops.indexOf(t)) % RZC.length]} 22%,#fff)` : PADS[tops.indexOf(t) % PADS.length]; };
+  const tdot = t => { const k = rzN.indexOf(t); return k >= 0 || all.some(i => (i.meta || {}).rz === t) ? RZC[(k >= 0 ? k : tops.indexOf(t)) % RZC.length] : `color-mix(in srgb,${PADS[tops.indexOf(t) % PADS.length]} 100%,#000 25%)`; };
+  if (st.cmtT && !tops.includes(st.cmtT)) st.cmtT = '';
+  const xs = all.filter(i => (st.cmtG === 'all' || +i.group_no === +st.cmtG) && (!st.cmtT || catLab(i) === st.cmtT)).sort((a, b) => (tops.indexOf(catLab(a)) - tops.indexOf(catLab(b))) || (a.created_at < b.created_at ? 1 : -1));
   const who = i => ((i.meta || {}).anon || !i.author ? '' : i.author + ' · ') + gname(i.group_no);
   let el = $('#cmtSheet'); const sc = el ? el.querySelector('.cmtgrid').scrollTop : 0;
   if (!el) { el = document.createElement('div'); el.id = 'cmtSheet'; document.body.appendChild(el); }
   el.innerHTML = `<div class="cmtbg" onclick="cmtClose()"></div><div class="cmtpanel"><div class="cmthd"><b>👀 ความเห็น · Step ${s.no}</b><span class="small mute">${all.length} ใบ</span><button class="cmtx" onclick="cmtClose()">✕</button></div>
     <div class="cmttabs"><button class="${st.cmtG === 'all' ? 'act' : ''}" onclick="st.cmtG='all';cmtRender()">ทั้งหมด ${all.length}</button>${gs.map(g => `<button class="${+st.cmtG === g && st.cmtG !== 'all' ? 'act' : ''}" onclick="st.cmtG=${g};cmtRender()"><span class="sw" style="background:${GCOL[g % GCOL.length]}"></span>${esc(gname(g))} ${all.filter(i => +i.group_no === g).length}</button>`).join('')}</div>
-    <div class="cmtgrid">${xs.map((i, k) => `<div class="cmtn" style="--pc:${PADS[((s.cats || []).findIndex(c => c.k === i.cat) + PADS.length) % PADS.length]};--rot:${((k % 5) - 2) * .7}deg" onclick="cmtZoom('${i.id}')"><div class="cmtc">${esc(catLab(i))}</div><div class="cmtt" style="font-size:${cmtText(i).length > 90 ? 12 : cmtText(i).length > 45 ? 13.5 : 15}px">${esc(cmtText(i))}</div><div class="cmtw">${esc(who(i))}</div></div>`).join('') || '<div class="mute" style="padding:20px;text-align:center">ยังไม่มีความเห็น</div>'}</div></div>`;
+    ${tops.length > 1 ? `<div class="cmttabs cmttop"><span class="small mute" style="align-self:center">ประเด็น:</span><button class="${!st.cmtT ? 'act' : ''}" onclick="st.cmtT='';cmtRender()">ทุกประเด็น</button>${tops.map(t => `<button class="${st.cmtT === t ? 'act' : ''}" onclick='st.cmtT=${esc(JSON.stringify(t))};cmtRender()'><span class="sw" style="background:${tdot(t)}"></span>${esc(t)} ${all.filter(i => catLab(i) === t && (st.cmtG === 'all' || +i.group_no === +st.cmtG)).length}</button>`).join('')}</div>` : ''}
+    <div class="cmtgrid">${xs.map((i, k) => `${!st.cmtT && tops.length > 1 && (k === 0 || catLab(xs[k - 1]) !== catLab(i)) ? `<div class="cmtsec" style="--dc:${tdot(catLab(i))}">${esc(catLab(i))} <small>${xs.filter(x => catLab(x) === catLab(i)).length}</small></div>` : ''}<div class="cmtn" style="--pc:${tcol(catLab(i))};--rot:${((k % 5) - 2) * .7}deg" onclick="cmtZoom('${i.id}')"><div class="cmtc">${esc(catLab(i))}</div><div class="cmtt" style="font-size:${cmtText(i).length > 90 ? 12 : cmtText(i).length > 45 ? 13.5 : 15}px">${esc(cmtText(i))}</div><div class="cmtw">${esc(who(i))}</div></div>`).join('') || '<div class="mute" style="padding:20px;text-align:center">ยังไม่มีความเห็น</div>'}</div></div>`;
   el.querySelector('.cmtgrid').scrollTop = sc;
 }
 function cmtZoom(id) { const s = STEP[st.cmtStep] || STEP[st.step]; const i = stepItems(s.id).find(x => String(x.id) === String(id)); if (!i) return; const c = (s.cats || []).find(c => c.k === i.cat);
   let z = document.createElement('div'); z.className = 'cmtzoom'; z.onclick = () => z.remove();
   z.innerHTML = `<div class="cmtbig" style="--pc:${PADS[((s.cats || []).findIndex(c => c.k === i.cat) + PADS.length) % PADS.length]}"><div class="cmtc">${esc((i.meta || {}).rz || (c ? c.label : ''))}</div><div class="cmtbt">${esc(cmtText(i))}</div><div class="cmtw">${esc(((i.meta || {}).anon || !i.author ? '' : i.author + ' · ') + gname(i.group_no))}</div><div class="small mute" style="margin-top:10px">แตะเพื่อปิด</div></div>`; document.body.appendChild(z); }
+// ย่อตัวอักษรกล่องบนสไลด์อัตโนมัติเมื่อข้อความล้น (เช่น เปิดป้ายชื่อเจ้าของ/ที่มา KPI)
+function fitOvs() { document.querySelectorAll('.slide .ov').forEach(e => { let pt = parseFloat(e.style.getPropertyValue('--pt')); if (!pt) return; let n = 0; while (e.scrollHeight > e.clientHeight + 2 && pt > 5 && n++ < 40) { pt -= 0.5; e.style.setProperty('--pt', pt); } }); }
+let _fitT; new MutationObserver(() => { clearTimeout(_fitT); _fitT = setTimeout(fitOvs, 60); }).observe(document.documentElement, { childList: true, subtree: true });
 function padGrow(ta) { if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight + 4, 150) + 'px'; }
 document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('.pnote textarea')) padGrow(e.target); });
 function padGrowAll() { document.querySelectorAll('.pnote textarea').forEach(padGrow); }
