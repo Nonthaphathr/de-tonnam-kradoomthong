@@ -55,6 +55,7 @@ nav.steps{background:#fff;border-right:1px solid var(--line);padding:10px 10px 2
 .stepbtn .t{font-size:12px;color:var(--mute);font-family:'Sarabun'}
 .stepbtn.act{background:#e6f2f0;color:var(--pri)}
 .stepbtn .live{float:right;font-size:11px;background:var(--red);color:#fff;border-radius:6px;padding:0 6px}
+.sdone{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#1f9d55;color:#fff;font-size:10px;font-weight:700;line-height:1;vertical-align:middle;margin-left:3px}
 .stepbtn .cnt{float:right;font-size:11px;color:var(--mute);margin-right:4px}
 main{padding:16px 20px 120px;min-width:0}
 .stephead{background:#fff;border-radius:var(--r);padding:14px 16px;border:1px solid var(--line);margin-bottom:12px}
@@ -1039,6 +1040,8 @@ async function saveSettings(patch) {
 }
 
 /* ================= สรุปอัตโนมัติจากการ์ด ================= */
+const stepDone = id => { const k = RESULT_OF[id]; return !!(k && st.results[k] && hasData(st.results[k])); };
+const stepDoneMark = id => stepDone(id) ? ' <span class="sdone" title="บันทึกสรุปผลแล้ว">✓</span>' : '';
 const hasData = d => !!d && typeof d === 'object' && Object.keys(d).some(k => k[0] !== '_' && (Array.isArray(d[k]) ? d[k].length : d[k] && (typeof d[k] !== 'object' || Object.keys(d[k]).length)));
 const uniqBy = (a, f) => { const seen = new Set(); return a.filter(x => { const k = String(f(x)).trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
 // Step 4: การ์ดเหตุผลของ Red Zone ใหม่ แสดงในหมวด "เสนอ Red Zone ใหม่" (รวมของเก่าที่บันทึกเป็นหมวดต่อยอด)
@@ -1347,7 +1350,7 @@ function renderFac() {
   <div class="wrap">
     <nav class="steps">${STEPS.map(x => `${stepSep(x)}<button class="stepbtn ${x.id === st.step ? 'act' : ''}" onclick="go('${x.id}')">
       ${settings().current_step === x.id ? '<span class="live">มือถือ</span>' : ''}<span class="cnt">${stepItems(x.id).length || ''}</span>
-      <b>Step ${x.no}</b> ${esc(x.title)}<div class="t">${x.time} น.</div>${canEdit() && boardOn(x) ? ` <span class="pushq ${settings().current_step === x.id ? 'on' : ''}" role="button" title="${settings().current_step === x.id ? 'โจทย์นี้อยู่บนมือถือแล้ว' : 'ส่งโจทย์ Step ' + x.no + ' ขึ้นมือถือ'}" onclick="event.stopPropagation();${settings().current_step === x.id ? '' : `askPush('${x.id}')`}"><span class="pi">📲</span>${settings().current_step === x.id ? 'อยู่บนมือถือ' : 'ส่งโจทย์'}</span>` : ''}</button>`).join('')}<div class="credit">✨ ออกแบบและพัฒนาระบบโดย<br><b style="font-weight:500;color:#64748b">ครูนนทพัทธ์ หิรัญเรือง</b></div></nav>
+      <b>Step ${x.no}</b> ${esc(x.title)}${stepDoneMark(x.id)}<div class="t">${x.time} น.</div>${canEdit() && boardOn(x) ? ` <span class="pushq ${settings().current_step === x.id ? 'on' : ''}" role="button" title="${settings().current_step === x.id ? 'โจทย์นี้อยู่บนมือถือแล้ว' : 'ส่งโจทย์ Step ' + x.no + ' ขึ้นมือถือ'}" onclick="event.stopPropagation();${settings().current_step === x.id ? '' : `askPush('${x.id}')`}"><span class="pi">📲</span>${settings().current_step === x.id ? 'อยู่บนมือถือ' : 'ส่งโจทย์'}</span>` : ''}</button>`).join('')}<div class="credit">✨ ออกแบบและพัฒนาระบบโดย<br><b style="font-weight:500;color:#64748b">ครูนนทพัทธ์ หิรัญเรือง</b></div></nav>
     <main id="main">${stepHead(s)}
       <div class="tabs noprint">
         ${s.review ? `<button class="${st.tab === 'review' ? 'act' : ''}" onclick="setTab('review')"><span class="ti">📂</span><span>ข้อมูลปีที่ 1</span></button>` : ''}
@@ -1386,7 +1389,7 @@ function openMenu() {
   modal(`<div class="sheet-grip"></div><h3>เมนู</h3><div class="menugrid">${headerActions().map(a => `<button onclick="closeModal();${a.fn.replace(/"/g, '&quot;')}"><span>${a.icon}</span>${a.label}</button>`).join('')}</div>`, 'sheet');
 }
 function openSteps() {
-  modal(`<div class="sheet-grip"></div><h3>เลือกขั้นตอน</h3><div class="steplist">${STEPS.map(x => `${stepSep(x)}<button class="${x.id === st.step ? 'act' : ''}" onclick="closeModal();go('${x.id}')"><span class="no">${x.no}</span><span class="grow"><b>${esc(x.title)}</b><small>${x.time} น.${settings().current_step === x.id ? ' · <span class="lv">มือถือ</span>' : ''}</small></span><span class="pill">${stepItems(x.id).length || ''}</span></button>`).join('')}</div>`, 'sheet');
+  modal(`<div class="sheet-grip"></div><h3>เลือกขั้นตอน</h3><div class="steplist">${STEPS.map(x => `${stepSep(x)}<button class="${x.id === st.step ? 'act' : ''}" onclick="closeModal();go('${x.id}')"><span class="no">${x.no}</span><span class="grow"><b>${esc(x.title)}${stepDoneMark(x.id)}</b><small>${x.time} น.${settings().current_step === x.id ? ' · <span class="lv">มือถือ</span>' : ''}</small></span><span class="pill">${stepItems(x.id).length || ''}</span></button>`).join('')}</div>`, 'sheet');
 }
 function stepNav(d) { const i = STEPS.findIndex(x => x.id === st.step) + d; if (i >= 0 && i < STEPS.length) go(STEPS[i].id); }
 document.addEventListener('keydown', e => {
@@ -1526,7 +1529,7 @@ document.addEventListener('click', e => {
 });
 function partialFac(s) {
   // ระหว่างแก้ไขฟอร์ม/prompt ไม่วาดทับทั้งหน้า อัปเดตเฉพาะตัวนับ
-  document.querySelectorAll('.stepbtn').forEach((b, i) => { const c = b.querySelector('.cnt'); if (c) c.textContent = stepItems(STEPS[i].id).length || ''; });
+  document.querySelectorAll('.stepbtn').forEach((b, i) => { const c = b.querySelector('.cnt'); if (c) c.textContent = stepItems(STEPS[i].id).length || ''; const d = stepDone(STEPS[i].id), m = b.querySelector('.sdone'); if (d && !m) { const bb = b.querySelector('b'); if (bb) bb.insertAdjacentHTML('afterend', stepDoneMark(STEPS[i].id)); } else if (!d && m) m.remove(); });
   renderDot();
 }
 function stepHead(s) {
