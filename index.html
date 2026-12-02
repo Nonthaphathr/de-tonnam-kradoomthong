@@ -1500,6 +1500,7 @@ function resultView(s) {
   if (key === 'projects_y2') return tools + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — ไปที่ <b>Step 9 › Master Prompt</b> นำเข้าไฟล์แผนปฏิบัติการ ส่งออก .xlsx แนบให้ AI แล้วนำผลเข้า (หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง)</div>`) + (data ? projView(data) : '');
   if (key === 'tools_y2') { const d = data || compose('s9b'); return tools + (data ? '' : `<div class="small mute" style="margin-bottom:8px">ร่างจากข้อมูล Step 4–5 และโครงการที่เลือกใน 9.1 (ยังไม่บันทึก) — แก้ไขแล้วกดบันทึก หรือนำผลจาก Master Prompt ของ Step 9</div>`) + toolView(d, !!data); }
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
+  if (!data && key === 'redzone_review') { const d = compose('s3b'); if (hasData(d)) return tools + `<div class="small mute noprint" style="margin-bottom:8px">📂 แสดงข้อมูลจากไฟล์ DE ปลายน้ำ (ปีงบ 68) อัตโนมัติ — ${canEdit() ? 'กด ✏️ แก้ไขผลสรุป เพื่อปรับแล้วบันทึก' : 'ยังไม่ได้ปรับแก้'}</div><div class="vis">${show(key, d)}</div>`; }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
   return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '') + (key === 'plan_y2' ? actLinkPanel() : '');
 }
@@ -2705,6 +2706,7 @@ async function makePPT() {
     const res = Object.assign({ _settings: settings() }, st.results);
     Object.keys(res).forEach(k => { if (k[0] !== '_' && k !== 'y1' && !hasData(res[k])) delete res[k]; });
     res._vision_ice = visionIce();
+    if (!res.redzone_review) { const d = compose('s3b'); if (hasData(d)) res.redzone_review = d; }
     // ตัดป้าย "(ข้อเสนอ AI)" ที่อาจค้างอยู่ ก่อนส่งออก PPT
     const noAI = o => typeof o === 'string' ? o.replace(/\s*[(（]\s*ข้อเสนอ\s*(?:ของ|จาก)?\s*AI\s*[)）]/gi, '').replace(/\*\*\s*\*\*/g, '') : Array.isArray(o) ? o.map(noAI) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, noAI(v)])) : o;
     Object.keys(res).forEach(k => { if (k !== '_settings') res[k] = noAI(res[k]); });
