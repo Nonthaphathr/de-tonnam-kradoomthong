@@ -420,6 +420,11 @@ body.present .owntag{font-size:.65em}
 .pjck{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:10px}.pjckh{font-family:'Kanit';font-weight:500;margin-bottom:6px}.pjckr+.pjckr{margin-top:6px}.pjcki{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .pjk{font-size:13px;border-radius:8px;padding:3px 9px;border:1px solid}.pjk.ok{background:#f0fdf4;border-color:#bbf7d0}.pjk.multi{background:#fffbeb;border-color:#fcd34d}.pjk.none{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.pjk i{color:#64748b;font-style:normal}.pjk em{font-style:normal;color:#b45309;font-weight:600}
 .cmttop{border-top:1px dashed #e2e8f0}.cmtsec{grid-column:1/-1;font-family:'Kanit';font-weight:500;font-size:14px;color:#0f172a;border-left:5px solid var(--dc);padding:2px 8px;margin-top:6px}.cmtsec small{color:#64748b;font-weight:400}
+.exmain{position:relative;background:#0f172a;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}.exmain img{width:100%;display:block;max-height:100vh;object-fit:contain}
+.exn{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border-radius:10px;border:0;background:rgba(15,23,42,.45);color:#fff;font-size:34px;opacity:.6}.exn:hover{opacity:1}.exn:disabled{display:none}.exl{left:10px}.exr{right:10px}
+.exc{position:absolute;right:12px;bottom:10px;background:rgba(15,23,42,.6);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
+.exth{display:flex;gap:8px;overflow-x:auto}.exth img{width:170px;border-radius:8px;border:3px solid transparent;cursor:pointer;opacity:.75}.exth img.act{border-color:#16a34a;opacity:1}
+.exmain:fullscreen{border-radius:0}.exmain:fullscreen img{height:100vh;width:100vw}
 .pj2top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:10px}
 .pj2prog{display:flex;align-items:center;gap:12px}.pj2ring{--p:0;width:62px;height:62px;border-radius:50%;background:conic-gradient(#16a34a calc(var(--p)*1%),#fee2e2 0);display:grid;place-items:center;position:relative}.pj2ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff}.pj2ring b{position:relative;font-family:'Kanit';font-size:15px}
 .pj2pt{font-family:'Kanit';font-weight:500;font-size:16px}.pj2stat{border-left:1px solid #e2e8f0;padding-left:14px}.pj2stat b{font-family:'Kanit';font-size:22px}.pj2stat span{color:#64748b;font-size:13px}
@@ -1378,10 +1383,19 @@ function stepHead(s) {
     <ol class="qs">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>`;
 }
 // ลำดับแท็บตามขั้นตอนการทำงานจริง
-function tabOrder(s) { return s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c', 's5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
+// ---- สไลด์อธิบาย (หน้าตัวอย่างจาก PPT ต้นแบบ) ----
+const EXPL = { s2a: [19, 20, 21], s2b: [22, 23, 24, 25], s2c: [26, 27] };
+function explView(s) { const ps = EXPL[s.id]; const i = Math.min(st.exI || 0, ps.length - 1); st.exI = i;
+  return `<div class="exv"><div class="exmain" id="exMain"><img src="ex/p-${ps[i]}.jpg?v=1" alt="สไลด์ ${ps[i]}"><button class="exn exl" onclick="exGo(-1)" ${i ? '' : 'disabled'}>‹</button><button class="exn exr" onclick="exGo(1)" ${i < ps.length - 1 ? '' : 'disabled'}>›</button><span class="exc">${i + 1} / ${ps.length}</span></div>
+    <div class="row" style="margin:10px 0;gap:8px"><button class="pri" onclick="exFull()">▶ นำเสนอเต็มจอ</button><span class="small mute grow">สไลด์ตัวอย่างจากไฟล์ PPT ต้นแบบ · ใช้ปุ่ม ← → เลื่อนหน้า · Esc ออก</span></div>
+    <div class="exth">${ps.map((p, k) => `<img src="ex/p-${p}.jpg?v=1" class="${k === i ? 'act' : ''}" onclick="st.exI=${k};render.force=true;render()" alt="">`).join('')}</div></div>`; }
+function exGo(d) { const ps = EXPL[st.step]; if (!ps) return; st.exI = Math.max(0, Math.min(ps.length - 1, (st.exI || 0) + d)); const fs = document.fullscreenElement; render.force = true; render(); if (fs) exFull(); }
+function exFull() { const e = $('#exMain'); if (e && !document.fullscreenElement) e.requestFullscreen && e.requestFullscreen().catch(() => {}); }
+document.addEventListener('keydown', e => { if (st.tab !== 'explain' || !EXPL[st.step] || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); exGo(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopPropagation(); exGo(-1); } }, true);
+function tabOrder(s) { return s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c'].includes(s.id) ? ['board', 'prompt', 'result', 'explain'] : ['s5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
 function tabBtn(s, t) {
-  const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id] }[t]; if (!on) return '';
-  const [ic, lab] = { pick: ['📥', 'ดึง Redzone'], board: ['🗂', 'ระดมความคิด'], result: ['📈', 'สรุปผล'], prompt: ['🤖', 'Master Prompt'] }[t];
+  const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id], explain: !!EXPL[s.id] }[t]; if (!on) return '';
+  const [ic, lab] = { pick: ['📥', 'ดึง Redzone'], board: ['🗂', 'ระดมความคิด'], result: ['📈', 'สรุปผล'], prompt: ['🤖', 'Master Prompt'], explain: ['🖼', 'เปิดสไลด์อธิบาย'] }[t];
   return `<button class="${st.tab === t ? 'act' : ''}" onclick="setTab('${t}')"><span class="ti">${ic}</span><span>${lab}</span></button>`;
 }
 function tabBody(s) {
@@ -1389,6 +1403,7 @@ function tabBody(s) {
   if (st.tab === 'pick') st.tab = 'board';
   if (st.tab === 'board' && !boardOn(s)) st.tab = s.review ? 'review' : RESULT_OF[s.id] ? 'result' : 'board';
   if (st.tab === 'review' && s.review) return reviewY1(s);
+  if (st.tab === 'explain' && EXPL[s.id]) return explView(s);
   if (st.tab === 'result') return resultView(s);
   if (st.tab === 'prompt' && MP[s.id]) return promptView(s);
   return boardView(s);
