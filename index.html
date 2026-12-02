@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="pptx-fill.js?v=60"></script>
+<script src="pptx-fill.js?v=62"></script>
 <script src="demo.js?v=58"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
@@ -419,6 +419,24 @@ body.present .owntag{font-size:.65em}
 .pjoc{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin-bottom:3px;color:#64748b}.pjoc.on{color:#6d28d9;font-weight:600}.pjoc input{width:16px!important;height:16px;margin:0;accent-color:#7c3aed}.pjoc em{font-style:normal;font-size:11px;background:#f59e0b;color:#fff;border-radius:999px;padding:0 5px}
 .pjck{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:10px}.pjckh{font-family:'Kanit';font-weight:500;margin-bottom:6px}.pjckr+.pjckr{margin-top:6px}.pjcki{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .pjk{font-size:13px;border-radius:8px;padding:3px 9px;border:1px solid}.pjk.ok{background:#f0fdf4;border-color:#bbf7d0}.pjk.multi{background:#fffbeb;border-color:#fcd34d}.pjk.none{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.pjk i{color:#64748b;font-style:normal}.pjk em{font-style:normal;color:#b45309;font-weight:600}
+.pj2top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.pj2prog{display:flex;align-items:center;gap:12px}.pj2ring{--p:0;width:62px;height:62px;border-radius:50%;background:conic-gradient(#16a34a calc(var(--p)*1%),#fee2e2 0);display:grid;place-items:center;position:relative}.pj2ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff}.pj2ring b{position:relative;font-family:'Kanit';font-size:15px}
+.pj2pt{font-family:'Kanit';font-weight:500;font-size:16px}.pj2stat{border-left:1px solid #e2e8f0;padding-left:14px}.pj2stat b{font-family:'Kanit';font-size:22px}.pj2stat span{color:#64748b;font-size:13px}
+.pj2g{background:#fff;border:1px solid #e2e8f0;border-top:4px solid var(--rc);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.pj2g>header{display:flex;align-items:center;gap:8px;font-family:'Kanit';font-size:17px}.pj2g>header .sw{width:12px;height:12px;border-radius:50%;background:var(--rc)}
+.pj2cov{font-family:'Sarabun',sans-serif;font-size:12.5px;border-radius:999px;padding:2px 10px}.pj2cov.ok{background:#dcfce7;color:#15803d}.pj2cov.bad{background:#fee2e2;color:#b91c1c}
+.pj2ks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.pj2k{font-size:12.5px;border-radius:999px;padding:2px 10px;border:1px solid;cursor:help}.pj2k.ok{background:#f0fdf4;border-color:#86efac;color:#15803d}.pj2k.multi{background:#fffbeb;border-color:#fcd34d;color:#92400e}.pj2k.none{background:#fef2f2;border-color:#fca5a5;color:#b91c1c;font-weight:600}.pj2k em{font-style:normal;margin-left:3px;font-size:11px}
+.pj2grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pj2c{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#fcfcfd;display:flex;flex-direction:column;gap:6px;transition:box-shadow .15s}.pj2c:hover{box-shadow:0 6px 18px rgba(15,23,42,.08)}.pj2c.off{opacity:.5;background:#f8fafc}
+.pj2h{display:flex;align-items:flex-start;gap:8px}.pj2n{flex:1;font-weight:600;line-height:1.35}.pj2del{cursor:pointer;opacity:.45}.pj2del:hover{opacity:1}
+.pj2sw{position:relative;flex:none;width:34px;height:20px;margin-top:2px}.pj2sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}.pj2sw i{position:absolute;inset:0;border-radius:999px;background:#cbd5e1;transition:.15s}.pj2sw i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}.pj2sw input:checked+i{background:#16a34a}.pj2sw input:checked+i::after{left:16px}
+.pj2m{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#475569}.pj2o{flex:1;display:flex;gap:4px;align-items:baseline}.pj2p{display:flex;align-items:center;gap:4px;min-width:110px}
+.pj2l{font-size:12px;color:#64748b;margin-top:2px}.pj2ts{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pj2t{font-size:12.5px;padding:3px 10px;border-radius:999px;border:1px dashed #c4b5fd;background:#fff;color:#6d28d9;min-height:0}.pj2t.on{background:#7c3aed;border:1px solid #7c3aed;color:#fff;font-weight:600}.pj2t:disabled{cursor:default}
+.pj2kra{width:100%}.pj2kra summary{font-size:12px;color:#7c3aed;cursor:pointer;margin:2px 0}.pj2kra[open]{display:flex;flex-wrap:wrap;gap:5px}.pj2kra[open] summary{width:100%}
+.pj2x{display:flex;gap:6px;font-size:13px;background:#eff6ff;border-radius:8px;padding:5px 8px;color:#1e3a8a}.pj2x .tcell{flex:1}
+.pj2d summary{font-size:12.5px;color:#64748b;cursor:pointer}.pj2d[open]{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px}
+.pj2empty{grid-column:1/-1;color:#94a3b8;font-size:14px;padding:10px;text-align:center;border:1px dashed #e2e8f0;border-radius:10px}
 .kafab{position:fixed;right:22px;bottom:22px;z-index:45;border-radius:999px;padding:12px 18px;font-size:15px;background:#7c3aed;color:#fff;border:0;box-shadow:0 10px 26px rgba(124,58,237,.4)}.kafab:hover{background:#6d28d9}body.present .kafab{display:none}
 .kapop{width:min(760px,calc(100vw - 40px))}.ka td{font-size:13.5px;vertical-align:top}.ka .kak{background:#faf5ff}
 #mpvBtn{position:fixed;left:22px;bottom:22px;z-index:46;border-radius:999px;padding:12px 18px;font-size:15px;background:#0f172a;color:#fff;border:0;box-shadow:0 10px 26px rgba(15,23,42,.35)}#mpvBtn.act{background:#e11d48}
@@ -990,7 +1008,7 @@ const MP = {
 4) ห้ามเพิ่มแนวคิดที่ไม่มีในการ์ด` },
   s2b: { title: 'เรียบเรียงภูเขาน้ำแข็ง 4 ชั้น', why: 'จัดการ์ดเข้าชั้นที่ถูกต้อง และจับคู่ "เป็นอยู่ → อยากให้เกิด" ให้ตอบกัน',
     task: `1) ตรวจว่าการ์ดอยู่ถูกชั้น: ปรากฏการณ์ (พฤติกรรม/ผลการเรียนของนักเรียน) · แบบแผนพฤติกรรม (สิ่งที่ครู ผอ. ผู้ปกครองทำซ้ำ ๆ) · โครงสร้าง (กฎ ระบบ หลักสูตร เวลา ทรัพยากร) · ค่านิยม (ความเชื่อว่าเด็กเก่ง/ครูดี/โรงเรียนดีคืออะไร)
-2) รวมข้อซ้ำ เขียนกระชับ ชั้นละไม่เกิน 5 ข้อ ในชั้นแบบแผนพฤติกรรมและค่านิยมให้ขึ้นต้นด้วยผู้กระทำ "ครู: / ผอ.: / ผู้ปกครอง:"
+2) **จัดกลุ่มความเห็นที่คล้ายกันแล้วสรุปเป็นข้อความสั้น ๆ** (ข้อละไม่เกิน ~12 คำ หรือ 1 บรรทัด) ห้ามยกข้อความยาวของการ์ดมาทั้งก้อน ชั้นละไม่เกิน 5 ข้อ ต่อฝั่ง (เป็นอยู่/อยากให้เกิด) เพื่อให้ภูเขาน้ำแข็งทั้ง 4 ชั้นอยู่ในสไลด์หน้าเดียว ถ้ามีความเห็นมาก ให้รวมเป็นประเด็นหลักแทนการแตกเป็นหลายข้อ — ใส่รหัสการ์ดที่รวมไว้ท้ายข้อ เช่น [C3,C8,C15] ในชั้นแบบแผนพฤติกรรมและค่านิยมให้ขึ้นต้นด้วยผู้กระทำ "ครู: / ผอ.: / ผู้ปกครอง:"
 3) ด้าน "อยากให้เกิด" ต้องตอบโจทย์ข้อ "เป็นอยู่" ในชั้นเดียวกัน และเขียนเป็นภาพที่สังเกตได้` },
   s2c: { title: 'เขียน Vision 1 ปี', why: 'งานเขียนที่ต้องกลั่นทั้งภาพเด็ก ภูเขาน้ำแข็ง และ Red Zone ให้เป็นย่อหน้าเดียว',
     task: `เขียน Vision ระยะ 1 ปี เป็นย่อหน้าเดียว ตามโครงสร้างเดียวกับ Vision ปีที่ 1 คือ
@@ -1594,10 +1612,10 @@ function resultView(s) {
       : `${viewToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' && boardOn(STEP[st.step]) && STEP[st.step].cats.length ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span>${data && key === 'redzones_y2' ? srcToggle() : ''}${data ? ownToggle() : ''}</div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}<span class="grow"></span>${key === 'redzones_y2' ? srcToggle() : ''}${ownToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}</div>` : '');
   if (st.editing) return tools + `<div class="savebar noprint"><span class="sbt">✏️ กำลังแก้ไขผลสรุป · Step ${s.no}</span><button class="ghost" onclick="guardNav(()=>{render.force=true;render()})">ยกเลิก</button><button class="pri big" onclick="saveDraft()">💾 บันทึกผลสรุป</button></div>` + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">✏️ ชี้ที่ข้อความบนสไลด์แล้วกด <b>แก้ไข / ลบ</b> ได้ทันที — หน้าตาเดียวกับไฟล์ PPT · เสร็จแล้วกด 💾 บันทึกผลสรุป</div><div id="preview">${show(key, st.draft || {})}</div></div><details class="edform" ${st.formOpen ? 'open' : ''} ontoggle="st.formOpen=this.open"><summary>📝 แบบฟอร์มแก้ไขทั้งหมด (เพิ่ม/ลบ/เรียงรายการ หรือกรอกช่องที่ยังว่าง)</summary><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div></details>`;
-  if (key === 'projects_y2') { const mode = st.pjMode || 'table', nl = planActs().filter(a => a.project).length;
-    const bar = `<div class="row noprint" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><div class="seg"><button class="${mode === 'table' ? 'act' : ''}" onclick="st.pjMode='table';render.force=true;render()">📋 ตารางโครงการ</button><button class="${mode === 'chain' ? 'act' : ''}" onclick="st.pjMode='chain';render.force=true;render()">🧵 สายโยง</button></div><span class="grow"></span>${canEdit() ? `<button class="sm" onclick="pjBuildFromPlan()" title="ใช้กิจกรรมที่ผูกโครงการไว้ใน Step 5">⚡ สร้างร่างจากแผนกิจกรรม Step 5 (${nl} กิจกรรมผูกโครงการ)</button>` : ''}</div>`;
+  if (key === 'projects_y2') { const mode = st.pjMode || 'cards', nl = planActs().filter(a => a.project).length;
+    const bar = `<div class="row noprint" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><div class="seg"><button class="${mode === 'cards' ? 'act' : ''}" onclick="st.pjMode='cards';render.force=true;render()">🗂 การ์ดโครงการ</button><button class="${mode === 'table' ? 'act' : ''}" onclick="st.pjMode='table';render.force=true;render()">📋 ตาราง (พิมพ์/ส่งออก)</button><button class="${mode === 'chain' ? 'act' : ''}" onclick="st.pjMode='chain';render.force=true;render()">🧵 สายโยง</button></div><span class="grow"></span>${canEdit() ? `<button class="sm" onclick="pjBuildFromPlan()" title="ใช้กิจกรรมที่ผูกโครงการไว้ใน Step 5">⚡ สร้างร่างจากแผนกิจกรรม Step 5 (${nl} กิจกรรมผูกโครงการ)</button>` : ''}</div>`;
     if (mode === 'chain') return tools + bar + chainView();
-    return tools + bar + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — กด <b>⚡ สร้างร่างจากแผนกิจกรรม Step 5</b> (ถ้าผูกโครงการไว้แล้ว) หรือใช้ <b>Step 9 › Master Prompt</b> หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง</div>`) + (data ? projView(data) : ''); }
+    return tools + bar + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — กด <b>⚡ สร้างร่างจากแผนกิจกรรม Step 5</b> (ถ้าผูกโครงการไว้แล้ว) หรือใช้ <b>Step 9 › Master Prompt</b> หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง</div>`) + (data ? (mode === 'cards' ? pjCards(data) : projView(data)) : ''); }
   if (key === 'projects_y2') return tools + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — ไปที่ <b>Step 9 › Master Prompt</b> นำเข้าไฟล์แผนปฏิบัติการ ส่งออก .xlsx แนบให้ AI แล้วนำผลเข้า (หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง)</div>`) + (data ? projView(data) : '');
   if (key === 'tools_y2') { const d = data || compose('s9b'); return tools + (data ? '' : `<div class="small mute" style="margin-bottom:8px">ร่างจากข้อมูล Step 4–5 และโครงการที่เลือกใน 9.1 (ยังไม่บันทึก) — แก้ไขแล้วกดบันทึก หรือนำผลจาก Master Prompt ของ Step 9</div>`) + toolView(d, !!data); }
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
@@ -1917,6 +1935,41 @@ function projView(d) {
     ${it.map((r, n) => { const i = r._i; return `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${n + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([fk]) => `<td>${fk === 'issue' ? pjIssueCell(r, i, ed) : fk === 'own' ? pjOwnCell(r, i, ed) : fk === 'percent' ? pctBar(r.percent) + (ed ? `<div class="noprint"><b class="pjdel" title="แก้เปอร์เซ็นต์" onclick="itemEdit('projects_y2:items.${i}.percent')">✏️</b></div>` : '') : cellEd('projects_y2', i, fk, r[fk], ed)}${fk === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
     </tbody></table></div>`;
 }
+// ---- 9.1 มุมมองการ์ด (ใช้งานหลัก) ----
+function pjCards(d) {
+  const ed = canEdit() && d === st.results.projects_y2; const all = L(d.items); const m = kpiOwners();
+  const rzItems = L(R('redzones_y2').items); const names = rzItems.map(r => r.name);
+  const rzs = Array.from(new Set([...names, ...all.map(r => r.redzone)].filter(Boolean)));
+  const f = st.pjf && rzs.includes(st.pjf) ? st.pjf : '';
+  const kr = kraKpis(); const allK = [...rzItems.flatMap(r => kpi3(r.name).map(k => kpiCode(k))), ...kr.map(x => kpiCode(x.k))];
+  const done = allK.filter(c => (m[c] || []).length).length, used = all.filter(x => x.use !== false).length;
+  const pc = allK.length ? Math.round(100 * done / allK.length) : 0;
+  const ktip = (c, full) => { const o = m[c] || []; return esc((full ? full + '\n' : '') + (o.length ? 'รับผิดชอบโดย: ' + o.map(x => x.project + (x.owner ? ` (${x.owner})` : '')).join(', ') : 'ยังไม่มีโครงการรับผิดชอบ')); };
+  const kchip = (c, full) => { const n = (m[c] || []).length; return `<span class="pj2k ${n ? (n > 1 ? 'multi' : 'ok') : 'none'}" title="${ktip(c, full)}">${n ? '✓' : '!'} ${c}${n > 1 ? `<em>×${n}</em>` : ''}</span>`; };
+  const card = r => { const i = r._i, o = pjOwn(r), ks = kpi3(r.redzone).map(k => kpiCode(k)), kc = kr.map(x => kpiCode(x.k)), sp = pjSplit(r);
+    const tog = c => `<button class="pj2t ${o.includes(c) ? 'on' : ''}" ${ed ? `onclick="pjOwnToggle(${i},'${c}')"` : 'disabled'} title="${ktip(c, DEPPTX.plain(T(kpi3(r.redzone).find(k => kpiCode(k) === c) || (kr.find(x => kpiCode(x.k) === c) || {}).k || '')))}">${o.includes(c) ? '✓ ' : ''}${c}</button>`;
+    const nrel = (sp.k ? sp.k.split('\n').filter(Boolean).length : 0) + (sp.a ? sp.a.split('\n').filter(Boolean).length : 0);
+    return `<article class="pj2c ${r.use === false ? 'off' : ''}">
+      <div class="pj2h">${ed ? `<label class="pj2sw" title="ใช้โครงการนี้"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)"><i></i></label>` : ''}<div class="pj2n">${cellEd('projects_y2', i, 'project', r.project, ed)}${r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</div>${ed ? `<b class="pj2del" title="ลบโครงการ" onclick="pjDel(${i})">🗑</b>` : ''}</div>
+      <div class="pj2m"><span class="pj2o">👤 ${cellEd('projects_y2', i, 'owner', r.owner, ed)}</span><span class="pj2p">${pctBar(r.percent) || '<span class="mute small">— %</span>'}${ed ? `<b class="pjdel noprint" title="แก้เปอร์เซ็นต์" onclick="itemEdit('projects_y2:items.${i}.percent')">✏️</b>` : ''}</span></div>
+      <div class="pj2l">รับผิดชอบ KPI <span class="mute">(กดเพื่อเลือก)</span></div>
+      <div class="pj2ts">${ks.map(tog).join('') || '<span class="mute small">Red Zone นี้ยังไม่มี KPI 3 หลัก</span>'}${kc.length ? `<details class="pj2kra" ${kc.some(c => o.includes(c)) ? 'open' : ''}><summary>👥 KPI ผู้เกี่ยวข้อง ${kc.filter(c => o.includes(c)).length ? `(${kc.filter(c => o.includes(c)).length})` : ''}</summary>${kc.map(tog).join('')}</details>` : ''}</div>
+      ${r.next || ed ? `<div class="pj2x"><span>➡️</span>${cellEd('projects_y2', i, 'next', r.next, ed)}</div>` : ''}
+      <details class="pj2d"><summary>รายละเอียด: KPI/กิจกรรมที่เกี่ยวข้อง${nrel ? ` (${nrel})` : ''}${r.note ? ' · หมายเหตุ' : ''}</summary>${pjIssueCell(r, i, ed)}<div class="pjsec"><div class="pjsh">📝 หมายเหตุ</div>${cellEd('projects_y2', i, 'note', r.note, ed)}</div></details>
+    </article>`; };
+  const groups = (f ? [f] : rzs).map(rz => { const k = names.indexOf(rz), col = RZC[(k < 0 ? rzs.indexOf(rz) : k) % RZC.length]; const it = pjRows(d, rz); const ks = kpi3(rz);
+    const miss = ks.filter(x => !(m[kpiCode(x)] || []).length).length;
+    return `<section class="pj2g" style="--rc:${col}"><header><span class="sw"></span><b>${esc(rz)}</b><span class="small mute">${it.length} โครงการ</span><span class="grow"></span><span class="pj2cov ${miss ? 'bad' : 'ok'}">${ks.length ? (miss ? `ขาดผู้รับผิดชอบ ${miss} KPI` : 'KPI ครบทุกข้อ') : ''}</span></header>
+      <div class="pj2ks">${ks.map(x => kchip(kpiCode(x), DEPPTX.plain(T(x)))).join('')}</div>
+      <div class="pj2grid">${it.map(card).join('') || `<div class="pj2empty">ยังไม่มีโครงการใน Red Zone นี้${ed ? ` · <a href="#" onclick="pjAdd(${esc(JSON.stringify(rz)).replace(/"/g, '&quot;')});return false">➕ เพิ่มโครงการ</a>` : ''}</div>`}</div></section>`; }).join('');
+  const kraSec = kr.length && !f ? `<section class="pj2g" style="--rc:#7c3aed"><header><span class="sw"></span><b>👥 KPI ผู้เกี่ยวข้อง</b><span class="small mute">ครู · ผู้บริหาร · ผู้ปกครองและชุมชน</span><span class="grow"></span><span class="pj2cov ${kr.some(x => !(m[kpiCode(x.k)] || []).length) ? 'bad' : 'ok'}">${kr.filter(x => (m[kpiCode(x.k)] || []).length).length}/${kr.length}</span></header><div class="pj2ks">${kr.map(x => kchip(kpiCode(x.k), x.kra + ': ' + DEPPTX.plain(T(x.k)))).join('')}</div><div class="small mute">เลือกผู้รับผิดชอบได้ที่การ์ดโครงการ › 👥 KPI ผู้เกี่ยวข้อง</div></section>` : '';
+  return `<div class="pj2top noprint">
+    <div class="pj2prog"><div class="pj2ring" style="--p:${pc}"><b>${done}/${allK.length}</b></div><div><div class="pj2pt">KPI มีโครงการรับผิดชอบ</div><div class="small ${done < allK.length ? 's9miss' : 'mute'}">${done < allK.length ? `ยังขาด ${allK.length - done} KPI — ดูป้ายสีแดงในแต่ละกลุ่ม` : '✅ ครบทุก KPI แล้ว'}</div></div></div>
+    <div class="pj2stat"><b>${used}</b><span>/${all.length} โครงการที่ใช้</span></div>
+    <span class="grow"></span>${ed ? `<button class="sm pri" onclick="pjAdd(${f ? esc(JSON.stringify(f)).replace(/"/g, '&quot;') : ''})">➕ เพิ่มโครงการ</button>` : ''}<button class="sm" onclick="exportTable('projects_y2','docx')">📄 .docx</button><button class="sm" onclick="exportTable('projects_y2','xlsx')">📊 .xlsx</button></div>
+    <div class="gf rzf noprint" style="margin-bottom:10px"><button class="${!f ? 'act' : ''}" onclick="st.pjf='';render.force=true;render()">ทุก Red Zone</button>${rzs.map((r, k) => `<button class="${f === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="st.pjf=${esc(JSON.stringify(r)).replace(/"/g, '&quot;')};render.force=true;render()"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${all.filter(x => x.redzone === r).length}</span></button>`).join('')}</div>
+    ${groups}${kraSec}${kaFab()}`;
+}
 function pjIssueCell(r, i, ed) { const sp = pjSplit(r); const fk = r.kpi_rel != null || r.act_rel != null;
   return `<div class="pjsec"><div class="pjsh">🎯 KPI ที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'kpi_rel', sp.k, ed) : cellEd('projects_y2', i, 'issue', r.issue, ed)}</div><div class="pjsec"><div class="pjsh">🧩 กิจกรรมที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'act_rel', sp.a, ed) : (sp.a ? `<div class="tcell">${rich(sp.a)}</div>` : '<span class="mute small">—</span>')}</div>`; }
 function pjOwnCell(r, i, ed) { const o = pjOwn(r); const ks = kpi3(r.redzone).map(k => kpiCode(k)); const m = kpiOwners(); const kr = kraKpis().map(x => kpiCode(x.k));
@@ -1927,7 +1980,7 @@ function pjOwnCell(r, i, ed) { const o = pjOwn(r); const ks = kpi3(r.redzone).ma
 async function pjSave(fn) { const d = JSON.parse(JSON.stringify(st.results.projects_y2 || { items: [] })); d.items = L(d.items); fn(d); await saveResult('projects_y2', d); render.force = true; render(); }
 function pjUse(i, v) { pjSave(d => { d.items[i].use = v; }); }
 function pjDel(i) { modal(`<h3>🗑 ลบโครงการแถวที่ ${i + 1}?</h3><div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="danger" id="pjd">ลบ</button></div>`); $('#pjd').onclick = () => { closeModal(); pjSave(d => d.items.splice(i, 1)); }; }
-function pjAdd() { pjSave(d => d.items.push({ redzone: (L(R('redzones_y2').items)[0] || {}).name || '', project: '', owner: '', issue: '', next: '', note: '', use: true })); }
+function pjAdd(rz) { pjSave(d => d.items.push({ redzone: rz || st.pjf || (L(R('redzones_y2').items)[0] || {}).name || '', project: '', owner: '', issue: '', next: '', note: '', use: true })); }
 // ---- 9.2 เครื่องมือวัด KPI ----
 const TL_COLS = [['redzone', 'Red Zone', 1.8], ['kpi', 'KPI', 3.2], ['tool', 'เครื่องมือวัด', 2.1], ['method', 'วิธีการวัด', 2.6], ['project', 'ชื่อโครงการ', 2], ['owner', 'ผู้รับผิดชอบ', 1.5]];
 /* ================= เชื่อม Step 5 → 9.1 → 9.2 ================= */
@@ -2256,7 +2309,22 @@ function reviewSlide(items, ed) {
 function rzOldSlide(y) {
   const rz = L(y.redzones).length ? L(y.redzones) : L(y.redzones_revised);
   const rv = n => (L(y.redzones_revised).find(x => x.from === n) || {}).name;
-  return slide('s29', ovTable(DL.rzold.box, DL.rzold.colW, [redHdr(['Red Zone (เดิม)', 'KPI เดิม']), ...rz.map((r, i) => ({ cells: [[H(`${i + 1}. ${r.name}`), ...(rv(r.name) ? [{ text: `(ปลายน้ำปรับเป็น: ${rv(r.name)})`, color: '6B7280' }] : [])], P(r.kpis, { bullet: false })] }))], { max: 15, opaque: false }));
+  // สไลด์ 1: ผัง สำคัญ × เร่งด่วน + Red Zone ปีที่ 1 กรอบขวาบน
+  const X0 = 4950000, Y0 = 1950000, W = 6700000, Hh = 4350000, mx = X0 + W / 2, my = Y0 + Hh / 2;
+  const line = (x, y0, w, h, extra = '') => `<div class="ov" style="left:${pc(x, SW)};top:${pc(y0, SH)};width:${pc(w, SW)};height:${pc(h, SH)};background:#111827;padding:0;${extra}"></div>`;
+  const lab = (x, y0, w, t, al = 'left') => ov([x, y0, w, 300000], [{ text: t, b: true, color: '7C3AED', align: al === 'right' ? 'r' : 'l' }], { sz: 11 });
+  const items = rz.map((r, i) => ({ text: `${i + 1}. ${r.name}${rv(r.name) && rv(r.name) !== r.name ? ' → ' + rv(r.name) : ''}`, b: true, color: '111827' }));
+  const s1 = slide('s29', line(X0, Y0, 28000, Hh) + line(X0, Y0 + Hh, W, 28000) + line(mx, Y0 + 150000, 14000, Hh - 250000) + line(X0 + 100000, my, W - 200000, 14000)
+    + lab(X0 - 1000000, Y0 - 120000, 980000, 'สำคัญมาก', 'right') + lab(X0 - 1000000, Y0 + Hh - 280000, 980000, 'สำคัญน้อย', 'right') + lab(X0, Y0 + Hh + 20000, 1600000, 'เร่งด่วนน้อย') + lab(X0 + W - 1600000, Y0 + Hh + 20000, 1600000, 'เร่งด่วนมาก', 'right')
+    + ov([mx + 120000, Y0 + 100000, W / 2 - 220000, Hh / 2 - 220000], [H('Red Zone ปีที่ 1 (สำคัญมาก · เร่งด่วนมาก)', 'BE123C'), ...items], { max: 18, min: 9, style: 'background:#FFF1F2;border:2px solid #E11D48' })
+    + ov([450000, 1950000, 3300000, 1350000], [{ text: 'โจทย์ :', b: true }, { text: 'ใช้เครื่องมือวิเคราะห์ Red Zone วิเคราะห์ปรากฏการณ์ของนักเรียนที่อยากพัฒนาให้สำเร็จภายใน 1 ปี' }], { max: 15, style: 'background:#DBEAFE' })
+    + ov([450000, 3450000, 3300000, 2850000], ['1. Quadrant ขวา-บน = สำคัญมาก-เร่งด่วนมาก', '2. Quadrant ซ้าย-บน = สำคัญมาก-เร่งด่วนน้อย', '3. Quadrant ซ้าย-ล่าง = สำคัญน้อย-เร่งด่วนน้อย', '4. Quadrant ขวา-ล่าง = สำคัญน้อย-เร่งด่วนมาก'].map(t => ({ text: t, b: true, color: '7C3AED' })), { max: 14, style: 'background:#FDF4FF' }));
+  // สไลด์ 2: ภาพนักเรียน + KRA : นักเรียน + ตาราง Red Zone/KPI เดิม
+  const s2 = slide('s29', `<img src="bg/kids.jpg" alt="" style="position:absolute;left:${pc(450600, SW)};top:${pc(1940735, SH)};width:${pc(3870959, SW)}">`
+    + ov([4700000, 1500000, 7000000, 420000], [{ text: 'KRA : นักเรียน', b: true, color: 'FFFFFF', align: 'ctr' }], { sz: 18, style: 'background:#00A651' })
+    + ovTable([4700000, 2000000, 7000000, 4350000], [2600000, 4400000], [{ header: true, cells: [[H('Red Zone ปีที่ 1 (ปัญหาที่อยากแก้)', '111827')], [H('KPI นักเรียน', '111827'), { text: '(ที่อยากให้เป็น)', color: 'C00000', b: true }]], fills: ['F8CBAD', 'DDEBF7'] },
+      ...rz.map((r, i) => ({ cells: [[H(`${i + 1}. ${r.name}`, '111827'), ...(rv(r.name) ? [{ text: `(ปลายน้ำปรับเป็น: ${rv(r.name)})`, color: '6B7280' }] : [])], P(r.kpis, { bullet: false })] }))], { max: 14, min: 7 }));
+  return s1 + s2;
 }
 function planSlides(d, ed) {
   return (Array.isArray(d.items) ? d.items : []).map((p, pi) => slide('s36',

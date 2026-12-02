@@ -171,7 +171,9 @@
     const b1 = best(1), b2 = items.length > 1 ? best(2) : null;
     if (b1 && (!b2 || b1.sz >= Math.min(9.5, b2.sz))) return b1;
     if (b2) return b2;
-    return tryC(items.length > 1 ? 2 : 1, min);
+    // ความเห็นเยอะ: ลอง 3 คอลัมน์ และลดขนาดได้ถึง 6 pt ให้อยู่หน้าเดียว
+    for (const c of [3, 2]) { if (items.length < c) continue; for (let sz = min; sz >= 6; sz -= 0.5) { const r = tryC(c, sz); if (r.ok) return r; } }
+    return tryC(items.length > 2 ? 3 : items.length > 1 ? 2 : 1, 6);
   }
   // รายการแบบมีกล่องรองข้อความทีละข้อ (ภูเขาน้ำแข็ง)
   function addBoxList(ctx, doc, r, list, o = {}) {
@@ -358,6 +360,9 @@
   function hide(doc) { doc.documentElement.setAttribute('show', '0'); }
 
   // ---------- ข้อมูล ----------
+  // Timeline แผนกิจกรรมหลักปีที่ 1 (จากไฟล์ DE ต้นน้ำ ปี 2568 · ดัชนีเดือน 0=ต.ค. … 9=ก.ค.)
+  const Y1_TL = [["แบบบันทึกการเข้าเรียนรายคาบแบบออนไลน์", [1, 2, 3, 4, 5, 6, 7, 8, 9]], ["แบบบันทึกการเข้าแถวแบบออนไลน์", [1, 2, 3, 4, 5, 6, 7, 8, 9]], ["คลินิกติดตามงานค้างของนักเรียน", [1, 2, 3, 4, 5, 6, 7, 8, 9]], ["กิจกรรมการแสดงผลงานรายบุคคล (Thinking Day)", [9]], ["การประเมินพฤติกรรมการทำงานในชั้นเรียน วิชาภาษาไทยและวิชาศิลปะ", [8]], ["ส่งแผนตามกำหนด", [1, 7]], ["สร้างสื่อเทคโนโลยี", [1, 2, 3, 4, 5, 6, 7, 8, 9]], ["กำหนดหลักเกณฑ์การนิเทศให้ละเอียดและเหมาะสมมากขึ้น", [4]], ["ระบบดูแลช่วยเหลือนักเรียน", [2, 9]], ["ประชุมผู้ปกครองทั้ง 2 ภาคเรียน", [2, 3, 4, 5, 6, 7, 8]], ["ประชาสัมพันธ์ผ่านรูปแบบออนไลน์", [1, 2, 3, 4, 5, 6, 7, 8, 9]], ["เพิ่มโครงการ เน้นพัฒนาแหล่งเรียนรู้", [1, 2, 3, 4, 5, 6, 7, 8, 9]], ["เพิ่มช่องทางเยี่ยมบ้านออนไลน์ (Zoom, Google Meet)", [2, 3, 4, 5, 6, 7, 8, 9]], ["เพิ่มเครือข่ายสังคมออนไลน์ให้ผู้ปกครองมีส่วนร่วมติดตามพฤติกรรมผู้เรียน", [2, 3, 4, 5, 6, 7, 8, 9]]];
+  const Y1_GROUPS = [{ group: 'นักเรียน', acts: Y1_TL.slice(0, 5).map(x => x[0]) }, { group: 'ครูและผู้บริหาร', acts: Y1_TL.slice(5, 12).map(x => x[0]) }, { group: 'ผู้ปกครองและชุมชน', acts: Y1_TL.slice(12).map(x => x[0]) }];
   const LAYERS = [['phenomenon', 'ปรากฏการณ์ (ของนักเรียน)'], ['pattern', 'แบบแผนพฤติกรรม (ครู ผอ. ผู้ปกครอง)'], ['structure', 'โครงสร้าง (เชิงระบบ)'], ['values', 'ค่านิยมและคุณค่า (ครู ผอ. ผู้ปกครอง)']];
   const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   // ช่วงเดือนของ Timeline: {start: เดือนเริ่ม (1-12), year: พ.ศ.ของเดือนเริ่ม, count: 1-12}
@@ -411,20 +416,24 @@
       for (const [k] of LAYERS) { addBoxList(ctx, d, B(LAYOUT.iceberg.left[k]), (y1ice[k] || {}).asis, { line: 'FCA5A5', color: ZCOL[k] }); addBoxList(ctx, d, B(LAYOUT.iceberg.right[k]), (y1ice[k] || {}).tobe, { color: ZCOL[k] }); }
       retitle(d, 24, 'ทบทวนปีที่ 1 : การวิเคราะห์ภูเขาน้ำแข็ง');
     });
-    // 15 Red Zone: ผัง สำคัญ × เร่งด่วน (Red Zone ปีที่ 1 อยู่กรอบขวาบน)
-    {
-      const d = await S(15); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1'); dropPics(d);
-      const rz = arr(y1.redzones), rv = arr(y1.redzones_revised);
+    // ผัง สำคัญ × เร่งด่วน (ใช้ร่วม สไลด์ 15 ปีที่ 1 และ Step 4 ปีที่ 2)
+    const rzChart = (d, items, title) => {
       const X0 = 4950000, Y0 = 1950000, W = 6700000, H = 4350000, mx = X0 + W * 0.5, my = Y0 + H * 0.5;
       const ln = (x1, y1_, x2, y2, w = 25400, head) => { const id = nextId(d); append(ctx, d, spTree(d), `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="Axis ${id}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${y2 < y1_ ? ' flipV="1"' : ''}><a:off x="${Math.min(x1, x2)}" y="${Math.min(y1_, y2)}"/><a:ext cx="${Math.abs(x2 - x1)}" cy="${Math.abs(y2 - y1_)}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${w}"><a:solidFill><a:srgbClr val="111827"/></a:solidFill>${head ? '<a:tailEnd type="triangle"/>' : ''}</a:ln></p:spPr></p:cxnSp>`); };
       ln(X0, Y0 + H, X0, Y0, 28575, true); ln(X0, Y0 + H, X0 + W, Y0 + H, 28575, true); ln(mx, Y0 + 150000, mx, Y0 + H - 100000); ln(X0 + 100000, my, X0 + W - 100000, my);
       const lab = (x, y, w, t, o = {}) => addTextBox(ctx, d, { x, y, w, h: 300000, paras: [{ text: t, b: !!o.b, color: o.color || '7C3AED', align: o.align || 'l' }], sz: o.sz || 11 });
       lab(X0 - 1000000, Y0 - 120000, 980000, "สำคัญมาก", { align: "r" }); lab(X0 - 1000000, Y0 + H - 280000, 980000, "สำคัญน้อย", { align: "r" });
       lab(X0, Y0 + H + 20000, 1600000, 'เร่งด่วนน้อย'); lab(X0 + W - 1600000, Y0 + H + 20000, 1600000, 'เร่งด่วนมาก', { align: 'r' });
-      const items = (rz.length ? rz : rv).map((r, i) => ({ text: `${i + 1}. ${r.name}${(rv.find(v => v.from === r.name) || {}).name && (rv.find(v => v.from === r.name) || {}).name !== r.name ? ' → ' + (rv.find(v => v.from === r.name) || {}).name : ''}`, b: true, color: '111827' }));
-      addTextBox(ctx, d, { x: mx + 120000, y: Y0 + 100000, w: W * 0.5 - 220000, h: H * 0.5 - 220000, paras: [{ text: 'สำคัญมาก · เร่งด่วนมาก', b: true, color: 'BE123C', sz: 12 }, ...items], max: 18, min: 10, fill: 'FFF1F2', line: 'E11D48' });
+      addTextBox(ctx, d, { x: mx + 120000, y: Y0 + 100000, w: W * 0.5 - 220000, h: H * 0.5 - 220000, paras: [{ text: title || 'สำคัญมาก · เร่งด่วนมาก', b: true, color: 'BE123C', sz: 12 }, ...items], max: 18, min: 10, fill: 'FFF1F2', line: 'E11D48' });
       addTextBox(ctx, d, { x: 450000, y: 1950000, w: 3300000, h: 1350000, paras: [{ text: 'โจทย์ :', b: true }, { text: 'ใช้เครื่องมือวิเคราะห์ Red Zone วิเคราะห์ปรากฏการณ์ของนักเรียนที่อยากพัฒนาให้สำเร็จภายใน 1 ปี' }], max: 15, fill: 'DBEAFE', line: 'DBEAFE' });
       addTextBox(ctx, d, { x: 450000, y: 3450000, w: 3300000, h: 2850000, paras: [{ text: '1. Quadrant ขวา-บน = สำคัญมาก-เร่งด่วนมาก', b: true, color: '7C3AED' }, { text: '2. Quadrant ซ้าย-บน = สำคัญมาก-เร่งด่วนน้อย', b: true, color: '7C3AED' }, { text: '3. Quadrant ซ้าย-ล่าง = สำคัญน้อย-เร่งด่วนน้อย', b: true, color: '7C3AED' }, { text: '4. Quadrant ขวา-ล่าง = สำคัญน้อย-เร่งด่วนมาก', b: true, color: '7C3AED' }], max: 14, fill: 'FDF4FF', line: 'FDF4FF' });
+    };
+    // 15 Red Zone: ผัง สำคัญ × เร่งด่วน (Red Zone ปีที่ 1 อยู่กรอบขวาบน)
+    {
+      const d = await S(15); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1'); dropPics(d);
+      const rz = arr(y1.redzones), rv = arr(y1.redzones_revised);
+      const items = (rz.length ? rz : rv).map((r, i) => ({ text: `${i + 1}. ${r.name}${(rv.find(v => v.from === r.name) || {}).name && (rv.find(v => v.from === r.name) || {}).name !== r.name ? ' → ' + (rv.find(v => v.from === r.name) || {}).name : ''}`, b: true, color: '111827' }));
+      rzChart(d, items, 'Red Zone ปีที่ 1 (สำคัญมาก · เร่งด่วนมาก)');
     }
     // 16 Vision: layout Vision + ภูเขาน้ำแข็งด้านสิ่งที่อยากให้เกิด
     await swap(16, 26, d => {
@@ -432,29 +441,40 @@
       for (const [k] of LAYERS) addBoxList(ctx, d, B(LAYOUT.vision.right[k]), (y1ice[k] || {}).tobe, { color: ZCOL[k] });
       retitle(d, 23, 'ทบทวนปีที่ 1 : Vision และเป้าหมาย');
     });
-    // 17 แผนกิจกรรมหลัก: ตารางแบบ Timeline (ประเด็น | กิจกรรม | ผลการดำเนินงาน)
+    // 17 แผนกิจกรรมหลักปีที่ 1: ตาราง Timeline + ลูกศร Gantt (เดือนตามไฟล์ DE ต้นน้ำ ปี 2568)
     {
       const d = await S(17); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1'); dropPics(d);
-      const norm = t => txt(t).replace(/\s|\(.*?\)/g, '').slice(0, 12);
-      const st_ = a => { const n = norm(a); const hit = l => arr(l).some(x => norm(x).slice(0, 8) === n.slice(0, 8) || norm(x).includes(n.slice(0, 8)) || n.includes(norm(x).slice(0, 8))); return hit(y1.done) ? [{ text: '✓ ทำได้ตามแผน', color: '15803D', b: true }] : hit(y1.not_done) ? [{ text: '✗ ยังไม่ได้ทำ/ไม่สม่ำเสมอ', color: 'B91C1C', b: true }] : [{ text: '–', color: '94A3B8' }]; };
-      const body = arr(y1.plan).map(g => ({ cells: [[{ text: g.group, b: true }], arr(g.activities).map((a, k) => ({ text: `${k + 1}. ${txt(a)}` })), arr(g.activities).map(a => st_(a)[0])], fills: ['FFFF00', 'FFFFFF', 'FFFFFF'] }));
-      if (arr(y1.extra).length) body.push({ cells: [[{ text: 'ทำเพิ่มนอกแผน', b: true }], arr(y1.extra).map((a, k) => ({ text: `${k + 1}. ${txt(a)}` })), arr(y1.extra).map(() => ({ text: '+ ทำเพิ่ม', color: '1D4ED8', b: true }))], fills: ['DBEAFE', 'FFFFFF', 'FFFFFF'] });
-      addTable(ctx, d, { x: 450000, y: 1450000, w: 11300000, h: 5100000, colW: [1.6, 7, 2.4], header: ['ประเด็น', 'กิจกรรม (แผนกิจกรรมหลัก ปีที่ 1)', 'ผลการดำเนินงาน'], body, max: 13, min: 6, hdrFill: '1F2A6B' });
+      const MS = ['ต.ค.', 'พ.ย.', 'ธ.ค.', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.'];
+      const nk = t => txt(t).replace(/[\s\-()（）,]/g, '').slice(0, 14);
+      const monOf = a => { if (a && typeof a === 'object' && Array.isArray(a.months)) return a.months; const k = nk(a); const hit = Y1_TL.find(([n]) => nk(n) === k || nk(n).includes(k.slice(0, 10)) || k.includes(nk(n).slice(0, 10))); return hit ? hit[1] : []; };
+      const groups = arr(y1.plan).length ? arr(y1.plan).map(g => ({ group: g.group, acts: arr(g.activities) })) : Y1_GROUPS;
+      const rows = []; groups.forEach(g => g.acts.forEach((a, k) => rows.push({ g: k ? null : g.group, n: g.acts.length, a: txt(a), m: arr(a && a.months || monOf(a)) })));
+      const X = 330000, Y = 1420000, Wt = 11530000, H0 = 330000, H1 = 300000, W0 = 1350000, W1 = 3900000, N = MS.length, WM = (Wt - W0 - W1) / N;
+      const RH = Math.min(420000, Math.floor((6600000 - Y - H0 - H1) / Math.max(1, rows.length))); const LN = 'A6A6A6';
+      const bx = (x, y, w, h, paras, o = {}) => addTextBox(ctx, d, { x, y, w, h, paras, fill: o.fill || 'FFFFFF', line: LN, anchor: o.anchor || 'ctr', max: o.max || 12, min: o.min || 6, sz: o.sz });
+      bx(X, Y, W0, H0 + H1, [{ text: 'ประเด็น', b: true, align: 'ctr', color: 'FFFFFF' }], { fill: '1F2A6B', sz: 13 });
+      bx(X + W0, Y, W1, H0 + H1, [{ text: 'กิจกรรม', b: true, align: 'ctr', color: 'FFFFFF' }], { fill: '1F2A6B', sz: 13 });
+      bx(X + W0 + W1, Y, WM * N, H0, [{ text: 'ช่วงเดือนในปีที่ 1', b: true, align: 'ctr' }], { fill: 'A9D08E', sz: 12 });
+      MS.forEach((m, i) => bx(X + W0 + W1 + i * WM, Y + H0, WM, H1, [{ text: m, b: true, align: 'ctr' }], { fill: 'E2EFDA', sz: 10.5 }));
+      let y = Y + H0 + H1; const arrows = [];
+      rows.forEach(r => {
+        if (r.g != null) bx(X, y, W0, RH * r.n, [{ text: r.g, b: true, align: 'ctr' }], { fill: 'FFFF00', max: 12 });
+        bx(X + W0, y, W1, RH, [{ text: '- ' + r.a }], { anchor: 'ctr', max: 10.5, min: 6 });
+        MS.forEach((m, i) => bx(X + W0 + W1 + i * WM, y, WM, RH, [{ text: ' ' }], { sz: 6 }));
+        let s0 = -1; for (let i = 0; i <= N; i++) { const on = r.m.map(Number).includes(i); if (on && s0 < 0) s0 = i; if (!on && s0 >= 0) { arrows.push({ a: s0, b: i - 1, y }); s0 = -1; } }
+        y += RH;
+      });
+      const ah = Math.min(150000, RH * 0.45);
+      arrows.forEach(({ a, b, y }) => { const xs = X + W0 + W1 + a * WM, xe = X + W0 + W1 + (b + 1) * WM, id = nextId(d);
+        append(ctx, d, spTree(d), `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Gantt ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${Math.round(xs + 40000)}" y="${Math.round(y + (RH - ah) / 2)}"/><a:ext cx="${Math.round(xe - xs - 80000)}" cy="${Math.round(ah)}"/></a:xfrm><a:prstGeom prst="rightArrow"><a:avLst><a:gd name="adj1" fmla="val 44000"/><a:gd name="adj2" fmla="val 85000"/></a:avLst></a:prstGeom><a:solidFill><a:srgbClr val="22A34A"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="th-TH"/></a:p></p:txBody></p:sp>`); });
     }
 
     // ----- Step 2 ภาพเด็ก -----
     const dream = res.dream_y2 || {};
-    {
-      const d = await S(19);
-      const p = [head('ภาพเด็กที่อยากเห็น ปีที่ 2', { color: '7C2D12' }),
-        ...arr(dream.knowledge).slice(0, 2).map(t => ({ text: 'รู้: ' + txt(t), bullet: true })),
-        ...arr(dream.attribute).slice(0, 2).map(t => ({ text: 'เป็น: ' + txt(t), bullet: true })),
-        ...arr(dream.ability).slice(0, 2).map(t => ({ text: 'ทำได้: ' + txt(t), bullet: true }))];
-      if (p.length > 1) setShapeText(ctx, d, shapeById(d, 8), p, { max: 18 });
-    }
-    {
-      const d = await S(21);
-      if (arr(dream.knowledge).length + arr(dream.attribute).length + arr(dream.ability).length) {
+    // สไลด์ 19–22 เป็นสไลด์ตัวอย่าง/โจทย์ คงตามต้นฉบับ (ภาพเด็กปีที่ 2 ใส่ในสำเนาของสไลด์ 21 ต่อท้าย)
+    if (arr(dream.knowledge).length + arr(dream.attribute).length + arr(dream.ability).length) {
+      const b21 = pkg.order[20]; const nd = await dupSlide(ctx, pkg, b21.path, b21.el, ctx.ser.serializeToString(await S(21))); const d = pkg.docs[nd.path];
+      {
         [33, 34, 40, 41, 42, 43, 44].forEach(id => removeNode(shapeById(d, id)));
         const two = (list, r) => {
           const L = arr(list), h = Math.ceil(L.length / 2);
@@ -466,16 +486,11 @@
         two(dream.attribute, B(LAYOUT.dream.attribute));
         two(dream.ability, B(LAYOUT.dream.ability));
         replaceText(d, 'Step 2 : ปรับภาพฝันการพัฒนานักเรียน', 'Step 2 : ภาพเด็กที่อยากเห็น ปีที่ 2');
-      } else [33, 34, 40, 41, 42, 43, 44].forEach(id => removeNode(shapeById(d, id)));
+      }
     }
     // ----- ภูเขาน้ำแข็ง -----
     const ice = res.iceberg_y2 || {};
     const L = k => ice[k] || {};
-    {
-      const d = await S(22);
-      const p = [head('ภาพภูเขาน้ำแข็ง ปีที่ 2 (สิ่งที่อยากให้เกิด)', { color: '1E3A8A' }), ...arr(L('phenomenon').tobe).slice(0, 3).map(t => ({ text: txt(t), bullet: true })), ...arr(L('pattern').tobe).slice(0, 2).map(t => ({ text: txt(t), bullet: true }))];
-      if (p.length > 1) setShapeText(ctx, d, shapeById(d, 8), p, { max: 18 });
-    }
     {
       const d = await S(23);
       for (const [k] of LAYERS) {
@@ -494,13 +509,21 @@
     }
     if (hideEx) hide(await S(27));
 
-    // ----- Step 3 -----
+    // ----- Step 3.1: 2 สไลด์ (ผัง สำคัญ×เร่งด่วน / KRA นักเรียน + ตาราง KPI เดิม) -----
     {
-      const d = await S(29);
       const rz = arr(y1.redzones).length ? arr(y1.redzones) : arr(y1.redzones_revised);
       const rv = n => (arr(y1.redzones_revised).find(x => x.from === n) || {}).name;
-      const body = rz.map((r, i) => [[head(`${i + 1}. ${r.name}`), ...(rv(r.name) ? [{ text: `(ปลายน้ำปรับเป็น: ${rv(r.name)})`, color: '6B7280' }] : [])], bullets(r.kpis, { bullet: false })]);
-      addTable(ctx, d, { ...B(LAYOUT.rzold.box), colW: LAYOUT.rzold.colW, header: ['Red Zone (เดิม)', 'KPI เดิม'], body, max: 15 });
+      const b29 = pkg.order[28];
+      const nd = await dupSlide(ctx, pkg, pkg.order[32].path, b29.el, ctx.ser.serializeToString(await S(33))); const d2 = pkg.docs[nd.path];
+      const d = await S(29);
+      [2, 3].forEach(id => removeNode(shapeById(d, id)));
+      rzChart(d, rz.map((r, i) => ({ text: `${i + 1}. ${r.name}${rv(r.name) && rv(r.name) !== r.name ? ' → ' + rv(r.name) : ''}`, b: true, color: '111827' })), 'Red Zone ปีที่ 1 (สำคัญมาก · เร่งด่วนมาก)');
+      replaceText(d2, 'ภาพเป้าหมายใหม่ในปีที่ 2', 'ทบทวน Red Zone และ KPI'); replaceText(d2, 'Step 4', 'Step 3');
+      setShapeText(ctx, d2, shapeById(d2, 5), [{ runs: [{ text: 'โจทย์ 3.1 : ', b: true, color: 'FF6600' }, { text: 'ทบทวน Red Zone และ KPI เดิม', b: true, color: 'FF6600' }], text: 'โจทย์ 3.1 : ทบทวน Red Zone และ KPI เดิม' }], { sz: 24 });
+      removeNode(shapeById(d2, 10));
+      addTextBox(ctx, d2, { x: 4700000, y: 1500000, w: 7000000, h: 420000, paras: [{ text: 'KRA : นักเรียน', b: true, color: 'FFFFFF', align: 'ctr' }], sz: 18, fill: '00A651', anchor: 'ctr' });
+      const body = rz.map((r, i) => [[head(`${i + 1}. ${r.name}`, { color: '111827' }), ...(rv(r.name) ? [{ text: `(ปลายน้ำปรับเป็น: ${rv(r.name)})`, color: '6B7280' }] : [])], bullets(r.kpis, { bullet: false })]);
+      addTable(ctx, d2, { x: 4700000, y: 2000000, w: 7000000, h: 4350000, colW: [2.6, 4.4], header: ['Red Zone ปีที่ 1 (ปัญหาที่อยากแก้)', 'KPI นักเรียน (ที่อยากให้เป็น)'], body, max: 14, min: 7, hdrFill: 'E36C0A' });
     }
     {
       const d = await S(30);
@@ -524,9 +547,9 @@
     {
       const d = await S(32);
       if (rz2.length) {
-        const sh = shapeById(d, 26);
-        setXfrm(sh, ...LAYOUT.rzlist.box);
-        setShapeText(ctx, d, sh, [head('Red Zone ปีที่ 2', { color: 'B91C1C' }), ...rz2.map((r, i) => ({ runs: [{ text: `${i + 1}. ${r.name}`, b: true }, { text: r.type ? `  (${r.type})` : '', color: '1D4ED8' }] , text: r.name}))], { max: 22 });
+        // ลบภาพตัวอย่าง (ผัง XY ในรูป) แล้ววาดผังใหม่ ไม่ให้ข้อความซ้อนภาพ
+        [25, 26, 29, 30, 31, 32, 33, 34, 35, 36].forEach(id => removeNode(shapeById(d, id)));
+        rzChart(d, rz2.map((r, i) => ({ runs: [{ text: `${i + 1}. ${r.name}`, b: true, color: '111827' }, { text: r.type ? `  (${r.type})` : '', color: '1D4ED8' }], text: `${i + 1}. ${r.name}${r.type ? `  (${r.type})` : ''}` })), 'Red Zone ปีที่ 2');
       }
     }
     const kraO = arr(res.redzones_y2 && res.redzones_y2.kra_other);
@@ -596,6 +619,18 @@
       });
     }
     else { const d = await S(39); clearTable(ctx, d, shapeById(d, 2), 1, null, true); setCell(ctx, d, cellsOf(rowsOf(tblOf(shapeById(d, 2)))[0])[0], [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }], 13); }
+    // บทบาทผู้ปกครองต่อ KPI (หน้าตาตามสไลด์ตัวอย่าง 41) — 1 สไลด์ต่อ Red Zone ต่อท้ายตัวอย่าง
+    { const pr = ri.filter(it => arr(it.parent).length);
+      if (pr.length) { const b41 = pkg.order[40]; const sx = ctx.ser.serializeToString(await S(41)); let after = b41.el;
+        for (const it of pr) { const nd = await dupSlide(ctx, pkg, b41.path, after, sx); after = nd.el; const d = pkg.docs[nd.path];
+          removeNode(shapeById(d, 11));
+          const fr = shapeById(d, 2), tbl = tblOf(fr), rows = rowsOf(tbl), g = getXfrm(fr), cw = colWidths(tbl);
+          const pl = plan.find(p => p.redzone === it.redzone) || {}, rz = rz2.find(r => r.name === it.redzone) || {};
+          setCell(ctx, d, cellsOf(rows[0])[0], [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (it.redzone || ''), b: true, align: 'ctr', color: 'C00000' }], 16);
+          const cells = [bullets(arr(it.kpis).length ? it.kpis : (arr(pl.kpis).length ? pl.kpis : rz.kpis), { bullet: false }), arr(it.parent).map((t, k) => ({ text: `${k + 1}. ${txt(t)}` }))];
+          const Ly = layoutTable([{ cells }], cw, g.w, 6650000 - g.y - (+rows[0].getAttribute('h')), 16, 8);
+          cells.forEach((c, ci) => setCell(ctx, d, cellsOf(rows[1])[ci], c, Ly.sz));
+        } } }
     if (hideEx) { hide(await S(40)); hide(await S(41)); }
     // ----- Step 7 Timeline (จำนวนเดือนปรับได้ 1–12 คอลัมน์ ย่อความกว้างให้พอดีตาราง) -----
     const tl = arr(res.timeline_y2 && res.timeline_y2.rows);
