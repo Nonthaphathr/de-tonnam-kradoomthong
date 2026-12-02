@@ -768,6 +768,12 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 @keyframes nfin{from{transform:rotateY(-100deg) scale(.4);opacity:0}60%{opacity:1}to{transform:none}}
 @keyframes nfout{to{transform:rotateY(100deg) scale(.4);opacity:0}}
 .nfc{font-size:14px;font-weight:600;color:#b91c1c}.nft{line-height:1.45;font-weight:500;word-break:break-word;flex:1}.nfw{font-size:15px;color:#475569}
+.jroles{display:flex;flex-wrap:wrap;gap:8px}.jroles button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer;font-family:inherit}.jroles button.act{background:var(--pri,#0f766e);color:#fff;border-color:var(--pri,#0f766e)}
+.pnote.sent{background:color-mix(in srgb,var(--pc) 40%,#f1f5f9)}.pnote.sent .phead,.pnote.sent .psent{opacity:.6}.psent{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:240px;overflow:auto}.psi{background:rgba(255,255,255,.6);border-radius:8px;padding:7px 10px;font-size:15px;line-height:1.4;color:#475569}.psdone{font-size:12px;color:#15803d;margin:2px 0 6px}
+.pacts{display:flex;gap:8px;flex-wrap:wrap}.pacts button{font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid #94a3b8;background:#fff;color:#334155;cursor:pointer;font-family:inherit}
+.phelp{margin-top:10px;background:#dcfce7;border:1px solid #86efac;color:#166534;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.45}
+.urb{display:inline-flex;gap:6px;margin-left:auto}.urb button{font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-family:inherit}.urb button:disabled{opacity:.4;cursor:default}.urb+.sortsel{margin-left:0!important}
+.s4merged{margin-top:4px;padding:4px 8px;background:#ecfdf5;border-left:3px solid #10b981;border-radius:6px;font-size:12.5px;color:#065f46}.s4mg select{margin-top:4px;font-size:12px;max-width:100%;padding:2px 4px}
 </style>
 </head>
 <body>
@@ -880,7 +886,7 @@ const ALIGN_ROWS = ['เป้าหมายการพัฒนานัก�
 /* ================= state ================= */
 // จำการเข้าใช้งานไว้ตลอดวัน (หมดอายุเมื่อขึ้นวันใหม่)
 function TODAY() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-function loadMe() { try { const m = JSON.parse(localStorage.getItem('de_me_' + SID) || 'null'); return m && m.day === TODAY() ? m : null; } catch (e) { return null; } }
+function loadMe() { try { const m = JSON.parse(localStorage.getItem('de_me_' + SID) || 'null'); return m && m.day === TODAY() && (m.role || MODE !== 'join') ? m : null; } catch (e) { return null; } }
 const st = { session: null, items: new Map(), results: {}, step: localStorage.getItem('de_step') || 's1', tab: 'board', gfilter: 'all',
   hideNames: localStorage.getItem('de_hidenames') === '1',
   unlocked: IS_DEMO || localStorage.getItem('de_unlock_' + SID) === TODAY(), live: 'wait', editing: false, draft: null,
@@ -935,7 +941,22 @@ function s4Rank() {
   const N = s4N(), cs = s4Cands(), m = {};
   cs.forEach(c => m[c.name] = Object.assign({}, c, { count: 0, weight: 0, who: [] }));
   s4Picks().forEach(i => L((i.meta || {}).picks).forEach((n, k) => { if (!m[n]) m[n] = { name: n, from: '', reason: '', count: 0, weight: 0, who: [] }; m[n].count++; m[n].weight += Math.max(1, N - k); m[n].who.push(i); }));
+  // หลอมรวม Red Zone จากภูเขาน้ำแข็งเข้ากับ Red Zone เดิม (แอดมินตั้งไว้ใน rz_merge) — คะแนนรวมเข้าข้อที่รับ
+  const mg = (R('rz_merge') || {}).map || {};
+  Object.keys(mg).forEach(n => { const x = mg[n], a = m[n], b = m[x.into]; if (!a || !b || a === b) return; b.count += a.count; b.weight += a.weight; b.who = b.who.concat(a.who); (b.merged = b.merged || []).push({ name: n, reason: x.reason || '' }); delete m[n]; });
   return Object.values(m).sort((a, b) => (b.count - a.count) || (b.weight - a.weight));
+}
+async function s4MergeSet(name, into) {
+  const d = JSON.parse(JSON.stringify(R('rz_merge') || {})); d.map = d.map || {};
+  if (!into) { delete d.map[name]; }
+  else { const why = prompt('เหตุผลที่หลอมรวม "' + name + '" เข้ากับ "' + into + '" (สั้น ๆ)', (d.map[name] || {}).reason || ''); if (why === null) { render.force = true; render(); return; } d.map[name] = { into, reason: why.trim() }; }
+  if (await saveResult('rz_merge', d)) { render.force = true; render(); toast(into ? '🔗 หลอมรวมแล้ว' : 'ยกเลิกการหลอมรวมแล้ว'); }
+}
+function s4Unmerge(name) { s4MergeSet(name, ''); }
+function s4MergeUi(r, rk) {
+  if (!canEdit() || r.from !== 'ice') return '';
+  const opts = rk.filter(x => x.name !== r.name).map(x => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('');
+  return `<div class="s4mg noprint"><select onchange="s4MergeSet(${esc(JSON.stringify(r.name))},this.value)"><option value="">🔗 หลอมรวมกับ Red Zone เดิม…</option>${opts}</select></div>`;
 }
 const stepItems = (sid, all) => Array.from(st.items.values()).filter(i => i.step === sid && (all || !i.hidden)).sort((a, b) => (b.starred - a.starred) || (a.created_at < b.created_at ? -1 : 1));
 
@@ -962,21 +983,23 @@ function subscribe() {
 async function reloadQuiet() { try { await loadAll(); render(); } catch (e) { } }
 window.addEventListener('online', reloadQuiet);
 async function addItem(o) {
-  const row = { session_id: SID, step: o.step, cat: o.cat, group_no: +o.group_no || 0, author: o.author || '', content: o.content.trim().slice(0, 2000), meta: o.meta || {} };
+  const row = { session_id: SID, step: o.step, cat: o.cat, group_no: +o.group_no || 0, author: o.author || '', content: o.content.trim().slice(0, 2000), meta: Object.assign(st.me && st.me.role && MODE === 'join' ? { role: st.me.role } : {}, o.meta || {}) };
   if (!row.content) return;
   const { data, error } = await sb.from('de_items').insert(row).select().single();
   if (error) { toast('บันทึกไม่สำเร็จ: ' + error.message); throw error; }
   st.items.set(data.id, data); render();
 }
 async function addItems(list) {
-  const rows = list.map(o => ({ session_id: SID, step: o.step, cat: o.cat, group_no: +o.group_no || 0, author: o.author || '', content: String(o.content).trim().slice(0, 2000), meta: o.meta || {} })).filter(r => r.content);
+  const rows = list.map(o => ({ session_id: SID, step: o.step, cat: o.cat, group_no: +o.group_no || 0, author: o.author || '', content: String(o.content).trim().slice(0, 2000), meta: Object.assign(st.me && st.me.role && MODE === 'join' ? { role: st.me.role } : {}, o.meta || {}) })).filter(r => r.content);
   if (!rows.length) return;
   const { data, error } = await sb.from('de_items').insert(rows).select();
   if (error) { toast('บันทึกไม่สำเร็จ: ' + error.message); throw error; }
   (data || []).forEach(d => st.items.set(d.id, d)); render();
 }
-async function patchItem(id, patch) {
-  const it = st.items.get(id); Object.assign(it, patch); render();
+async function patchItem(id, patch, silent) {
+  const it = st.items.get(id);
+  if (!silent && canEdit() && !('votes' in patch)) { const before = {}; Object.keys(patch).forEach(k => before[k] = it[k]); (st.undo = st.undo || []).push({ id, before, after: patch }); if (st.undo.length > 60) st.undo.shift(); st.redo = []; }
+  Object.assign(it, patch); render();
   const { error } = await sb.from('de_items').update(patch).eq('id', id);
   if (error) toast('อัปเดตไม่สำเร็จ: ' + error.message);
 }
@@ -1494,8 +1517,11 @@ const EXPL = { s2a: [19, 20, 21], s2b: [22, 23, 24, 25], s2c: [26, 27] };
 function explView(s) { const ps = EXPL[s.id]; const i = Math.min(st.exI || 0, ps.length - 1); st.exI = i;
   return `<div class="exv"><div class="exmain" id="exMain"><img src="ex/p-${ps[i]}.jpg?v=1" alt="สไลด์ ${ps[i]}"><button class="exn exl" onclick="exGo(-1)" ${i ? '' : 'disabled'}>‹</button><button class="exn exr" onclick="exGo(1)" ${i < ps.length - 1 ? '' : 'disabled'}>›</button><span class="exc">${i + 1} / ${ps.length}</span></div>
     <div class="row" style="margin:10px 0;gap:8px"><button class="pri" onclick="exFull()">▶ นำเสนอเต็มจอ</button><span class="small mute grow">สไลด์ตัวอย่างจากไฟล์ PPT ต้นแบบ · ใช้ปุ่ม ← → เลื่อนหน้า · Esc ออก</span></div>
-    <div class="exth">${ps.map((p, k) => `<img src="ex/p-${p}.jpg?v=1" class="${k === i ? 'act' : ''}" onclick="st.exI=${k};render.force=true;render()" alt="">`).join('')}</div></div>`; }
-function exGo(d) { const ps = EXPL[st.step]; if (!ps) return; st.exI = Math.max(0, Math.min(ps.length - 1, (st.exI || 0) + d)); const fs = document.fullscreenElement; render.force = true; render(); if (fs) exFull(); }
+    <div class="exth">${ps.map((p, k) => `<img src="ex/p-${p}.jpg?v=1" class="${k === i ? 'act' : ''}" onclick="exGo(0,${k})" alt="">`).join('')}</div></div>`; }
+function exGo(d, to) { const ps = EXPL[st.step]; if (!ps) return; st.exI = Math.max(0, Math.min(ps.length - 1, to != null ? to : (st.exI || 0) + d)); exSync(); }
+// อัปเดตในที่เดิม (ไม่ render ใหม่) เพื่อไม่ให้หลุดโหมดเต็มจอ
+function exSync() { const ps = EXPL[st.step], m = $('#exMain'); if (!m || !ps) return; const i = st.exI || 0; const im = m.querySelector('img'); im.src = `ex/p-${ps[i]}.jpg?v=1`; im.alt = 'สไลด์ ' + ps[i];
+  m.querySelector('.exl').disabled = !i; m.querySelector('.exr').disabled = i >= ps.length - 1; m.querySelector('.exc').textContent = `${i + 1} / ${ps.length}`; document.querySelectorAll('.exth img').forEach((t, k) => t.classList.toggle('act', k === i)); }
 function exFull() { const e = $('#exMain'); if (e && !document.fullscreenElement) e.requestFullscreen && e.requestFullscreen().catch(() => {}); }
 document.addEventListener('keydown', e => { if (st.tab !== 'explain' || !EXPL[st.step] || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); exGo(1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); e.stopPropagation(); exGo(-1); } }, true);
 function tabOrder(s) { return s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c'].includes(s.id) ? ['board', 'prompt', 'result', 'explain'] : ['s5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
@@ -1614,7 +1640,7 @@ function s4Board() {
   const N = s4N(), rk = s4Rank(), ps = s4Picks(), mx = Math.max(1, ...rk.map(r => r.count));
   const kp = stepItems('s4', canEdit() && st.showHidden).filter(i => i.cat === 'kpi' && (st.gfilter === 'all' || i.group_no == st.gfilter));
   const tag = f => { const x = S4FROM[f]; return x ? `<span class="s4from" style="--cc:${x[1]}">${x[0]}</span>` : ''; };
-  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}</div>` : ''}</td>
+  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}</div>` : ''}${(r.merged || []).map(g => `<div class="s4merged">🔗 หลอมรวมจาก “${esc(g.name)}”${g.reason ? ' — ' + esc(g.reason) : ''}${canEdit() ? ` <a href="#" class="noprint" onclick="s4Unmerge(${esc(JSON.stringify(g.name))});return false">ยกเลิก</a>` : ''}</div>`).join('')}${s4MergeUi(r, rk)}</td>
     <td style="width:38%"><div class="s4bar"><i style="width:${r.count / mx * 100}%"></i><b>${r.count}</b></div><div class="small mute" title="${esc(r.who.map(i => i.author || gname(i.group_no)).join(', '))}">น้ำหนักลำดับ ${r.weight}${r.who.length && !st.hideNames ? ' · ' + esc(r.who.slice(0, 4).map(i => ((i.meta || {}).anon || !i.author) ? gname(i.group_no) : i.author).join(', ')) + (r.who.length > 4 ? ` +${r.who.length - 4}` : '') : ''}</div></td>
     <td class="s4kc">${kp.filter(i => (i.meta || {}).rz === r.name).map(noteHtml).join('') || '<span class="mute small">—</span>'}</td></tr>`).join('');
   return `<div class="s4sum"><div><b>${ps.length}</b> คนส่งแล้ว</div><div>เลือกคนละ <b>${N}</b> เรื่อง</div><div>KPI <b>${kp.length}</b> ข้อ</div><div class="small mute">อันดับ = จำนวนคนที่เลือก (เท่ากันดูน้ำหนักลำดับ: อันดับ 1 = ${N} คะแนน …)</div></div>
@@ -1629,7 +1655,7 @@ function boardView(s) {
   const rf = st.rzf && st.rzf[s.id] || 'all';
   const vis = its.filter(i => (f === 'all' || i.group_no == f) && (rf === 'all' || (i.meta || {}).rz === rf));
   return `<div class="gf noprint">${gs.map(g => `<button class="${String(f) === String(g.no) ? 'act' : ''}" onclick="st.gfilter='${g.no}';render()">${g.no !== 'all' ? `<span class="sw" style="background:${GCOL[g.no] || '#fff'}"></span> ` : ''}${esc(g.name)} <span class="mute small">${g.no === 'all' ? its.length : its.filter(i => i.group_no == g.no).length}</span></button>`).join('')}
-    <label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${urBtns()}<label class="small row sortsel" style="margin-left:auto">↕️ เรียงตาม <select onchange="setSort(this.value)">${SORTS.map(([k, l]) => `<option value="${k}" ${(st.sort || localStorage.getItem('de_sort') || 'star') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="small row"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> แสดงชื่อผู้เขียน</label>
     ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}
     ${false ? `<label class="small row" title="จัดความเห็นกับ KPI ของผู้เสนอคนเดียวกันให้อยู่แถวเดียวกัน แยกตาม Red Zone"><input type="checkbox" style="width:auto" ${st.rzAlign ? 'checked' : ''} onchange="st.rzAlign=this.checked;localStorage.setItem('de_rzalign',this.checked?'1':'0');render.force=true;render()"> จัดเรียง Red Zone ตรงกับ KPI</label>` : ''}</div>
@@ -1662,7 +1688,7 @@ function rzAlignView(vis, rzAll) {
 function nameTag(i) {
   const m = i.meta || {};
   if (m.anon || !i.author || st.hideNames) return `<span class="ntag anon" style="--tc:${TAGC[i.group_no % TAGC.length]}">${esc(gname(i.group_no))}</span>`;
-  return `<span class="ntag" style="--tc:${TAGC[i.group_no % TAGC.length]}"><i>➤</i>${esc(i.author)} · ${esc(gname(i.group_no))}</span>`;
+  return `<span class="ntag" style="--tc:${TAGC[i.group_no % TAGC.length]}"><i>➤</i>${esc(i.author)}${m.role ? ` (${esc(m.role)})` : ''} · ${esc(gname(i.group_no))}</span>`;
 }
 const monChips = i => { const ms = L((i.meta || {}).months).map(Number); if (!ms.length) return ''; const MS = DEPPTX.monthsOf(R('timeline_y2').range); return `<div class="mchips">${MS.map(m => `<span class="${ms.includes(m.m) ? 'on' : ''}">${m.label}</span>`).join('')}</div>`; };
 function setRzf(k) { const s = STEP[st.step]; const its = stepItems(s.id); const all = Array.from(new Set([...rzList(s.cats.find(c => c.rz).rz), ...its.map(i => (i.meta || {}).rz).filter(Boolean)])); st.rzf = st.rzf || {}; st.rzf[s.id] = k === 'all' ? 'all' : all[k]; render.force = true; render(); }
@@ -3302,7 +3328,7 @@ function renderJoin() {
   if (!st.me) {
     app.innerHTML = `<div class="jbar"><div class="t"><b>${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ ปีที่ 2</b><small>${esc(settings().school || '')}</small></div><span class="dot" id="live"></span></div>
       <div class="join"><div class="jwelcome"><img class="jlogo" src="logo-192.png?v=2" alt="โลโก้"><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">เขียนลงโพสต์อิท แล้วแปะขึ้นจอได้ทันที</p></div>
-      <div class="panel">${fld('ชื่อเล่น (ไม่บังคับ)', `<input id="jName" placeholder="เช่น ครูนนท์">`)}<label class="k" style="display:block;margin:12px 0 4px">เลือกกลุ่มของคุณ</label>
+      <div class="panel">${fld('ชื่อ / ชื่อเล่น (จำเป็น)', `<input id="jName" placeholder="เช่น ครูนนท์" value="${esc(loadProf().name || '')}" autocomplete="given-name">`)}<label class="k" style="display:block;margin:12px 0 4px">บทบาทของคุณ (จำเป็น)</label><div class="jroles">${ROLES.map(r => `<button type="button" class="${loadProf().role === r ? 'act' : ''}" onclick="pickRole(this)">${r}</button>`).join('')}</div><div class="small mute" style="margin-top:4px">ระบบจะจำชื่อและบทบาทไว้ในเครื่องนี้</div><label class="k" style="display:block;margin:12px 0 4px">เลือกกลุ่มของคุณ</label>
       <div class="jgroups">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button onclick="setMe(${g.no})"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px"></span> ${esc(g.name)}</button>`).join('')}</div></div></div>`;
     renderDot(); return;
   }
@@ -3340,11 +3366,18 @@ function renderJoin() {
   const cur = Math.min(st.jidx || 0, Math.max(0, pads.length - 1));
   // ช่วงเวลาที่ตัวเองเคยเสนอไว้ (Step 7) ใช้เป็นค่าเริ่มต้น
   if (s.id === 's7') pads.forEach(p => { if (!st.jmon[p.key]) { const last = mine.filter(i => (i.meta || {}).act === p.act && (i.meta || {}).rz === p.rz).pop(); st.jmon[p.key] = last ? L(last.meta.months).map(Number) : []; } });
+  st.jedit = st.jedit || {};
   const locked = rzKind && !srz;
   const rzIdx = Math.max(0, rzs.indexOf(srz));
   const srzLabel = srz === '__new' ? '➕ Red Zone ใหม่' : srz;
   const padHtml = (p, i) => {
     const c = p.cat, k = p.key;
+    const sentIt = (s.id === 's7' || (s.id === 's5' && c.k === 'quality')) ? [] : stepItems(s.id).filter(x => (x.meta || {}).cid === CID && x.cat === c.k && (!rzKind || (x.meta || {}).rz === srz));
+    if (sentIt.length && !st.jedit[jek(k)] && !locked) return `<div class="pslot"><div class="pnote sent" style="--pc:${PADS[i % PADS.length]};--ac:${c.color}"><div class="tape"></div>
+      <div class="phead"><span class="pno">${i + 1}</span><span class="plab">${esc(p.label)}</span><span class="pcnt">${sentIt.length}</span></div>
+      <div class="psent">${sentIt.map(x => `<div class="psi">${esc(x.content)}</div>`).join('')}</div>
+      <div class="psdone">✓ ส่งขึ้นจอแล้ว ${sentIt.length} ข้อ</div>${helpHtml(s, c)}
+      <div class="pacts"><button onclick="padMore('${k}')">➕ ส่งเพิ่ม</button><button onclick="padBack('${k}')">↩ ดึงกลับมาแก้ไข</button></div></div></div>`;
     const mineN = s.id === 's7' ? mine.filter(x => (x.meta || {}).act === p.act).length : mine.filter(x => x.cat === c.k && (!rzKind || (x.meta || {}).rz === srz)).length;
     return `<div class="pslot"><div class="pnote ${locked ? 'locked' : ''}" style="--pc:${PADS[(s.id === 's7' ? rzList('tl').indexOf(p.rz) : i) % PADS.length]};--ac:${s.id === 's7' ? '#ea580c' : c.color}">
       <div class="tape"></div>
@@ -3360,7 +3393,7 @@ function renderJoin() {
         <textarea data-cat="${k}" oninput="presenceTyping('${c.k}')" ${locked ? 'disabled' : ''} placeholder="${locked ? 'เลือก Red Zone ด้านบนก่อน' : 'เขียนความคิด 1 ข้อ ต่อ 1 แผ่น…'}" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();padSend('${k}')}">${esc(st.jdraft[s.id + ':' + k] || '')}</textarea>`}
       ${st.me.name ? `<label class="pname"><input type="checkbox" ${st.jshow ? 'checked' : ''} onchange="setJShow(this.checked)"> 👤 แสดงชื่อ “${esc(st.me.name)}” บนโพสต์อิท</label>` : ''}
       <button class="pstick" ${locked ? 'disabled' : ''} onclick="padSend('${k}')">${s.id === 's7' ? '📌 แปะช่วงเวลา' : s.id === 's4' && c.k === 'kpi' ? '📌 แปะทุกข้อ' : s.id === 's4' && c.k === 'new' ? '➕ เสนอ Red Zone นี้' : s.id === 's5' && c.k === 'quality' ? '📌 แปะระดับคุณภาพ' : s.id === 's5' ? '📌 แปะทุกข้อ' : '📌 แปะโพสต์อิท'}</button>
-      ${locked ? '<div class="plock">👆 เลือก Red Zone ด้านบนก่อนเขียน</div>' : ''}
+      ${helpHtml(s, c)}${locked ? '<div class="plock">👆 เลือก Red Zone ด้านบนก่อนเขียน</div>' : ''}
     </div></div>`;
   };
   app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div><button onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button></div>
@@ -3528,6 +3561,30 @@ function padGo(d, to) {
   const i = Math.max(0, Math.min(n - 1, to != null ? to : (st.jidx || 0) + d));
   t.scrollTo({ left: i * t.querySelector('.pslot').offsetWidth, behavior: 'smooth' });
 }
+// ---- Undo / Redo ของบอร์ด (การย้ายหมวด ปักหมุด ซ่อน แก้ไขการ์ด) ----
+async function boardUndo() { const a = (st.undo || []).pop(); if (!a) return toast('ไม่มีรายการให้ย้อน'); (st.redo = st.redo || []).push(a); await patchItem(a.id, a.before, true); toast('↶ ย้อนกลับแล้ว'); }
+async function boardRedo() { const a = (st.redo || []).pop(); if (!a) return toast('ไม่มีรายการให้ทำซ้ำ'); (st.undo = st.undo || []).push(a); await patchItem(a.id, a.after, true); toast('↷ ทำซ้ำแล้ว'); }
+const urBtns = () => canEdit() ? `<span class="urb noprint"><button title="ย้อนกลับ (Ctrl+Z)" onclick="boardUndo()" ${(st.undo || []).length ? '' : 'disabled'}>↶ ย้อนกลับ</button><button title="ทำซ้ำ (Ctrl+Y)" onclick="boardRedo()" ${(st.redo || []).length ? '' : 'disabled'}>↷ ทำซ้ำ</button></span>` : '';
+document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || (e.target && e.target.isContentEditable) || MODE !== 'fac' || !canEdit() || $('#modal')) return; const k = e.key.toLowerCase(); if (k === 'z' && !e.shiftKey) { e.preventDefault(); boardUndo(); } else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); boardRedo(); } });
+// ---- ส่งแล้ว: โพสอิทจางลง + ส่งเพิ่ม / ดึงกลับมาแก้ไข ----
+const S22HELP = {
+  phenomenon_asis: 'สิ่งที่ “เห็นได้ชัด” ในตัวนักเรียนตอนนี้ เช่น พฤติกรรม ผลการเรียน ความรู้สึก — ที่ครูสังเกตเห็นด้วยตา',
+  phenomenon_tobe: 'สิ่งที่อยากเห็นในตัวนักเรียนแทน เช่น มาเรียนตรงเวลา ส่งงานครบ กล้าแสดงออก',
+  pattern_asis: 'สิ่งที่ครู ผอ. ผู้ปกครองทำซ้ำ ๆ จนเป็นนิสัย และส่งผลต่อนักเรียน เช่น วิธีสอน วิธีติดตาม วิธีดูแล',
+  pattern_tobe: 'สิ่งที่อยากให้ครู ผอ. ผู้ปกครองทำต่างจากเดิม เพื่อให้นักเรียนดีขึ้น',
+  structure_asis: 'กฎ ระเบียบ ระบบงาน หลักสูตร เวลา งบ ที่มีอยู่ตอนนี้ ซึ่งทำให้เราต้องทำแบบนั้น',
+  structure_tobe: 'ระบบหรือกติกาที่อยากให้มีหรือปรับ เพื่อให้พฤติกรรมที่ดีเกิดขึ้นได้ง่ายขึ้น',
+  values_asis: 'ความเชื่อ/ค่านิยมลึก ๆ เช่น “เด็กเก่งคือเด็กคะแนนสูง” “ครูดีคือครูที่เข้มงวด”',
+  values_tobe: 'ความเชื่อ/ค่านิยมใหม่ที่อยากให้ทุกคนมีร่วมกัน เช่น “เด็กทุกคนมีความสำเร็จของตัวเอง”' };
+const helpHtml = (s, c) => s.id === 's2b' && S22HELP[c.k] ? `<div class="phelp">💡 ${esc(S22HELP[c.k])}</div>` : '';
+const jek = k => k + '|' + ((stepRzKind(STEP[st.step]) ? st.jsrz[st.step] : '') || '');
+function padSentOf(k) { const s = STEP[st.step], rk = stepRzKind(s), srz = rk ? st.jsrz[s.id] : ''; return stepItems(s.id).filter(x => (x.meta || {}).cid === CID && x.cat === k && (!rk || (x.meta || {}).rz === srz)); }
+function padMore(k) { st.jedit[jek(k)] = true; render.force = true; render(); setTimeout(() => { const t = document.querySelector(`.pnote [data-cat="${k}"] input, .pnote textarea[data-cat="${k}"], .pnote .nlist[data-k="${k}"] input`); if (t) t.focus(); }, 120); }
+function padBack(k) { const xs = padSentOf(k); if (!xs.length) return; if (xs.length === 1) return padPull(xs[0].id, k);
+  modal(`<h3>↩ ดึงโพสต์อิทใบไหนกลับมาแก้ไข</h3><div class="pjlist">${xs.map(x => `<button class="pjopt" onclick="closeModal();padPull('${x.id}','${k}')">${esc(x.content)}</button>`).join('')}</div>`); }
+async function padPull(id, k) { const it = st.items.get(id); if (!it) return; const s = STEP[st.step];
+  if (s.id === 's5' && (k === 'act_old' || k === 'act_new')) { st.jl[s5k(k)] = [it.content]; } else { st.jdraft[s.id + ':' + k] = it.content; if ((it.meta || {}).rz) st.jrzs[k] = it.meta.rz; }
+  st.jedit[jek(k)] = true; await patchItem(id, { hidden: true }); render.force = true; render(); toast('ดึงกลับมาแก้ไขแล้ว — แก้แล้วกดแปะใหม่'); setTimeout(() => padMore(k), 150); }
 async function padSend(key) {
   const s = STEP[st.step]; const p = (st.jpads || []).find(x => x.key === key); if (!p) return;
   const cat = p.cat;
@@ -3565,7 +3622,7 @@ async function padSend(key) {
     }
     note.classList.add('fly');
     try {
-      await addItems(rows);
+      await addItems(rows); if (key !== 'quality') { st.jedit[jek(key)] = false; render.force = true; render(); }
       if (key === 'quality') rows.forEach(r => delete st.jq[s5k(r.meta.act)]); else { st.jl[s5k(key)] = ['']; nlRedraw(key); }
       if (navigator.vibrate) navigator.vibrate(30);
       toast(`📌 แปะแล้ว ${rows.length} ข้อ`); s5Refresh();
@@ -3589,7 +3646,7 @@ async function padSend(key) {
   note.classList.add('fly');
   try {
     let ck = cat.k; if (s.id === 's4' && ck === 'extend' && s4IsNewRz(meta.rz)) { ck = 'new'; meta.reason = true; }
-    await addItem({ step: s.id, cat: ck, group_no: st.me.g, author: st.me.name, content, meta });
+    await addItem({ step: s.id, cat: ck, group_no: st.me.g, author: st.me.name, content, meta }); st.jedit[jek(key)] = false; render.force = true; render();
     if (s.id !== 's7') { const ta = document.querySelector(`.pnote textarea[data-cat="${key}"]`); if (ta) ta.value = ''; st.jdraft[s.id + ':' + key] = ''; }
     if (navigator.vibrate) navigator.vibrate(30);
     toast(s.id === 's7' ? '🗓 ส่งช่วงเวลาแล้ว!' : '📌 แปะแล้ว!');
@@ -3600,7 +3657,13 @@ async function padSend(key) {
 function padRz(cat, btn) { st.jrzs[cat] = btn.textContent; btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('act', b === btn)); }
 function padMon(cat, m, btn) { const a = L(st.jmon[cat]); st.jmon[cat] = a.includes(m) ? a.filter(x => x !== m) : [...a, m]; btn.classList.toggle('act'); presenceTyping(/^tl\d/.test(cat) ? 'tl' : cat); }
 function setJShow(v) { st.jshow = v; localStorage.setItem('de_jshow', v ? '1' : '0'); document.querySelectorAll('.pname input').forEach(i => i.checked = v); if (LIVE) LIVE.track(meState(false)).catch(() => { }); }
-function setMe(g) { st.me = { g, name: ($('#jName') && $('#jName').value.trim()) || '', day: TODAY() }; localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); render.force = true; render(); if (LIVE) LIVE.track(meState(false)).catch(() => { }); }
+const ROLES = ['ผู้บริหาร', 'ครู', 'ผู้ปกครอง', 'นักเรียน', 'กรรมการสถานศึกษา', 'บุคลากร'];
+function loadProf() { try { return JSON.parse(localStorage.getItem('de_prof') || '{}') || {}; } catch (e) { return {}; } }
+function pickRole(b) { document.querySelectorAll('.jroles button').forEach(x => x.classList.toggle('act', x === b)); }
+function setMe(g) { const name = ($('#jName') && $('#jName').value.trim()) || ''; const rb = document.querySelector('.jroles button.act'); const role = rb ? rb.textContent : '';
+  if (!name) { $('#jName').focus(); return toast('กรุณากรอกชื่อก่อน'); } if (!role) return toast('กรุณาเลือกบทบาทของคุณก่อน');
+  try { localStorage.setItem('de_prof', JSON.stringify({ name, role })); } catch (e) { }
+  st.me = { g, name, role, day: TODAY() }; localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); render.force = true; render(); if (LIVE) LIVE.track(meState(false)).catch(() => { }); }
 
 /* ================= Live Cursor: ใครกำลังเขียน (Supabase Presence) ================= */
 const TAGC = ['#475569', '#d97706', '#2563eb', '#16a34a', '#db2777', '#7c3aed', '#ea580c', '#0891b2', '#65a30d', '#be123c', '#4f46e5'];
