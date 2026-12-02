@@ -16,7 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="pptx-fill.js?v=57"></script>
-<script src="demo.js?v=56"></script>
+<script src="demo.js?v=58"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
 --g1:#fde68a;--g2:#bfdbfe;--g3:#bbf7d0;--g4:#fbcfe8;--g5:#ddd6fe;--g6:#fed7aa;--g0:#e5e7eb;--r:14px}
@@ -428,6 +428,7 @@ body.mpv{padding-right:430px}body.mpv .kafab{right:452px}body.mpv .savebar{left:
 .mpvphone{position:relative;width:390px;flex:1;max-height:844px;border:10px solid #000;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #334155}.mpvphone iframe{width:100%;height:100%;border:0;display:block}.mpvnotch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:22px;background:#000;border-radius:0 0 14px 14px;z-index:2}
 .mpvtip{color:#94a3b8;font-size:12px;padding:8px 14px 0;text-align:center}body.present #mpvBtn,body.present #mpvPanel{display:none}body.present.mpv{padding-right:0}
 @media (max-width:1100px){#mpvPanel{width:100%}body.mpv{padding-right:0}}
+.pjkra{margin-top:4px;font-size:12px}.pjkra summary{cursor:pointer;color:#475569;white-space:nowrap}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1047,6 +1048,7 @@ const MP = {
 - เลือกโครงการที่วัตถุประสงค์/เป้าหมาย/กิจกรรมตอบ KPI หรือกิจกรรม DE ของ Red Zone นั้น ใส่ match = "ตรง"
 - ถ้าไม่มีโครงการที่ตรงเป๊ะ ให้เลือกโครงการที่ใกล้เคียงที่สุดที่ประยุกต์ได้ ใส่ match = "ใกล้เคียง" และเขียนใน note ให้ชัดว่า "ใกล้เคียง — ต้องปรับ/เพิ่ม … ในโครงการนี้" ห้ามแต่งโครงการที่ไม่มีในแผน
 - kpi_rel = KPI ที่โครงการนี้ตอบ (เลข KPI + ข้อความสั้น) · act_rel = กิจกรรม DE ที่โครงการนี้รองรับ (รหัส A… ตามรายการกิจกรรม) · kpis = เลข KPI 3 หลักที่โครงการนี้ "รับผิดชอบ" วัด/ผลักดัน (เช่น ["1.1.1"]) — KPI หนึ่งข้อมีผู้รับผิดชอบได้มากกว่า 1 โครงการ · next = สิ่งที่ต้องดำเนินการต่อไป เช่น เพิ่มกิจกรรม/ตัวชี้วัด/งบในโครงการ ปรับข้อ 12 ให้วัด KPI ได้ · owner คัดลอกจากแผน (ถ้าไม่มีให้ใส่ "ไม่ระบุในแผน")
+- **ครบทุก KPI:** ทุก KPI 3 หลักของนักเรียน และ KPI ผู้เกี่ยวข้อง (2.x ครู · 3.x ผู้บริหาร · 4.x ผู้ปกครองและชุมชน) ต้องอยู่ใน kpis ของอย่างน้อย 1 โครงการ (KPI ผู้เกี่ยวข้องให้ใส่ในแถวของ Red Zone ที่เกี่ยวข้องที่สุด) ถ้าไม่มีโครงการใดรองรับจริง ให้ระบุในส่วนสรุปว่า KPI ใดยังไม่มีผู้รับผิดชอบ
 - ใช้ชื่อ Red Zone และชื่อโครงการตรงตัวตามไฟล์ ใส่รหัสโครงการใน code
 งาน C — เครื่องมือวัด KPI (tools): ถ้า KPI ใดมีมากกว่า 1 โครงการรับผิดชอบ (ดู kpis ในงาน B หรือหัวข้อ "ผู้รับผิดชอบ KPI ที่ยืนยันแล้ว") ให้ออกแบบเป็น **เครื่องมือสรุปข้อมูลจากหลายแหล่ง**: ใส่ multi=true, tool = ชื่อแบบสรุปรวม (เช่น "แบบสรุปรวมผล KPI 1.1.1 จากโครงการ A/B"), method ระบุ (1) ข้อมูลที่แต่ละโครงการต้องส่ง และใครส่ง (2) วิธีรวม/ตัดซ้ำรายบุคคล ฐานจำนวนนักเรียน และสูตรคิดร้อยละ (3) ผู้รวบรวม และรอบการส่ง · project = ทุกโครงการคั่นด้วย \n · owner = ผู้รวบรวมหลัก
 ทุก KPI 3 หลักของนักเรียน 1 แถว — method = วิธีการวัด (ใครวัด วัดอย่างไร ความถี่/ช่วงเวลา และวิธีคิดค่าเทียบเป้าหมาย KPI) — tool ใช้เครื่องมือวัดที่ทีมเสนอในชีต 3 ก่อน ถ้าไม่มีหรือไม่ตรงให้เสนอใหม่ (ต่อท้าย "(ข้อเสนอ AI)") และผูกกับโครงการ/ผู้รับผิดชอบจากงาน B ถ้าข้อ 12 การติดตามประเมินผลของโครงการมีเครื่องมือที่ใช้ร่วมกันได้ ให้ใช้ชื่อนั้น
@@ -1093,6 +1095,7 @@ function ctxBlock(sid) {
   if (sid === 's4') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (รายละเอียดเต็มในไฟล์โครงการ.xlsx ที่แนบ)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · เป้าหมาย: ${String(p.target || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 260)} · ติดตามประเมินผล (ข้อ 12): ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการในระบบ — ข้ามขั้นที่ 3.2 ได้)'); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
   if (sid === 's9' && L(R('projects_y2').items).length) { const m = kpiOwners(); out.push('\n## ผู้รับผิดชอบ KPI ที่ยืนยันแล้ว (จาก Step 9.1 — ใช้ข้อมูลนี้ใน งาน B/C แทนการเลือกเอง)', Object.keys(m).sort().map(c => `- KPI ${c}: ${m[c].map(r => `${r.project} (${r.owner || '-'})`).join(' + ')}${m[c].length > 1 ? ' → ต้องใช้เครื่องมือสรุปข้อมูลจากหลายแหล่ง' : ''}`).join('\n') || '-'); }
+  if (sid === 's9') { const rz = L(R('redzones_y2').items); out.push('\n## รายการ KPI ทั้งหมดของแผน DE (ต้องมีโครงการรับผิดชอบครบทุกข้อ — ใส่เลขใน kpis ของโครงการ)', [...rz.map(r => `### ${r.name}\n` + L(r.kpis).map(k => '- ' + DEPPTX.plain(T(k))).join('\n')), '### KPI ผู้เกี่ยวข้อง', ...kraKpis().map(x => `- [${x.kra}] ${DEPPTX.plain(T(x.k))}`)].join('\n'), '\n## กิจกรรม DE (รหัสสำหรับ act_rel)', planActs().map(a => `- ${a.code} ${a.text} → ${L(a.kpi).join(', ') || '-'}${a.project ? ' · โครงการ: ' + a.project : ''}`).join('\n') || '-'); }
   if (sid === 's9') { const ap = R('aplan_' + FY); out.push('\n## วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ของแผนปฏิบัติการประจำปี (ชีต 8)', planText(ap.plan) || '(ยังไม่ได้นำเข้าในระบบ — อ่านจากไฟล์แผนที่แนบ)'); if (R('vision_y2').text) out.push('\n## Vision 1 ปี ของแผน DE', DEPPTX.plain(T(R('vision_y2').text))); const ps = L(ap.projects); out.push('\n## รายชื่อโครงการในแผนปฏิบัติการ (รายละเอียดเต็มอยู่ในไฟล์แนบ ชีต 7)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || 'ไม่ระบุ'}`).join('\n') : '(ยังไม่ได้นำเข้าในระบบ — ใช้ไฟล์แผนที่แนบ)'); }
   const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s9: ['redzones_y2', 'plan_y2'] }[sid] || [];
   const got = prior.filter(k => st.results[k]);
@@ -1832,15 +1835,21 @@ function pjSplit(r) {
   const ls = String(r.issue || '').split(/\n|(?<=\))\s*·\s*/).map(x => x.trim()).filter(Boolean); const k = [], a = [];
   ls.forEach(l => (/^A\d+\.\d+|กิจกรรม/.test(l) && !/^KPI/.test(l) ? a : k).push(l)); return { k: k.join('\n'), a: a.join('\n') };
 }
-const pjCodesIn = t => Array.from(new Set((DEPPTX.plain(T(t || '')).match(/\d+\.\d+\.\d+/g) || [])));
-function pjOwn(r) { if (Array.isArray(r.kpis)) return r.kpis; const sp = pjSplit(r); const ks = kpi3(r.redzone).map(k => kpiCode(k)); return pjCodesIn(sp.k + '\n' + sp.a).filter(c => ks.includes(c)); }
+const pjCodesIn = t => Array.from(new Set((DEPPTX.plain(T(t || '')).match(/\d+\.\d+(?:\.\d+)?/g) || [])));
+// KPI ผู้เกี่ยวข้อง (ครู/ผู้บริหาร/ผู้ปกครอง) จาก Step 4
+const kraKpis = () => L(R('redzones_y2').kra_other).flatMap(g => L(g.kpis).map(k => ({ kra: g.kra, k }))).filter(x => kpiCode(x.k));
+const pjAllowed = rz => [...kpi3(rz).map(k => kpiCode(k)), ...kraKpis().map(x => kpiCode(x.k))];
+function pjOwn(r) { if (Array.isArray(r.kpis)) return r.kpis; const sp = pjSplit(r); const ks = pjAllowed(r.redzone); return pjCodesIn(sp.k + '\n' + sp.a).filter(c => ks.includes(c)); }
 function pjOwnToggle(i, c) { pjSave(d => { const r = d.items[i]; const o = pjOwn(r).slice(); const j = o.indexOf(c); if (j >= 0) o.splice(j, 1); else o.push(c); r.kpis = o.sort(); }); }
 // KPI → โครงการที่รับผิดชอบ (นับเฉพาะแถวที่ "ใช้")
 function kpiOwners() { const m = {}; L(R('projects_y2').items).filter(r => r.use !== false).forEach(r => pjOwn(r).forEach(c => (m[c] = m[c] || []).push(r))); return m; }
 function pjChecklist(f) {
   const m = kpiOwners(); const rzs = L(R('redzones_y2').items).filter(r => !f || r.name === f); if (!rzs.length) return '';
-  return `<div class="pjck noprint"><div class="pjckh">✅ KPI ไหนมีโครงการรับผิดชอบแล้ว</div>${rzs.map(r => `<div class="pjckr">${f ? '' : `<b class="small">${esc(r.name)}</b>`}<div class="pjcki">${kpi3(r.name).map(k => { const c = kpiCode(k), o = m[c] || [];
-    return `<span class="pjk ${o.length ? (o.length > 1 ? 'multi' : 'ok') : 'none'}" title="${esc(DEPPTX.plain(T(k)))}">${o.length ? '✅' : '⚠️'} <b>KPI ${c}</b> ${o.length ? '→ ' + o.map(x => `${esc(x.project)}${x.owner ? ` <i>(${esc(x.owner)})</i>` : ''}`).join(', ') : 'ยังไม่มีโครงการรับผิดชอบ'}${o.length > 1 ? ` <em>· ${o.length} แหล่ง</em>` : ''}</span>`; }).join('') || '<span class="mute small">ยังไม่มี KPI 3 หลัก</span>'}</div></div>`).join('')}</div>`;
+  const chip = (c, title) => { const o = m[c] || []; return `<span class="pjk ${o.length ? (o.length > 1 ? 'multi' : 'ok') : 'none'}" title="${esc(title)}">${o.length ? '✅' : '⚠️'} <b>KPI ${c}</b> ${o.length ? '→ ' + o.map(x => `${esc(x.project)}${x.owner ? ` <i>(${esc(x.owner)})</i>` : ''}`).join(', ') : 'ยังไม่มีโครงการรับผิดชอบ'}${o.length > 1 ? ` <em>· ${o.length} แหล่ง</em>` : ''}</span>`; };
+  const kr = kraKpis(); const all = [...L(R('redzones_y2').items).flatMap(r => kpi3(r.name).map(k => kpiCode(k))), ...kr.map(x => kpiCode(x.k))]; const done = all.filter(c => (m[c] || []).length).length;
+  const kraBlock = kr.length ? `<div class="pjckr"><b class="small">KPI ผู้เกี่ยวข้อง (ครู · ผู้บริหาร · ผู้ปกครองและชุมชน)</b><div class="pjcki">${kr.map(x => chip(kpiCode(x.k), x.kra + ': ' + DEPPTX.plain(T(x.k)))).join('')}</div></div>` : '';
+  return `<div class="pjck noprint"><div class="pjckh">✅ KPI ไหนมีโครงการรับผิดชอบแล้ว <span class="small ${done < all.length ? 's9miss' : 'mute'}">ครบ ${done}/${all.length} KPI ทั้งแผน</span></div>${rzs.map(r => `<div class="pjckr">${f ? '' : `<b class="small">${esc(r.name)}</b>`}<div class="pjcki">${kpi3(r.name).map(k => { const c = kpiCode(k), o = m[c] || [];
+    return `<span class="pjk ${o.length ? (o.length > 1 ? 'multi' : 'ok') : 'none'}" title="${esc(DEPPTX.plain(T(k)))}">${o.length ? '✅' : '⚠️'} <b>KPI ${c}</b> ${o.length ? '→ ' + o.map(x => `${esc(x.project)}${x.owner ? ` <i>(${esc(x.owner)})</i>` : ''}`).join(', ') : 'ยังไม่มีโครงการรับผิดชอบ'}${o.length > 1 ? ` <em>· ${o.length} แหล่ง</em>` : ''}</span>`; }).join('') || '<span class="mute small">ยังไม่มี KPI 3 หลัก</span>'}</div></div>`).join('')}${kraBlock}</div>`;
 }
 // ปุ่มลอย: ดู KPI และกิจกรรม
 function kaFab() { return `<button class="kafab noprint" onclick="kaOpen(this)">🎯 ดู KPI และกิจกรรม</button>`; }
@@ -1851,8 +1860,9 @@ function kaOpen() {
       return `<tr><td class="kak">${rich(k, { own: false })}</td><td>${as.map(a => `<div><b>${a.code}</b> ${esc(a.text)}</div>`).join('') || (tagged ? '<span class="cgap">⚠️ ยังไม่มีกิจกรรม</span>' : '<span class="mute small">ดูรายการกิจกรรมด้านล่าง</span>')}</td></tr>`; }).join('');
     const un = tagged ? ra.filter(a => !L(a.kpi).length) : ra;
     return `<tr class="crz"><td colspan="2"><span class="sw" style="background:${RZC[L(R('redzones_y2').items).indexOf(r) % RZC.length]}"></span> ${esc(r.name)}</td></tr>${body}${un.length ? `<tr><td class="kak mute">${tagged ? 'กิจกรรมที่ยังไม่ระบุ KPI' : 'กิจกรรมของ Red Zone นี้'}</td><td>${un.map(a => `<div><b>${a.code}</b> ${esc(a.text)}</div>`).join('')}</td></tr>` : ''}`; }).join('');
+  const kr = kraKpis(); const kraRows = kr.length ? `<tr class="crz"><td colspan="2">👥 KPI ผู้เกี่ยวข้อง (ครู · ผู้บริหาร · ผู้ปกครองและชุมชน)</td></tr>${kr.map(x => `<tr><td class="kak">${rich(x.k, { own: false })}<div class="small mute">${esc(x.kra)}</div></td><td>${acts.filter(a => L(a.kpi).map(kpiCode).includes(kpiCode(x.k))).map(a => `<div><b>${a.code}</b> ${esc(a.text)}</div>`).join('') || '<span class="mute small">—</span>'}</td></tr>`).join('')}` : '';
   document.querySelectorAll('.srcpop').forEach(e => e.remove());
-  const p = document.createElement('div'); p.className = 'srcpop kapop'; p.innerHTML = `<button class="cmtx" onclick="this.parentNode.remove()">✕</button><h3 style="margin:0 0 8px;padding-right:30px">🎯 KPI และกิจกรรม${f ? ` · <small style="color:#B91C1C">${esc(f)}</small>` : ''}</h3>${f ? `<div class="small"><a href="#" onclick="st.pjf='';kaOpen();return false">ดูรวมทุก Red Zone</a></div>` : ''}<table class="pjtbl chain ka"><thead><tr><th style="width:42%">KPI</th><th>กิจกรรม (Step 5)</th></tr></thead><tbody>${rows || '<tr><td colspan="2" class="mute">ยังไม่มีข้อมูล</td></tr>'}</tbody></table>`;
+  const p = document.createElement('div'); p.className = 'srcpop kapop'; p.innerHTML = `<button class="cmtx" onclick="this.parentNode.remove()">✕</button><h3 style="margin:0 0 8px;padding-right:30px">🎯 KPI และกิจกรรม${f ? ` · <small style="color:#B91C1C">${esc(f)}</small>` : ''}</h3>${f ? `<div class="small"><a href="#" onclick="st.pjf='';kaOpen();return false">ดูรวมทุก Red Zone</a></div>` : ''}<table class="pjtbl chain ka"><thead><tr><th style="width:42%">KPI</th><th>กิจกรรม (Step 5)</th></tr></thead><tbody>${rows || '<tr><td colspan="2" class="mute">ยังไม่มีข้อมูล</td></tr>'}${kraRows}</tbody></table>`;
   document.body.appendChild(p); p.style.right = '20px'; p.style.bottom = '76px';
   setTimeout(() => { const off = e => { if (!p.contains(e.target) && !e.target.closest('.kafab')) { p.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
 }
@@ -1880,7 +1890,10 @@ function projView(d) {
 }
 function pjIssueCell(r, i, ed) { const sp = pjSplit(r); const fk = r.kpi_rel != null || r.act_rel != null;
   return `<div class="pjsec"><div class="pjsh">🎯 KPI ที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'kpi_rel', sp.k, ed) : cellEd('projects_y2', i, 'issue', r.issue, ed)}</div><div class="pjsec"><div class="pjsh">🧩 กิจกรรมที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'act_rel', sp.a, ed) : (sp.a ? `<div class="tcell">${rich(sp.a)}</div>` : '<span class="mute small">—</span>')}</div>`; }
-function pjOwnCell(r, i, ed) { const o = pjOwn(r); const ks = kpi3(r.redzone).map(k => kpiCode(k)); const m = kpiOwners();
+function pjOwnCell(r, i, ed) { const o = pjOwn(r); const ks = kpi3(r.redzone).map(k => kpiCode(k)); const m = kpiOwners(); const kr = kraKpis().map(x => kpiCode(x.k));
+  const box = c => `<label class="pjoc ${o.includes(c) ? 'on' : ''}"><input type="checkbox" ${o.includes(c) ? 'checked' : ''} ${ed ? `onchange="pjOwnToggle(${i},'${c}')"` : 'disabled'}> ${c}${o.includes(c) && (m[c] || []).length > 1 ? ' <em>×' + m[c].length + '</em>' : ''}</label>`;
+  const kraHtml = kr.length ? `<details class="pjkra" ${kr.some(c => o.includes(c)) ? 'open' : ''}><summary>KPI ผู้เกี่ยวข้อง (${kr.filter(c => o.includes(c)).length}/${kr.length})</summary>${kr.map(box).join('')}</details>` : '';
+  return (ks.map(box).join('') || '<span class="mute small">—</span>') + kraHtml;
   return ks.map(c => `<label class="pjoc ${o.includes(c) ? 'on' : ''}"><input type="checkbox" ${o.includes(c) ? 'checked' : ''} ${ed ? `onchange="pjOwnToggle(${i},'${c}')"` : 'disabled'}> ${c}${o.includes(c) && (m[c] || []).length > 1 ? ' <em title="มีหลายโครงการรับผิดชอบ">×' + m[c].length + '</em>' : ''}</label>`).join('') || '<span class="mute small">—</span>'; }
 async function pjSave(fn) { const d = JSON.parse(JSON.stringify(st.results.projects_y2 || { items: [] })); d.items = L(d.items); fn(d); await saveResult('projects_y2', d); render.force = true; render(); }
 function pjUse(i, v) { pjSave(d => { d.items[i].use = v; }); }
