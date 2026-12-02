@@ -277,22 +277,10 @@
   }
   // Step 9: แบ่งตารางความสอดคล้องเป็นหลายสไลด์ (ฟอร์แมตเดิม) เมื่อข้อความยาว
   function alignPages(rows, o = {}) {
-    const a = LAYOUT.align, cw = a.colW2, W = a.body[2], H = o.h || a.bodyH2, min = o.min || 11, max = o.max || 14;
+    const a = LAYOUT.align, cw = a.colW2, W = a.body[2], H = o.h || a.bodyH2, min = o.min || 6, max = o.max || 14;
     const cellsOf = r => [[{ text: String(r.no) }], [{ text: r.label, b: true }], [{ text: r.score ? r.score + ' คะแนน' : '' }], String(r.reason || '').split('\n').filter(Boolean).map(t => ({ text: t }))];
-    const fits = rs => layoutTable(rs.map(r => ({ cells: cellsOf(r) })), cw, W, H, max, min).ok;
-    const pages = []; let cur = [];
-    const queue = rows.map(r => Object.assign({}, r));
-    while (queue.length) {
-      const r = queue.shift();
-      if (fits([...cur, r])) { cur.push(r); continue; }
-      // ข้อความยาวเกิน: ตัดส่วนที่ใส่ได้ในหน้านี้ ที่เหลือไปหน้าถัดไป (แถวต่อเนื่อง)
-      const toks = String(r.reason || '').split(/(\n|\s+)/); let lo = 0, hi = toks.length, best = 0;
-      while (lo <= hi) { const m = (lo + hi) >> 1; const part = toks.slice(0, m).join('').trim(); if (fits([...cur, Object.assign({}, r, { reason: part })])) { best = m; lo = m + 1; } else hi = m - 1; }
-      if (best === 0) { if (cur.length) { pages.push(cur); cur = []; queue.unshift(r); continue; } best = Math.max(1, Math.floor(toks.length / 2)); }
-      cur.push(Object.assign({}, r, { reason: toks.slice(0, best).join('').trim() })); pages.push(cur); cur = [];
-      const rest = toks.slice(best).join('').trim(); if (rest) queue.unshift(Object.assign({}, r, { reason: rest, cont: true }));
-    }
-    if (cur.length) pages.push(cur);
+    // 1 ประเด็น = 1 หน้า (ไม่เกิน 3 หน้า) — ข้อความยาวให้ย่อขนาดตัวอักษรจนพอดีหน้า
+    const pages = rows.map(r => [r]);
     return pages.map(pg => ({ rows: pg, L: layoutTable(pg.map(r => ({ cells: cellsOf(r) })), cw, W, H, max, min) }));
   }
   // แบ่งข้อมูลเป็นหลายสไลด์ตามความสูงที่ประมาณได้
