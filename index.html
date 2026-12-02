@@ -754,7 +754,7 @@ const IS_DEMO = SID === DEMO_SID;
 function mpvToggle(on) {
   on = on == null ? !document.body.classList.contains('mpv') : on; document.body.classList.toggle('mpv', on); localStorage.setItem('de_mpv', on ? '1' : '0');
   let p = document.getElementById('mpvPanel');
-  if (on && !p) { p = document.createElement('div'); p.id = 'mpvPanel'; p.innerHTML = `<div class="mpvh"><b>📱 มุมมองมือถือ (ผู้เข้าร่วม)</b><button onclick="document.getElementById('mpvFrame').src=document.getElementById('mpvFrame').src" title="โหลดใหม่">⟳</button><button onclick="mpvToggle(false)" title="ปิด">✕</button></div><div class="mpvphone"><div class="mpvnotch"></div><iframe id="mpvFrame" src="${location.pathname}?s=${DEMO_SID}&join=1&preview=1"></iframe></div><div class="mpvtip">แสดง Step ที่กด “ส่งโจทย์ขึ้นมือถือ” ไว้ · ลองพิมพ์/แปะโพสต์อิทได้จริงในโหมดซ้อม</div>`; document.body.appendChild(p); }
+  if (on && !p) { p = document.createElement('div'); p.id = 'mpvPanel'; p.innerHTML = `<div class="mpvh"><b>📱 มุมมองมือถือ (ผู้เข้าร่วม)</b><button onclick="const f=document.getElementById('mpvFrame');f.src=f.src.replace(/&t=\d+/,'')+'&t='+Date.now()" title="โหลดใหม่">⟳</button><button onclick="mpvToggle(false)" title="ปิด">✕</button></div><div class="mpvphone"><div class="mpvnotch"></div><iframe id="mpvFrame" src="${location.pathname}?s=${DEMO_SID}&join=1&preview=1&t=${Date.now()}"></iframe></div><div class="mpvtip">แสดง Step ที่กด “ส่งโจทย์ขึ้นมือถือ” ไว้ · ลองพิมพ์/แปะโพสต์อิทได้จริงในโหมดซ้อม</div>`; document.body.appendChild(p); }
   if (!on && p) p.remove();
   const b = document.getElementById('mpvBtn'); if (b) b.classList.toggle('act', on);
 }
