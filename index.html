@@ -16,7 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="pptx-fill.js?v=41"></script>
-<script src="demo.js?v=47"></script>
+<script src="demo.js?v=56"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
 --g1:#fde68a;--g2:#bfdbfe;--g3:#bbf7d0;--g4:#fbcfe8;--g5:#ddd6fe;--g6:#fed7aa;--g0:#e5e7eb;--r:14px}
@@ -415,6 +415,19 @@ body.present .owntag{font-size:.65em}
 .cmtzoom{position:fixed;inset:0;z-index:170;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:18px}.cmtbig{background:var(--pc);border-radius:6px;padding:20px 18px;width:min(520px,100%);max-height:85vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:spop .15s}.cmtbig .cmtc{font-size:13px}.cmtbt{font-size:20px;line-height:1.6;word-break:break-word}.cmtbig .cmtw{font-size:13px;margin-top:10px}
 .s4km{display:flex;gap:6px;margin:8px 0}.s4km button{flex:1;font-size:13px;padding:7px 6px;border-radius:10px;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.15)}.s4km button.act{background:#0f766e;color:#fff;border-color:#0f766e}
 .s4y1{margin:4px 0 8px;padding-left:22px;font-size:14px;line-height:1.5;background:rgba(255,255,255,.55);border-radius:8px;padding:8px 8px 8px 26px}.s4none{display:block;width:100%;margin-top:8px;font-size:13px;padding:7px;border-radius:10px;background:transparent;border:1px dashed rgba(0,0,0,.3);color:#475569}
+.pjsec+.pjsec{margin-top:6px;padding-top:6px;border-top:1px dashed #e2e8f0}.pjsh{font-size:11.5px;font-weight:600;color:#475569;margin-bottom:2px}
+.pjoc{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin-bottom:3px;color:#64748b}.pjoc.on{color:#6d28d9;font-weight:600}.pjoc input{width:16px!important;height:16px;margin:0;accent-color:#7c3aed}.pjoc em{font-style:normal;font-size:11px;background:#f59e0b;color:#fff;border-radius:999px;padding:0 5px}
+.pjck{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:10px}.pjckh{font-family:'Kanit';font-weight:500;margin-bottom:6px}.pjckr+.pjckr{margin-top:6px}.pjcki{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.pjk{font-size:13px;border-radius:8px;padding:3px 9px;border:1px solid}.pjk.ok{background:#f0fdf4;border-color:#bbf7d0}.pjk.multi{background:#fffbeb;border-color:#fcd34d}.pjk.none{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.pjk i{color:#64748b;font-style:normal}.pjk em{font-style:normal;color:#b45309;font-weight:600}
+.kafab{position:fixed;right:22px;bottom:22px;z-index:45;border-radius:999px;padding:12px 18px;font-size:15px;background:#7c3aed;color:#fff;border:0;box-shadow:0 10px 26px rgba(124,58,237,.4)}.kafab:hover{background:#6d28d9}body.present .kafab{display:none}
+.kapop{width:min(760px,calc(100vw - 40px))}.ka td{font-size:13.5px;vertical-align:top}.ka .kak{background:#faf5ff}
+#mpvBtn{position:fixed;left:22px;bottom:22px;z-index:46;border-radius:999px;padding:12px 18px;font-size:15px;background:#0f172a;color:#fff;border:0;box-shadow:0 10px 26px rgba(15,23,42,.35)}#mpvBtn.act{background:#e11d48}
+body.mpv{padding-right:430px}body.mpv .kafab{right:452px}body.mpv .savebar{left:calc(50% - 215px)}
+#mpvPanel{position:fixed;top:0;right:0;bottom:0;width:420px;z-index:60;background:linear-gradient(160deg,#1e293b,#0f172a);display:flex;flex-direction:column;align-items:center;padding:10px 0;box-shadow:-10px 0 30px rgba(0,0,0,.25);animation:mpvin .25s ease-out}@keyframes mpvin{from{transform:translateX(100%)}}
+.mpvh{display:flex;align-items:center;gap:6px;width:100%;padding:0 12px 8px;color:#fff}.mpvh b{flex:1;font-family:'Kanit';font-weight:500}.mpvh button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;width:32px;height:32px;padding:0}
+.mpvphone{position:relative;width:390px;flex:1;max-height:844px;border:10px solid #000;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #334155}.mpvphone iframe{width:100%;height:100%;border:0;display:block}.mpvnotch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:22px;background:#000;border-radius:0 0 14px 14px;z-index:2}
+.mpvtip{color:#94a3b8;font-size:12px;padding:8px 14px 0;text-align:center}body.present #mpvBtn,body.present #mpvPanel{display:none}body.present.mpv{padding-right:0}
+@media (max-width:1100px){#mpvPanel{width:100%}body.mpv{padding-right:0}}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -701,6 +714,18 @@ function bMsg(t, s) { const a = document.getElementById('bovT'); if (a) a.textCo
 function bClose() { const d = document.getElementById('bovl'); if (d) d.remove(); }
 const REAL_SID = 'kdt2569', DEMO_SID = 'kdt2569-demo';
 const IS_DEMO = SID === DEMO_SID;
+// ---- โหมดซ้อม: ปุ่มลอย "ดูมุมมือถือ" (แบ่งจอแสดงหน้าผู้ใช้มือถือ) ----
+function mpvToggle(on) {
+  on = on == null ? !document.body.classList.contains('mpv') : on; document.body.classList.toggle('mpv', on); localStorage.setItem('de_mpv', on ? '1' : '0');
+  let p = document.getElementById('mpvPanel');
+  if (on && !p) { p = document.createElement('div'); p.id = 'mpvPanel'; p.innerHTML = `<div class="mpvh"><b>📱 มุมมองมือถือ (ผู้เข้าร่วม)</b><button onclick="document.getElementById('mpvFrame').src=document.getElementById('mpvFrame').src" title="โหลดใหม่">⟳</button><button onclick="mpvToggle(false)" title="ปิด">✕</button></div><div class="mpvphone"><div class="mpvnotch"></div><iframe id="mpvFrame" src="${location.pathname}?s=${DEMO_SID}&join=1&preview=1"></iframe></div><div class="mpvtip">แสดง Step ที่กด “ส่งโจทย์ขึ้นมือถือ” ไว้ · ลองพิมพ์/แปะโพสต์อิทได้จริงในโหมดซ้อม</div>`; document.body.appendChild(p); }
+  if (!on && p) p.remove();
+  const b = document.getElementById('mpvBtn'); if (b) b.classList.toggle('act', on);
+}
+if (IS_DEMO && !new URLSearchParams(location.search).get('join')) addEventListener('DOMContentLoaded', () => {
+  const b = document.createElement('button'); b.id = 'mpvBtn'; b.className = 'noprint'; b.innerHTML = '📱 ดูมุมมือถือ'; b.onclick = () => mpvToggle(); document.body.appendChild(b);
+  if (localStorage.getItem('de_mpv') === '1') mpvToggle(true);
+});
 
 /* ================= นิยามขั้นตอน ================= */
 const C = (k, label, color, extra) => Object.assign({ k, label, color }, extra || {});
@@ -946,7 +971,7 @@ const SCHEMA = {
   plan_y2: '{"items":[{"redzone":"...","kpis":["..."],"activities":[{"text":"...","existing":true,"kpi":["KPI 1.1.1"],"project":"P3 หรือ \"\" ถ้าไม่มีโครงการรองรับ"}],"quality":["กิจกรรม...: ระดับ 3 ..."],"measure":["..."],"tools":[{"kpi":"KPI 1.1.1","tool":"ชื่อเครื่องมือวัด","method":"ใครวัด วัดอย่างไร ความถี่ วิธีคิดเทียบเป้า"}]}]}',
   roles_y2: '{"items":[{"redzone":"...","teacher_ability":["..."],"teacher_gap":["..."],"admin":["..."],"parent":["..."]}],"summary":{"teacher":["..."],"admin":["..."],"parent":["..."]}}',
   timeline_y2: '{"rows":[{"redzone":"...","activity":"...","months":[11,12,1]}]}  (เดือนใช้เลข 11=พ.ย. 12=ธ.ค. 1=ม.ค. … 7=ก.ค.)',
-  alignment: '{"rows":[{"score":3,"reason":"..."},{"score":2,"reason":"..."},{"score":2,"reason":"..."}],"projects":[{"redzone":"ชื่อ Red Zone ปี 2570 (ตรงตัว)","code":"P3","project":"ชื่อโครงการ (ตรงตามแผน)","owner":"ผู้รับผิดชอบ","percent":85,"issue":"ประเด็นที่เกี่ยวข้อง: KPI/กิจกรรม DE ที่โครงการนี้ตอบ","next":"สิ่งที่ต้องดำเนินการต่อไป","note":"หมายเหตุ","match":"ตรง|ใกล้เคียง"}],"tools":[{"redzone":"...","kpi":"KPI 1.1.1 ... (ตรงตัว)","tool":"ชื่อเครื่องมือวัด","method":"วิธีการวัด","project":"ชื่อโครงการ","owner":"ผู้รับผิดชอบ"}]}',
+  alignment: '{"rows":[{"score":3,"reason":"..."},{"score":2,"reason":"..."},{"score":2,"reason":"..."}],"projects":[{"redzone":"ชื่อ Red Zone ปี 2570 (ตรงตัว)","code":"P3","project":"ชื่อโครงการ (ตรงตามแผน)","owner":"ผู้รับผิดชอบ","percent":85,"kpi_rel":"KPI ที่เกี่ยวข้อง (เลข KPI + ข้อความสั้น แยกบรรทัด)","act_rel":"กิจกรรม DE ที่เกี่ยวข้อง (รหัส A… + ชื่อกิจกรรม แยกบรรทัด)","kpis":["1.1.1"],"next":"สิ่งที่ต้องดำเนินการต่อไป","note":"หมายเหตุ","match":"ตรง|ใกล้เคียง"}],"tools":[{"redzone":"...","kpi":"KPI 1.1.1 ... (ตรงตัว)","tool":"ชื่อเครื่องมือวัด","method":"วิธีการวัด","multi":false,"project":"ชื่อโครงการ","owner":"ผู้รับผิดชอบ"}]}',
   reflection: '{"learned":["..."],"apply":["..."]}'
 };
 // Master Prompt ใช้เฉพาะขั้นที่ต้องคิดเรียบเรียงจริง
@@ -1021,9 +1046,10 @@ const MP = {
 - percent = ร้อยละความสอดคล้อง (0–100) ของโครงการกับ Red Zone นั้น พิจารณาจาก วัตถุประสงค์/เป้าหมาย/กิจกรรม/การติดตามประเมินผล (ข้อ 12) ว่าตอบ KPI และกิจกรรม DE ได้มากเพียงใด (เช่น ≥ 80 ตรงโดยตรง · 50–79 ตอบได้บางส่วน · < 50 ต้องปรับมาก)
 - เลือกโครงการที่วัตถุประสงค์/เป้าหมาย/กิจกรรมตอบ KPI หรือกิจกรรม DE ของ Red Zone นั้น ใส่ match = "ตรง"
 - ถ้าไม่มีโครงการที่ตรงเป๊ะ ให้เลือกโครงการที่ใกล้เคียงที่สุดที่ประยุกต์ได้ ใส่ match = "ใกล้เคียง" และเขียนใน note ให้ชัดว่า "ใกล้เคียง — ต้องปรับ/เพิ่ม … ในโครงการนี้" ห้ามแต่งโครงการที่ไม่มีในแผน
-- issue = KPI หรือกิจกรรม DE ที่โครงการนี้ตอบ (อ้างเลข KPI) · next = สิ่งที่ต้องดำเนินการต่อไป เช่น เพิ่มกิจกรรม/ตัวชี้วัด/งบในโครงการ ปรับข้อ 12 ให้วัด KPI ได้ · owner คัดลอกจากแผน (ถ้าไม่มีให้ใส่ "ไม่ระบุในแผน")
+- kpi_rel = KPI ที่โครงการนี้ตอบ (เลข KPI + ข้อความสั้น) · act_rel = กิจกรรม DE ที่โครงการนี้รองรับ (รหัส A… ตามรายการกิจกรรม) · kpis = เลข KPI 3 หลักที่โครงการนี้ "รับผิดชอบ" วัด/ผลักดัน (เช่น ["1.1.1"]) — KPI หนึ่งข้อมีผู้รับผิดชอบได้มากกว่า 1 โครงการ · next = สิ่งที่ต้องดำเนินการต่อไป เช่น เพิ่มกิจกรรม/ตัวชี้วัด/งบในโครงการ ปรับข้อ 12 ให้วัด KPI ได้ · owner คัดลอกจากแผน (ถ้าไม่มีให้ใส่ "ไม่ระบุในแผน")
 - ใช้ชื่อ Red Zone และชื่อโครงการตรงตัวตามไฟล์ ใส่รหัสโครงการใน code
-งาน C — เครื่องมือวัด KPI (tools): ทุก KPI 3 หลักของนักเรียน 1 แถว — method = วิธีการวัด (ใครวัด วัดอย่างไร ความถี่/ช่วงเวลา และวิธีคิดค่าเทียบเป้าหมาย KPI) — tool ใช้เครื่องมือวัดที่ทีมเสนอในชีต 3 ก่อน ถ้าไม่มีหรือไม่ตรงให้เสนอใหม่ (ต่อท้าย "(ข้อเสนอ AI)") และผูกกับโครงการ/ผู้รับผิดชอบจากงาน B ถ้าข้อ 12 การติดตามประเมินผลของโครงการมีเครื่องมือที่ใช้ร่วมกันได้ ให้ใช้ชื่อนั้น
+งาน C — เครื่องมือวัด KPI (tools): ถ้า KPI ใดมีมากกว่า 1 โครงการรับผิดชอบ (ดู kpis ในงาน B หรือหัวข้อ "ผู้รับผิดชอบ KPI ที่ยืนยันแล้ว") ให้ออกแบบเป็น **เครื่องมือสรุปข้อมูลจากหลายแหล่ง**: ใส่ multi=true, tool = ชื่อแบบสรุปรวม (เช่น "แบบสรุปรวมผล KPI 1.1.1 จากโครงการ A/B"), method ระบุ (1) ข้อมูลที่แต่ละโครงการต้องส่ง และใครส่ง (2) วิธีรวม/ตัดซ้ำรายบุคคล ฐานจำนวนนักเรียน และสูตรคิดร้อยละ (3) ผู้รวบรวม และรอบการส่ง · project = ทุกโครงการคั่นด้วย \n · owner = ผู้รวบรวมหลัก
+ทุก KPI 3 หลักของนักเรียน 1 แถว — method = วิธีการวัด (ใครวัด วัดอย่างไร ความถี่/ช่วงเวลา และวิธีคิดค่าเทียบเป้าหมาย KPI) — tool ใช้เครื่องมือวัดที่ทีมเสนอในชีต 3 ก่อน ถ้าไม่มีหรือไม่ตรงให้เสนอใหม่ (ต่อท้าย "(ข้อเสนอ AI)") และผูกกับโครงการ/ผู้รับผิดชอบจากงาน B ถ้าข้อ 12 การติดตามประเมินผลของโครงการมีเครื่องมือที่ใช้ร่วมกันได้ ให้ใช้ชื่อนั้น
 ในส่วนสรุป: บอกโครงการที่ "ใกล้เคียง" ต้องปรับอะไร และ KPI ใดยังไม่มีโครงการรองรับ` },
   s5: { title: 'ออกแบบแผนกิจกรรมและเครื่องมือวัด', why: 'ต้องจับคู่กิจกรรมกับ KPI วิเคราะห์คุณภาพกิจกรรมเดิม และหาเครื่องมือวัดที่ใช้ได้จริง',
     task: `การเชื่อมโยงไป Step 9.1–9.2 (สำคัญ):
@@ -1066,6 +1092,7 @@ function ctxBlock(sid) {
   if (sid === 's5') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (ใช้ใส่ project ของกิจกรรม — รายละเอียดเต็มในไฟล์โครงการ.xlsx)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · วิธีดำเนินการ: ${String(p.method || p.objective || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 220)} · ข้อ 12: ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 140)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการ — ใส่ project เป็น "")'); }
   if (sid === 's4') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (รายละเอียดเต็มในไฟล์โครงการ.xlsx ที่แนบ)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · เป้าหมาย: ${String(p.target || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 260)} · ติดตามประเมินผล (ข้อ 12): ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการในระบบ — ข้ามขั้นที่ 3.2 ได้)'); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
+  if (sid === 's9' && L(R('projects_y2').items).length) { const m = kpiOwners(); out.push('\n## ผู้รับผิดชอบ KPI ที่ยืนยันแล้ว (จาก Step 9.1 — ใช้ข้อมูลนี้ใน งาน B/C แทนการเลือกเอง)', Object.keys(m).sort().map(c => `- KPI ${c}: ${m[c].map(r => `${r.project} (${r.owner || '-'})`).join(' + ')}${m[c].length > 1 ? ' → ต้องใช้เครื่องมือสรุปข้อมูลจากหลายแหล่ง' : ''}`).join('\n') || '-'); }
   if (sid === 's9') { const ap = R('aplan_' + FY); out.push('\n## วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ของแผนปฏิบัติการประจำปี (ชีต 8)', planText(ap.plan) || '(ยังไม่ได้นำเข้าในระบบ — อ่านจากไฟล์แผนที่แนบ)'); if (R('vision_y2').text) out.push('\n## Vision 1 ปี ของแผน DE', DEPPTX.plain(T(R('vision_y2').text))); const ps = L(ap.projects); out.push('\n## รายชื่อโครงการในแผนปฏิบัติการ (รายละเอียดเต็มอยู่ในไฟล์แนบ ชีต 7)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || 'ไม่ระบุ'}`).join('\n') : '(ยังไม่ได้นำเข้าในระบบ — ใช้ไฟล์แผนที่แนบ)'); }
   const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s9: ['redzones_y2', 'plan_y2'] }[sid] || [];
   const got = prior.filter(k => st.results[k]);
@@ -1797,7 +1824,38 @@ async function exportPlanXlsx() {
   } catch (e) { toast(e.message); } bClose();
 }
 // ---- 9.1 ตารางโครงการ ----
-const PJ_COLS = [['redzone', 'ประเด็น Red Zone ปี ' + FY, 2.2], ['project', 'โครงการที่เกี่ยวข้อง', 2.6], ['percent', 'ความสอดคล้อง (%)', 1.1], ['owner', 'ผู้รับผิดชอบโครงการ', 1.6], ['issue', 'ประเด็นที่เกี่ยวข้อง', 2.6], ['next', 'สิ่งที่ต้องดำเนินการต่อไป', 2.6], ['note', 'หมายเหตุ', 1.8]];
+const PJ_COLS = [['redzone', 'ประเด็น Red Zone ปี ' + FY, 2.2], ['project', 'โครงการที่เกี่ยวข้อง', 2.6], ['percent', 'ความสอดคล้อง (%)', 1.1], ['owner', 'ผู้รับผิดชอบโครงการ', 1.6], ['issue', 'ประเด็นที่เกี่ยวข้อง', 2.8], ['next', 'สิ่งที่ต้องดำเนินการต่อไป', 2.6], ['note', 'หมายเหตุ', 1.8], ['own', 'รับผิดชอบ KPI', 1.2]];
+const PJ_EDIT = [['redzone', 'ประเด็น Red Zone ปี ' + FY], ['project', 'โครงการที่เกี่ยวข้อง'], ['percent', 'ความสอดคล้อง (%)'], ['owner', 'ผู้รับผิดชอบโครงการ'], ['kpi_rel', '🎯 KPI ที่เกี่ยวข้อง'], ['act_rel', '🧩 กิจกรรมที่เกี่ยวข้อง'], ['next', 'สิ่งที่ต้องดำเนินการต่อไป'], ['note', 'หมายเหตุ']];
+// แยก "ประเด็นที่เกี่ยวข้อง" เป็น KPI / กิจกรรม (รองรับข้อมูลเก่าที่มีแค่ issue)
+function pjSplit(r) {
+  if (r.kpi_rel != null || r.act_rel != null) return { k: r.kpi_rel || '', a: r.act_rel || '' };
+  const ls = String(r.issue || '').split(/\n|(?<=\))\s*·\s*/).map(x => x.trim()).filter(Boolean); const k = [], a = [];
+  ls.forEach(l => (/^A\d+\.\d+|กิจกรรม/.test(l) && !/^KPI/.test(l) ? a : k).push(l)); return { k: k.join('\n'), a: a.join('\n') };
+}
+const pjCodesIn = t => Array.from(new Set((DEPPTX.plain(T(t || '')).match(/\d+\.\d+\.\d+/g) || [])));
+function pjOwn(r) { if (Array.isArray(r.kpis)) return r.kpis; const sp = pjSplit(r); const ks = kpi3(r.redzone).map(k => kpiCode(k)); return pjCodesIn(sp.k + '\n' + sp.a).filter(c => ks.includes(c)); }
+function pjOwnToggle(i, c) { pjSave(d => { const r = d.items[i]; const o = pjOwn(r).slice(); const j = o.indexOf(c); if (j >= 0) o.splice(j, 1); else o.push(c); r.kpis = o.sort(); }); }
+// KPI → โครงการที่รับผิดชอบ (นับเฉพาะแถวที่ "ใช้")
+function kpiOwners() { const m = {}; L(R('projects_y2').items).filter(r => r.use !== false).forEach(r => pjOwn(r).forEach(c => (m[c] = m[c] || []).push(r))); return m; }
+function pjChecklist(f) {
+  const m = kpiOwners(); const rzs = L(R('redzones_y2').items).filter(r => !f || r.name === f); if (!rzs.length) return '';
+  return `<div class="pjck noprint"><div class="pjckh">✅ KPI ไหนมีโครงการรับผิดชอบแล้ว</div>${rzs.map(r => `<div class="pjckr">${f ? '' : `<b class="small">${esc(r.name)}</b>`}<div class="pjcki">${kpi3(r.name).map(k => { const c = kpiCode(k), o = m[c] || [];
+    return `<span class="pjk ${o.length ? (o.length > 1 ? 'multi' : 'ok') : 'none'}" title="${esc(DEPPTX.plain(T(k)))}">${o.length ? '✅' : '⚠️'} <b>KPI ${c}</b> ${o.length ? '→ ' + o.map(x => `${esc(x.project)}${x.owner ? ` <i>(${esc(x.owner)})</i>` : ''}`).join(', ') : 'ยังไม่มีโครงการรับผิดชอบ'}${o.length > 1 ? ` <em>· ${o.length} แหล่ง</em>` : ''}</span>`; }).join('') || '<span class="mute small">ยังไม่มี KPI 3 หลัก</span>'}</div></div>`).join('')}</div>`;
+}
+// ปุ่มลอย: ดู KPI และกิจกรรม
+function kaFab() { return `<button class="kafab noprint" onclick="kaOpen(this)">🎯 ดู KPI และกิจกรรม</button>`; }
+function kaOpen() {
+  const acts = planActs(), f = st.pjf || ''; const rzs = L(R('redzones_y2').items).filter(r => !f || r.name === f);
+  const rows = rzs.map((r, ri) => { const ks = kpi3(r.name); const ra = acts.filter(a => a.redzone === r.name); const tagged = ra.some(a => L(a.kpi).length);
+    const body = ks.map(k => { const c = kpiCode(k); const as = tagged ? ra.filter(a => L(a.kpi).map(kpiCode).includes(c)) : [];
+      return `<tr><td class="kak">${rich(k, { own: false })}</td><td>${as.map(a => `<div><b>${a.code}</b> ${esc(a.text)}</div>`).join('') || (tagged ? '<span class="cgap">⚠️ ยังไม่มีกิจกรรม</span>' : '<span class="mute small">ดูรายการกิจกรรมด้านล่าง</span>')}</td></tr>`; }).join('');
+    const un = tagged ? ra.filter(a => !L(a.kpi).length) : ra;
+    return `<tr class="crz"><td colspan="2"><span class="sw" style="background:${RZC[L(R('redzones_y2').items).indexOf(r) % RZC.length]}"></span> ${esc(r.name)}</td></tr>${body}${un.length ? `<tr><td class="kak mute">${tagged ? 'กิจกรรมที่ยังไม่ระบุ KPI' : 'กิจกรรมของ Red Zone นี้'}</td><td>${un.map(a => `<div><b>${a.code}</b> ${esc(a.text)}</div>`).join('')}</td></tr>` : ''}`; }).join('');
+  document.querySelectorAll('.srcpop').forEach(e => e.remove());
+  const p = document.createElement('div'); p.className = 'srcpop kapop'; p.innerHTML = `<button class="cmtx" onclick="this.parentNode.remove()">✕</button><h3 style="margin:0 0 8px;padding-right:30px">🎯 KPI และกิจกรรม${f ? ` · <small style="color:#B91C1C">${esc(f)}</small>` : ''}</h3>${f ? `<div class="small"><a href="#" onclick="st.pjf='';kaOpen();return false">ดูรวมทุก Red Zone</a></div>` : ''}<table class="pjtbl chain ka"><thead><tr><th style="width:42%">KPI</th><th>กิจกรรม (Step 5)</th></tr></thead><tbody>${rows || '<tr><td colspan="2" class="mute">ยังไม่มีข้อมูล</td></tr>'}</tbody></table>`;
+  document.body.appendChild(p); p.style.right = '20px'; p.style.bottom = '76px';
+  setTimeout(() => { const off = e => { if (!p.contains(e.target) && !e.target.closest('.kafab')) { p.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
+}
 function cellEd(key, i, f, v, ed) { return `<div class="${ed ? 'ed' : ''} tcell">${rich(v || '') || (ed ? '<span class="addln">＋</span>' : '')}${ed ? IACT(`${key}:items.${i}.${f}`) : ''}</div>`; }
 function pjRows(d, rz) {
   const order = L(R('redzones_y2').items).map(r => r.name);
@@ -1814,11 +1872,16 @@ function projView(d) {
   return `<div class="gf rzf noprint" style="margin-bottom:8px"><span class="small mute" style="align-self:center">📍 ดู:</span><button class="${!f ? 'act' : ''}" onclick="st.pjf='';render.force=true;render()">รวมทุก Red Zone</button>${rzs.map((r, k) => `<button class="${f === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="st.pjf=${esc(JSON.stringify(r)).replace(/"/g, '&quot;')};render.force=true;render()"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${all.filter(x => x.redzone === r).length}</span></button>`).join('')}</div>
   <div class="row noprint" style="margin:0 0 10px;gap:8px;flex-wrap:wrap"><span class="small mute grow">ใช้ ${used} จาก ${all.length} โครงการ ${ed ? '· ติ๊ก “ใช้” เพื่อเลือก · ชี้ที่ข้อความเพื่อแก้ไข' : ''}</span>
     ${ed ? `<button class="sm" onclick="pjAdd()">➕ เพิ่มโครงการ</button>` : ''}<button class="sm" onclick="exportTable('projects_y2','docx')">📄 ส่งออก .docx</button><button class="sm" onclick="exportTable('projects_y2','xlsx')">📊 ส่งออก .xlsx</button></div>
+    ${pjChecklist(f)}${kaFab()}
     <div class="pjwrap"><h3 class="pjt">ตารางความเชื่อมโยงแผน DE กับแผนปฏิบัติการ ปีงบประมาณ ${FY}${f ? `<br><small style="color:#B91C1C">Red Zone: ${esc(f)}</small>` : ''}</h3>
     <table class="pjtbl"><thead><tr>${ed ? '<th class="noprint" style="width:48px">ใช้</th>' : ''}<th style="width:46px">ลำดับ</th>${PJ_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
-    ${it.map((r, n) => { const i = r._i; return `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${n + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([fk]) => `<td>${fk === 'percent' ? pctBar(r.percent) + (ed ? `<div class="noprint"><b class="pjdel" title="แก้เปอร์เซ็นต์" onclick="itemEdit('projects_y2:items.${i}.percent')">✏️</b></div>` : '') : cellEd('projects_y2', i, fk, r[fk], ed)}${fk === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
+    ${it.map((r, n) => { const i = r._i; return `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${n + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([fk]) => `<td>${fk === 'issue' ? pjIssueCell(r, i, ed) : fk === 'own' ? pjOwnCell(r, i, ed) : fk === 'percent' ? pctBar(r.percent) + (ed ? `<div class="noprint"><b class="pjdel" title="แก้เปอร์เซ็นต์" onclick="itemEdit('projects_y2:items.${i}.percent')">✏️</b></div>` : '') : cellEd('projects_y2', i, fk, r[fk], ed)}${fk === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
     </tbody></table></div>`;
 }
+function pjIssueCell(r, i, ed) { const sp = pjSplit(r); const fk = r.kpi_rel != null || r.act_rel != null;
+  return `<div class="pjsec"><div class="pjsh">🎯 KPI ที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'kpi_rel', sp.k, ed) : cellEd('projects_y2', i, 'issue', r.issue, ed)}</div><div class="pjsec"><div class="pjsh">🧩 กิจกรรมที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'act_rel', sp.a, ed) : (sp.a ? `<div class="tcell">${rich(sp.a)}</div>` : '<span class="mute small">—</span>')}</div>`; }
+function pjOwnCell(r, i, ed) { const o = pjOwn(r); const ks = kpi3(r.redzone).map(k => kpiCode(k)); const m = kpiOwners();
+  return ks.map(c => `<label class="pjoc ${o.includes(c) ? 'on' : ''}"><input type="checkbox" ${o.includes(c) ? 'checked' : ''} ${ed ? `onchange="pjOwnToggle(${i},'${c}')"` : 'disabled'}> ${c}${o.includes(c) && (m[c] || []).length > 1 ? ' <em title="มีหลายโครงการรับผิดชอบ">×' + m[c].length + '</em>' : ''}</label>`).join('') || '<span class="mute small">—</span>'; }
 async function pjSave(fn) { const d = JSON.parse(JSON.stringify(st.results.projects_y2 || { items: [] })); d.items = L(d.items); fn(d); await saveResult('projects_y2', d); render.force = true; render(); }
 function pjUse(i, v) { pjSave(d => { d.items[i].use = v; }); }
 function pjDel(i) { modal(`<h3>🗑 ลบโครงการแถวที่ ${i + 1}?</h3><div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="danger" id="pjd">ลบ</button></div>`); $('#pjd').onclick = () => { closeModal(); pjSave(d => d.items.splice(i, 1)); }; }
@@ -1860,7 +1923,7 @@ function pjFromPlan() {
     acts.filter(a => a.redzone === r.name && a.project).forEach(a => (by[a.project] = by[a.project] || []).push(a));
     Object.entries(by).forEach(([pn, as]) => { const cov = new Set(as.flatMap(a => L(a.kpi).map(kpiCode)).filter(c => ks.includes(c)));
       const pct = ks.length ? Math.round(100 * cov.size / ks.length) : 50; const p = apByName(pn) || {};
-      out.push({ redzone: r.name, project: pn, owner: p.owner || 'ไม่ระบุในแผน', percent: pct, issue: as.map(a => `${a.code} ${a.text}${L(a.kpi).length ? ' → ' + L(a.kpi).map(kpiCode).map(c => 'KPI ' + c).join(', ') : ''}`).join('\n'), next: ks.filter(c => !cov.has(c)).length ? 'เพิ่มกิจกรรม/ตัวชี้วัดให้ครอบคลุม ' + ks.filter(c => !cov.has(c)).map(c => 'KPI ' + c).join(', ') : 'ปรับข้อ 12 ให้วัด KPI ได้ตรง', note: '', match: pct >= 80 ? 'ตรง' : 'ใกล้เคียง' }); });
+      out.push({ redzone: r.name, project: pn, owner: p.owner || 'ไม่ระบุในแผน', percent: pct, issue: '', kpi_rel: Array.from(cov).sort().map(c => DEPPTX.plain(T(kpi3(r.name).find(k => kpiCode(k) === c) || 'KPI ' + c))).join('\n'), act_rel: as.map(a => `${a.code} ${a.text}`).join('\n'), kpis: Array.from(cov).sort(), next: ks.filter(c => !cov.has(c)).length ? 'เพิ่มกิจกรรม/ตัวชี้วัดให้ครอบคลุม ' + ks.filter(c => !cov.has(c)).map(c => 'KPI ' + c).join(', ') : 'ปรับข้อ 12 ให้วัด KPI ได้ตรง', note: '', match: pct >= 80 ? 'ตรง' : 'ใกล้เคียง' }); });
   });
   return out.sort((a, b) => 0);
 }
@@ -1900,6 +1963,9 @@ function toolsCompose() {
     const ms = L((pl.find(p => p.redzone === r.name) || {}).measure).map(x => DEPPTX.plain(T(x)));
     const pj = selProjects(r.name); const pt = L((pl.find(p => p.redzone === r.name) || {}).tools); const acts = planActs().filter(a => a.redzone === r.name);
     L(r.kpis).filter(k => /KPI\s*\d+\.\d+\.\d+/.test(k) || !/^KPI/.test(k)).forEach((k, j) => { const c = kpiCode(k), t = pt.find(x => kpiCode(x.kpi) === c) || {}; const ap = Array.from(new Set(acts.filter(a => a.project && L(a.kpi).map(kpiCode).includes(c)).map(a => a.project)));
+      const own = kpiOwners()[c] || [];
+      if (own.length > 1) return out.push({ redzone: r.name, kpi: T(k), tool: `แบบสรุปรวมผล KPI ${c} จาก ${own.length} โครงการ` + (t.tool ? ` (เครื่องมือย่อย: ${t.tool})` : ''), method: `รวมข้อมูลจาก ${own.map(x => x.project).join(' / ')} · ตัดรายชื่อซ้ำรายบุคคล · คิดร้อยละจากฐานนักเรียนทั้งหมด · ผู้รวบรวม: ${own[0].owner || '-'}` + (t.method ? `\n${t.method}` : ''), project: own.map(x => x.project).join('\n'), owner: uniqBy(own.map(x => x.owner || ''), x => x).join('\n'), multi: true });
+      if (own.length === 1) return out.push({ redzone: r.name, kpi: T(k), tool: t.tool || ms[j] || ms[0] || '', method: t.method || '', project: own[0].project, owner: own[0].owner || '' });
       if (ap.length) return out.push({ redzone: r.name, kpi: T(k), tool: t.tool || ms[j] || ms[0] || '', method: t.method || '', project: ap.join('\n'), owner: uniqBy(ap.map(n => (apByName(n) || {}).owner || ''), x => x).join('\n') });
       out.push({ redzone: r.name, kpi: T(k), tool: t.tool || ms[j] || ms[0] || '', method: t.method || '', project: pj.map(p => p.project).filter(Boolean).join('\n'), owner: uniqBy(pj.map(p => p.owner).filter(Boolean), x => x).join(', ') }); });
   });
@@ -1912,7 +1978,7 @@ function toolView(d, saved) {
     ${canEdit() && !saved ? `<button class="sm" onclick="saveResult('tools_y2', JSON.parse(JSON.stringify(compose('s9b'))))">💾 บันทึกร่างนี้</button>` : ''}
     <button class="sm vlbtn" onclick="toolPrompt()">🤖 Master Prompt สร้างเครื่องมือ (.docx)</button><button class="sm" onclick="exportTable('tools_y2','docx')">📄 ส่งออก .docx</button><button class="sm" onclick="exportTable('tools_y2','xlsx')">📊 ส่งออก .xlsx</button></div>
     <div class="pjwrap"><h3 class="pjt">เครื่องมือสำหรับวัด KPI ปีงบประมาณ ${FY}</h3><table class="pjtbl"><thead><tr><th style="width:46px">ลำดับ</th>${TL_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
-    ${it.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td>${TL_COLS.map(([f]) => `<td>${cellEd('tools_y2', i, f, r[f], ed)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="7" class="mute" style="text-align:center">ยังไม่มี KPI — สรุป Step 4 ก่อน</td></tr>`}</tbody></table></div>`;
+    ${it.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td>${TL_COLS.map(([f]) => `<td>${cellEd('tools_y2', i, f, r[f], ed)}${f === 'tool' && (r.multi || (kpiOwners()[kpiCode(r.kpi)] || []).length > 1) ? '<span class="pjnear" style="background:#fef3c7">🔀 รวมหลายแหล่ง</span>' : ''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="7" class="mute" style="text-align:center">ยังไม่มี KPI — สรุป Step 4 ก่อน</td></tr>`}</tbody></table></div>`;
 }
 function toolRows() { return L((R('tools_y2').items ? R('tools_y2') : compose('s9b')).items); }
 const DOCX_RULES = `รูปแบบเอกสาร (บังคับ): ไฟล์ .docx ภาษาไทยแบบเอกสารวิชาการ/ราชการ
@@ -1934,13 +2000,18 @@ function toolPromptText(rows, label) {
 3) ตัวเครื่องมือตามชนิด เช่น แบบบันทึก (ตารางรายชื่อ/วันที่/ผล) แบบสังเกตพฤติกรรม (รายการพฤติกรรม + ระดับ) แบบประเมินรูบริก (เกณฑ์ 3–4 ระดับ) แบบสอบถาม (ข้อคำถาม + มาตรประมาณค่า)
 4) เกณฑ์การให้คะแนน/การแปลผล ที่เทียบกับค่าเป้าหมายของ KPI ได้โดยตรง (เช่น คิดเป็นร้อยละของนักเรียนที่ผ่านเกณฑ์)
 5) ตารางสรุปผลสำหรับรายงาน KPI และช่องลงชื่อผู้บันทึก/ผู้ตรวจสอบ
+6) **KPI ที่มีหลายโครงการรับผิดชอบ (ระบุ "แหล่งข้อมูลหลายแหล่ง" ในรายการ)** ให้สร้างเพิ่มเป็น "แบบสรุปข้อมูลจากหลายแหล่ง" ของ KPI นั้น 1 ชุด ประกอบด้วย:
+   - ตารางรับข้อมูลแยกตามแหล่ง (คอลัมน์: โครงการ/ผู้ส่ง · ช่วงเวลา · จำนวนนักเรียนที่วัด · จำนวนที่ผ่านเกณฑ์ · ไฟล์/หลักฐาน)
+   - ขั้นตอนรวมข้อมูล: ตรวจรายชื่อซ้ำรายบุคคล (นักเรียนคนเดียวกันนับครั้งเดียว) กำหนดฐานจำนวนนักเรียนทั้งหมด และสูตรคิดร้อยละรวม
+   - กรณีข้อมูลขัดกันระหว่างแหล่ง ให้ใช้เกณฑ์ใด · ผู้รวบรวมหลัก · กำหนดส่งของแต่ละแหล่ง
+   - ตารางสรุปผลรวมเทียบค่าเป้าหมาย KPI
 ใช้ภาษาไทยทางการ กระชับ ใช้งานได้จริงในโรงเรียนขนาดเล็ก
 ${label && /รวม/.test(label) ? 'รวมทุกเครื่องมือไว้ในไฟล์เดียว ขึ้นหน้าใหม่ทุกเครื่องมือ พร้อมสารบัญหน้าแรก' : 'ทำเป็นไฟล์ .docx เดียวสำหรับชุดนี้ ขึ้นหน้าใหม่ทุกเครื่องมือ'}
 
 ${DOCX_RULES}
 
 # รายการ KPI และเครื่องมือ
-${rows.map((r, i) => `${i + 1}. Red Zone: ${r.redzone}\n   KPI: ${DEPPTX.plain(r.kpi)}\n   เครื่องมือวัด: ${DEPPTX.plain(r.tool) || '(ให้เสนอเครื่องมือที่เหมาะสม)'}\n   วิธีการวัด: ${DEPPTX.plain(r.method || '') || '(ให้เสนอวิธีการวัดที่เหมาะสม)'}\n   โครงการ: ${DEPPTX.plain(r.project).replace(/\n/g, ', ') || '-'}\n   ผู้รับผิดชอบ: ${r.owner || '-'}`).join('\n')}`;
+${rows.map((r, i) => `${i + 1}. Red Zone: ${r.redzone}\n   KPI: ${DEPPTX.plain(r.kpi)}${(kpiOwners()[kpiCode(r.kpi)] || []).length > 1 ? `\n   ⚠️ แหล่งข้อมูลหลายแหล่ง: ${kpiOwners()[kpiCode(r.kpi)].map(x => `${x.project} (${x.owner || '-'})`).join(' + ')} → ต้องมีแบบสรุปข้อมูลจากหลายแหล่ง (ข้อ 6)` : ''}\n   เครื่องมือวัด: ${DEPPTX.plain(r.tool) || '(ให้เสนอเครื่องมือที่เหมาะสม)'}\n   วิธีการวัด: ${DEPPTX.plain(r.method || '') || '(ให้เสนอวิธีการวัดที่เหมาะสม)'}\n   โครงการ: ${DEPPTX.plain(r.project).replace(/\n/g, ', ') || '-'}\n   ผู้รับผิดชอบ: ${r.owner || '-'}`).join('\n')}`;
 }
 function toolPrompt(mode) {
   mode = mode || st.tpMode || 'all'; st.tpMode = mode; const rows = toolRows();
@@ -1956,7 +2027,7 @@ function copyText(t) { navigator.clipboard.writeText(t).then(() => toast('คั
 // ---- ส่งออกตาราง .docx / .xlsx ----
 async function exportTable(key, fmt) {
   const isPj = key === 'projects_y2'; const cols = isPj ? PJ_COLS : TL_COLS;
-  const rows = isPj ? pjRows(R('projects_y2'), st.pjf || '').filter(r => r.use !== false).map(r => Object.assign({}, r, { percent: r.percent ? r.percent + '%' : '' })) : toolRows();
+  const rows = isPj ? pjRows(R('projects_y2'), st.pjf || '').filter(r => r.use !== false).map(r => { const sp = pjSplit(r); return Object.assign({}, r, { percent: r.percent ? r.percent + '%' : '', issue: `KPI ที่เกี่ยวข้อง:\n${sp.k || '-'}\n\nกิจกรรมที่เกี่ยวข้อง:\n${sp.a || '-'}`, own: pjOwn(r).map(c => 'KPI ' + c).join('\n') }); }) : toolRows();
   const title = isPj ? `ตารางความเชื่อมโยงแผน DE กับแผนปฏิบัติการ ปีงบประมาณ ${FY}${st.pjf ? ' (Red Zone: ' + st.pjf + ')' : ''}` : `เครื่องมือสำหรับวัด KPI ปีงบประมาณ ${FY}`;
   const sc = settings().school || ''; const P0 = t => DEPPTX.plain(T(t || ''));
   const fname = `${title} ${sc}`.trim();
@@ -2505,7 +2576,7 @@ function editorHtml(key, d) {
     case 'roles_y2': return items(r => fld('Red Zone', `<input data-f="redzone" value="${esc(r.redzone)}">`) + `<div class="row" style="align-items:flex-start"><div class="grow">${fld('ความรู้ความสามารถของครู', ta('teacher_ability', lines(r.teacher_ability), 4))}</div><div class="grow">${fld('Gap ครู', ta('teacher_gap', lines(r.teacher_gap), 4))}</div></div><div class="row" style="align-items:flex-start"><div class="grow">${fld('ผู้บริหาร/ฝ่ายวิชาการ', ta('admin', lines(r.admin), 4))}</div><div class="grow">${fld('ผู้ปกครอง/ชุมชน', ta('parent', lines(r.parent), 4))}</div></div>`, { redzone: '', teacher_ability: [], teacher_gap: [], admin: [], parent: [] })
       + `<fieldset class="fset" data-sum="1"><legend>สรุปบทบาทรวม (สไลด์ "บทบาทครู/ผอ./ผู้ปกครอง") — เว้นว่างได้ ระบบจะรวมจากด้านบนให้</legend><div class="row" style="align-items:flex-start"><div class="grow">${fld('ครู', ta('s.teacher', lines((d.summary || {}).teacher)))}</div><div class="grow">${fld('ผอ.และฝ่ายวิชาการ', ta('s.admin', lines((d.summary || {}).admin)))}</div><div class="grow">${fld('ผู้ปกครอง', ta('s.parent', lines((d.summary || {}).parent)))}</div></div></fieldset>`;
     case 'timeline_y2': return tlEditor(d);
-    case 'projects_y2': return items(r => `<label class="row small" style="gap:6px;margin-bottom:6px"><input type="checkbox" data-f="use" style="width:auto" ${r.use === false ? '' : 'checked'}> ใช้โครงการนี้ <select data-f="match" style="width:auto;margin-left:10px">${['ตรง', 'ใกล้เคียง'].map(o => `<option ${o === (r.match || 'ตรง') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` + PJ_COLS.map(([f, l]) => fld(l, ta(f, r[f] || '', f === 'redzone' || f === 'owner' ? 1 : 2))).join(''), { redzone: '', project: '', owner: '', issue: '', next: '', note: '', match: 'ตรง', use: true });
+    case 'projects_y2': return items(r => `<label class="row small" style="gap:6px;margin-bottom:6px"><input type="checkbox" data-f="use" style="width:auto" ${r.use === false ? '' : 'checked'}> ใช้โครงการนี้ <select data-f="match" style="width:auto;margin-left:10px">${['ตรง', 'ใกล้เคียง'].map(o => `<option ${o === (r.match || 'ตรง') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>` + PJ_EDIT.map(([f, l]) => fld(l, ta(f, f === 'kpi_rel' ? pjSplit(r).k : f === 'act_rel' ? pjSplit(r).a : r[f] || '', f === 'redzone' || f === 'owner' ? 1 : 2))).join(''), { redzone: '', project: '', owner: '', issue: '', next: '', note: '', match: 'ตรง', use: true });
     case 'tools_y2': return items(r => TL_COLS.map(([f, l]) => fld(l, ta(f, r[f] || '', f === 'kpi' ? 2 : 1))).join(''), { redzone: '', kpi: '', tool: '', project: '', owner: '' });
     case 'alignment': {
       const rf = R('reflection'), its = stepItems('s9');
@@ -2523,7 +2594,7 @@ function readEditor(key, ed) {
   if (key === 'iceberg_y2') LAYERS.forEach(([k]) => d[k] = { asis: toList(get(ed, k + '.asis')), tobe: toList(get(ed, k + '.tobe')) });
   if (key === 'vision_y2') d.text = get(ed, 'text').trim();
   const fs = Array.from(ed.querySelectorAll('fieldset[data-i]'));
-  if (key === 'projects_y2') d.items = fs.map(f => ({ ...Object.fromEntries(PJ_COLS.map(([k]) => [k, get(f, k)])), match: get(f, 'match') || 'ตรง', use: !!(f.querySelector('[data-f="use"]') || {}).checked }));
+  if (key === 'projects_y2') { const old = L(d.items); d.items = fs.map((f, fi) => ({ ...(old[fi] || {}), ...Object.fromEntries(PJ_EDIT.map(([k]) => [k, get(f, k)])), issue: '', match: get(f, 'match') || 'ตรง', use: !!(f.querySelector('[data-f="use"]') || {}).checked })); }
   if (key === 'tools_y2') d.items = fs.map(f => Object.fromEntries(TL_COLS.map(([k]) => [k, get(f, k)])));
   if (key === 'redzone_review') d.items = fs.map(f => ({ redzone: get(f, 'redzone'), status: get(f, 'status'), quant: get(f, 'quant'), qual: get(f, 'qual'), gap: get(f, 'gap') }));
   if (key === 'redzones_y2') { d.items = fs.map(f => ({ name: get(f, 'name'), type: get(f, 'type'), from: get(f, 'from'), reason: get(f, 'reason'), kpis: toList(get(f, 'kpis')), note: get(f, 'note') })); d.kra_other = ['ครู', 'ผู้บริหาร', 'ผู้ปกครองและชุมชน'].map(k => ({ kra: k, kpis: toList(get(ed, 'kra.' + k)) })).filter(k => k.kpis.length); }
@@ -2652,8 +2723,8 @@ function importAI(key) {
     if (key === 'alignment') { const ap0 = L(R('aplan_' + FY).projects); L(o.rows).forEach(r => { if (r && r.reason) r.reason = String(r.reason).replace(/\(?\bP(\d{1,3})\b\)?/g, (m, n) => ap0[+n - 1] ? '“' + ap0[+n - 1].name + '”' : m); }); }
     if (key === 'alignment' && (o.projects || o.tools)) {
       const ap = L(R('aplan_' + FY).projects);
-      if (Array.isArray(o.projects)) saveResult('projects_y2', { items: o.projects.map(p => { const m = /^P(\d+)$/i.exec(String(p.code || '').trim()); const src = m ? ap[+m[1] - 1] : ap.find(x => x.name === p.project); return { redzone: p.redzone || '', project: p.project || (src || {}).name || '', owner: p.owner || (src || {}).owner || '', percent: Math.max(0, Math.min(100, Math.round(+String(p.percent ?? '').replace(/[^\d.]/g, '') || 0))), issue: p.issue || '', next: p.next || '', note: p.note || '', match: p.match || 'ตรง', code: p.code || '', use: true }; }).sort((a, b) => b.percent - a.percent).filter((p, i, arr) => arr.slice(0, i).filter(x => x.redzone === p.redzone).length < 5), _src: 'ai' });
-      if (Array.isArray(o.tools)) saveResult('tools_y2', { items: o.tools.map(t => ({ redzone: t.redzone || '', kpi: t.kpi || '', tool: t.tool || '', method: t.method || '', project: t.project || '', owner: t.owner || '' })), _src: 'ai' });
+      if (Array.isArray(o.projects)) saveResult('projects_y2', { items: o.projects.map(p => { const m = /^P(\d+)$/i.exec(String(p.code || '').trim()); const src = m ? ap[+m[1] - 1] : ap.find(x => x.name === p.project); return { redzone: p.redzone || '', project: p.project || (src || {}).name || '', owner: p.owner || (src || {}).owner || '', percent: Math.max(0, Math.min(100, Math.round(+String(p.percent ?? '').replace(/[^\d.]/g, '') || 0))), issue: p.kpi_rel || p.act_rel ? '' : p.issue || '', kpi_rel: p.kpi_rel ?? (p.issue ? undefined : ''), act_rel: p.act_rel ?? (p.issue ? undefined : ''), ...(Array.isArray(p.kpis) ? { kpis: p.kpis.map(x => (String(x).match(/\d+\.\d+\.\d+/) || [String(x)])[0]) } : {}), next: p.next || '', note: p.note || '', match: p.match || 'ตรง', code: p.code || '', use: true }; }).sort((a, b) => b.percent - a.percent).filter((p, i, arr) => arr.slice(0, i).filter(x => x.redzone === p.redzone).length < 5), _src: 'ai' });
+      if (Array.isArray(o.tools)) saveResult('tools_y2', { items: o.tools.map(t => ({ redzone: t.redzone || '', kpi: t.kpi || '', tool: t.tool || '', method: t.method || '', project: t.project || '', owner: t.owner || '', multi: !!t.multi })), _src: 'ai' });
       delete o.projects; delete o.tools; toast('นำเข้าตารางโครงการ (9.1) และเครื่องมือวัด (9.2) แล้ว');
     }
     if (o[key]) o = o[key];
