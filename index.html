@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script src="pptx-fill.js?v=57"></script>
+<script src="pptx-fill.js?v=60"></script>
 <script src="demo.js?v=58"></script>
 <style>
 :root{--bg:#f4f7f6;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#0f766e;--pri2:#14b8a6;--red:#dc2626;--amber:#f59e0b;--blue:#2563eb;--green:#16a34a;
@@ -2790,12 +2790,14 @@ function lock() { st.unlocked = false; localStorage.removeItem('de_unlock_' + SI
 function pushStep(id) { saveSettings({ current_step: id }); toast('ส่งโจทย์ Step ' + STEP[id].no + ' ขึ้นมือถือแล้ว'); }
 // เตือนข้อมูลที่ต้องมีก่อนส่งโจทย์ (กันมือถือแสดงตัวเลือกไม่ครบ)
 function pushWarn(id) {
-  const w = [];
+  const w = []; const ids = STEPS.map(x => x.id), i = ids.indexOf(id);
+  if (st.editing && editDirty()) w.push(`กำลังแก้ไขผลสรุป Step ${STEP[st.step].no} อยู่และยังไม่ได้บันทึก — กด 💾 บันทึกผลสรุป ก่อน`);
+  for (let k = i - 1; k >= 0; k--) { const p = STEP[ids[k]], key = RESULT_OF[p.id]; if (!key || p.noBoard && !boardOn(p)) continue; if (!hasData(st.results[key])) w.push(`Step ${p.no} ${p.title} ยังไม่ได้บันทึกผลสรุป — กด 💾 บันทึกผลสรุปของ Step นั้นก่อนส่งโจทย์ถัดไป`); break; }
   if (id === 's4' && !L(R('rz_ice').items).length) w.push('ยังไม่มี Red Zone ชุดที่ 2 (จากภูเขาน้ำแข็ง) — มือถือจะมีให้เลือกเฉพาะชุดจาก DE ปลายน้ำ (แท็บ 📥 ดึง Redzone)');
   if (id === 's4' && s4Cands().length < s4N()) w.push(`ตัวเลือก Red Zone มี ${s4Cands().length} ข้อ น้อยกว่าจำนวนที่ให้เลือก (${s4N()}) — ครูจะเลือกได้เท่าที่มี`);
-  if (['s5', 's6', 's7'].includes(id) && !L(R('redzones_y2').items).length) w.push('ยังไม่ได้บันทึกผลสรุป Step 4 (Red Zone ปีที่ 2) — มือถือจะแสดง Red Zone ปีที่ 1 แทน');
-  if (id === 's7' && !L(R('plan_y2').items).length) w.push('ยังไม่ได้บันทึกผลสรุป Step 5 (แผนกิจกรรม) — มือถือ Step 7 จะยังไม่มีกิจกรรมให้กำหนดเดือน');
-  return w.length ? `<div class="pushwarn">${w.map(t => `<div>⚠️ ${esc(t)}</div>`).join('')}</div>` : '';
+  if (['s5', 's6', 's7'].includes(id) && !L(R('redzones_y2').items).length && !w.some(t => t.startsWith('Step 4 '))) w.push('ยังไม่ได้บันทึกผลสรุป Step 4 (Red Zone ปีที่ 2) — มือถือจะแสดง Red Zone ปีที่ 1 แทน');
+  if (id === 's7' && !L(R('plan_y2').items).length && !w.some(t => t.startsWith('Step 5 '))) w.push('ยังไม่ได้บันทึกผลสรุป Step 5 (แผนกิจกรรม) — มือถือ Step 7 จะยังไม่มีกิจกรรมให้กำหนดเดือน');
+  return w.length ? `<div class="pushwarn"><b>ยังไม่พร้อม ${w.length} รายการ — ส่งต่อได้ แต่มือถืออาจแสดงข้อมูลไม่ครบ</b>${w.map(t => `<div>⚠️ ${esc(t)}</div>`).join('')}</div>` : '';
 }
 function askPush(id) {
   const x = STEP[id], cur = STEP[settings().current_step];

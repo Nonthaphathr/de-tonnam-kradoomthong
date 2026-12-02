@@ -383,45 +383,63 @@
     // หน้าแรก
     replacePara(await S(1), 'กลุ่ม 40', school);
 
-    // ----- 13-17 ข้อมูลปีที่ 1 -----
+    // ----- 13-17 ข้อมูลปีที่ 1 (ใช้ layout แบบสไลด์ปีที่ 2 · ตัดภาพตัวอย่างออก) -----
     const box = { x: 600000, y: 1560000, w: 10990000, h: 4950000 };
+    const dropPics = d => Array.from(d.getElementsByTagNameNS(P, 'pic')).forEach(p => { const nm = (p.getElementsByTagNameNS(P, 'cNvPr')[0] || { getAttribute: () => '' }).getAttribute('name'); const b = p.getElementsByTagNameNS(A, 'blip')[0]; const ext = p.getElementsByTagNameNS(A, 'ext')[0]; if (ext && +ext.getAttribute('cx') > 6000000) removeNode(p); });
+    // แทนสไลด์ตัวอย่าง n ด้วยสำเนาสไลด์ src (layout ปีที่ 2) แล้วเติมข้อมูลปีที่ 1
+    const swap = async (n, src, fill) => {
+      const base = pkg.order[n - 1]; const sx = ctx.ser.serializeToString(await S(src));
+      const nd = await dupSlide(ctx, pkg, pkg.order[src - 1].path, base.el, sx);
+      removeNode(base.el); await fill(pkg.docs[nd.path]);
+    };
+    const y1ice = y1.iceberg || {};
+    const retitle = (d, id, t) => { const sp = shapeById(d, id); if (!sp) return; const ts = Array.from(sp.getElementsByTagNameNS(A, 't')); if (!ts.length) return; ts[0].textContent = t; ts.slice(1).forEach(x => x.textContent = ''); };
+    // 13 ภาพเด็กที่อยากเห็น: layout ภาพเด็ก รู้ / เป็น / ทำได้
+    await swap(13, 21, d => {
+      [33, 34, 40, 41, 42, 43, 44].forEach(id => removeNode(shapeById(d, id)));
+      let K = [], At = [], Ab = [];
+      if (y1.dream && !Array.isArray(y1.dream)) { K = arr(y1.dream.knowledge); At = arr(y1.dream.attribute); Ab = arr(y1.dream.ability); }
+      else { const list = arr(y1.dream).length ? arr(y1.dream) : arr((y1ice.phenomenon || {}).tobe);
+        list.forEach(t => (/รู้|เข้าใจ|ความรู้/.test(txt(t)) ? K : /ทำ|สามารถ|ทักษะ|กล้า|แสดง|ใช้|สื่อสาร|อ่าน|เขียน/.test(txt(t)) ? Ab : At).push(t)); }
+      const two = (list, r) => { const Ls = arr(list), h = Math.ceil(Ls.length / 2); if (!Ls.length) return; if (Ls.length <= 3) return addTextBox(ctx, d, { ...r, paras: bullets(Ls), max: 16 });
+        addTextBox(ctx, d, { ...r, w: r.w / 2, paras: bullets(Ls.slice(0, h)), max: 16 }); addTextBox(ctx, d, { ...r, x: r.x + r.w / 2, w: r.w / 2, paras: bullets(Ls.slice(h)), max: 16 }); };
+      two(K, B(LAYOUT.dream.knowledge)); two(At, B(LAYOUT.dream.attribute)); two(Ab, B(LAYOUT.dream.ability));
+      retitle(d, 3, 'ทบทวนปีที่ 1 : ภาพเด็กที่อยากเห็น');
+    });
+    // 14 ภูเขาน้ำแข็ง: layout ภูเขาน้ำแข็ง (กล่องข้อความ)
+    await swap(14, 23, d => {
+      for (const [k] of LAYERS) { addBoxList(ctx, d, B(LAYOUT.iceberg.left[k]), (y1ice[k] || {}).asis, { line: 'FCA5A5', color: ZCOL[k] }); addBoxList(ctx, d, B(LAYOUT.iceberg.right[k]), (y1ice[k] || {}).tobe, { color: ZCOL[k] }); }
+      retitle(d, 24, 'ทบทวนปีที่ 1 : การวิเคราะห์ภูเขาน้ำแข็ง');
+    });
+    // 15 Red Zone: ผัง สำคัญ × เร่งด่วน (Red Zone ปีที่ 1 อยู่กรอบขวาบน)
     {
-      const d = await S(13); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
-      const list = arr(y1.dream).length ? arr(y1.dream) : arr(y1.iceberg && y1.iceberg.phenomenon && y1.iceberg.phenomenon.tobe);
-      const half = Math.ceil(list.length / 2);
-      addTextBox(ctx, d, { ...box, w: box.w / 2 - 60000, paras: bullets(list.slice(0, half)), max: 20, fill: 'FFF8E1', line: 'F59E0B' });
-      if (list.length > 1) addTextBox(ctx, d, { ...box, x: box.x + box.w / 2 + 60000, w: box.w / 2 - 60000, paras: bullets(list.slice(half)), max: 20, fill: 'FFF8E1', line: 'F59E0B' });
-    }
-    {
-      const d = await S(14); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
-      const ib = y1.iceberg || {};
-      addTable(ctx, d, { ...box, colW: [2, 5, 5], header: ['ระดับ', 'สิ่งที่เป็นอยู่', 'สิ่งที่อยากให้เกิด'],
-        body: LAYERS.map(([k, l]) => [[{ text: l, b: true }], bullets((ib[k] || {}).asis), bullets((ib[k] || {}).tobe)]), max: 13 });
-    }
-    {
-      const d = await S(15); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
+      const d = await S(15); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1'); dropPics(d);
       const rz = arr(y1.redzones), rv = arr(y1.redzones_revised);
-      const n = Math.max(rz.length, rv.length);
-      const body = [];
-      for (let i = 0; i < n; i++) {
-        const a = rz[i] || {}, b = rv[i] || {};
-        body.push([[head(`${i + 1}. ${a.name || ''}`)], bullets(a.kpis, { bullet: false }), [head(b.name || '', { color: '1D4ED8' })], bullets(b.kpis, { bullet: false })]);
-      }
-      addTable(ctx, d, { ...box, colW: [2.2, 4, 2.2, 4], header: ['Red Zone (ต้นน้ำปีที่ 1)', 'KPI', 'Red Zone ที่ปรับ (DE ปลายน้ำ)', 'KPI ที่ปรับ'], body, max: 12 });
+      const X0 = 4950000, Y0 = 1950000, W = 6700000, H = 4350000, mx = X0 + W * 0.5, my = Y0 + H * 0.5;
+      const ln = (x1, y1_, x2, y2, w = 25400, head) => { const id = nextId(d); append(ctx, d, spTree(d), `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="Axis ${id}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${y2 < y1_ ? ' flipV="1"' : ''}><a:off x="${Math.min(x1, x2)}" y="${Math.min(y1_, y2)}"/><a:ext cx="${Math.abs(x2 - x1)}" cy="${Math.abs(y2 - y1_)}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${w}"><a:solidFill><a:srgbClr val="111827"/></a:solidFill>${head ? '<a:tailEnd type="triangle"/>' : ''}</a:ln></p:spPr></p:cxnSp>`); };
+      ln(X0, Y0 + H, X0, Y0, 28575, true); ln(X0, Y0 + H, X0 + W, Y0 + H, 28575, true); ln(mx, Y0 + 150000, mx, Y0 + H - 100000); ln(X0 + 100000, my, X0 + W - 100000, my);
+      const lab = (x, y, w, t, o = {}) => addTextBox(ctx, d, { x, y, w, h: 300000, paras: [{ text: t, b: !!o.b, color: o.color || '7C3AED', align: o.align || 'l' }], sz: o.sz || 11 });
+      lab(X0 - 1000000, Y0 - 120000, 980000, "สำคัญมาก", { align: "r" }); lab(X0 - 1000000, Y0 + H - 280000, 980000, "สำคัญน้อย", { align: "r" });
+      lab(X0, Y0 + H + 20000, 1600000, 'เร่งด่วนน้อย'); lab(X0 + W - 1600000, Y0 + H + 20000, 1600000, 'เร่งด่วนมาก', { align: 'r' });
+      const items = (rz.length ? rz : rv).map((r, i) => ({ text: `${i + 1}. ${r.name}${(rv.find(v => v.from === r.name) || {}).name && (rv.find(v => v.from === r.name) || {}).name !== r.name ? ' → ' + (rv.find(v => v.from === r.name) || {}).name : ''}`, b: true, color: '111827' }));
+      addTextBox(ctx, d, { x: mx + 120000, y: Y0 + 100000, w: W * 0.5 - 220000, h: H * 0.5 - 220000, paras: [{ text: 'สำคัญมาก · เร่งด่วนมาก', b: true, color: 'BE123C', sz: 12 }, ...items], max: 18, min: 10, fill: 'FFF1F2', line: 'E11D48' });
+      addTextBox(ctx, d, { x: 450000, y: 1950000, w: 3300000, h: 1350000, paras: [{ text: 'โจทย์ :', b: true }, { text: 'ใช้เครื่องมือวิเคราะห์ Red Zone วิเคราะห์ปรากฏการณ์ของนักเรียนที่อยากพัฒนาให้สำเร็จภายใน 1 ปี' }], max: 15, fill: 'DBEAFE', line: 'DBEAFE' });
+      addTextBox(ctx, d, { x: 450000, y: 3450000, w: 3300000, h: 2850000, paras: [{ text: '1. Quadrant ขวา-บน = สำคัญมาก-เร่งด่วนมาก', b: true, color: '7C3AED' }, { text: '2. Quadrant ซ้าย-บน = สำคัญมาก-เร่งด่วนน้อย', b: true, color: '7C3AED' }, { text: '3. Quadrant ซ้าย-ล่าง = สำคัญน้อย-เร่งด่วนน้อย', b: true, color: '7C3AED' }, { text: '4. Quadrant ขวา-ล่าง = สำคัญน้อย-เร่งด่วนมาก', b: true, color: '7C3AED' }], max: 14, fill: 'FDF4FF', line: 'FDF4FF' });
     }
+    // 16 Vision: layout Vision + ภูเขาน้ำแข็งด้านสิ่งที่อยากให้เกิด
+    await swap(16, 26, d => {
+      setShapeText(ctx, d, shapeById(d, 14), [{ text: 'Vision ปีที่ 1', b: true, align: 'ctr', sz: 22, color: '1F2937' }, { text: `(ปรับปรุงหลัง DE ปลายน้ำ)`, b: true, align: 'ctr', sz: 16 }, { text: y1.vision_revised || y1.vision || '', who: true }], { max: 17, anchor: 't' });
+      for (const [k] of LAYERS) addBoxList(ctx, d, B(LAYOUT.vision.right[k]), (y1ice[k] || {}).tobe, { color: ZCOL[k] });
+      retitle(d, 23, 'ทบทวนปีที่ 1 : Vision และเป้าหมาย');
+    });
+    // 17 แผนกิจกรรมหลัก: ตารางแบบ Timeline (ประเด็น | กิจกรรม | ผลการดำเนินงาน)
     {
-      const d = await S(16); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
-      const paras = [head('Vision ปีที่ 1 (ปรับปรุงหลัง DE ปลายน้ำ)', { color: '7C2D12' }), { text: y1.vision_revised || y1.vision || '' }];
-      addTextBox(ctx, d, { ...box, h: 2300000, paras, max: 18, fill: 'FEF2F2', line: 'DC2626' });
-      const body = arr(y1.kra_other).map(k => [[{ text: k.kra, b: true }], bullets(k.kpis, { bullet: false })]);
-      if (body.length) addTable(ctx, d, { x: box.x, y: box.y + 2420000, w: box.w, h: box.h - 2420000, colW: [1.6, 8], header: ['KRA', 'KPI (ครู ผู้บริหาร ผู้ปกครองและชุมชน)'], body, max: 12 });
-    }
-    {
-      const d = await S(17); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1');
-      const body = arr(y1.plan).map(g => [[{ text: g.group, b: true }], bullets(g.activities)]);
-      addTable(ctx, d, { ...box, w: box.w * 0.55, colW: [1.4, 4.6], header: ['ประเด็น', 'แผนกิจกรรมหลัก ปีที่ 1'], body, max: 13 });
-      const right = [head('ทำได้ตามแผน', { color: '15803D' }), ...bullets(y1.done), head('ยังไม่ได้ทำ / ทำไม่สม่ำเสมอ', { color: 'B91C1C' }), ...bullets(y1.not_done), head('ทำเพิ่มนอกแผน', { color: '1D4ED8' }), ...bullets(y1.extra)];
-      addTextBox(ctx, d, { x: box.x + box.w * 0.57, y: box.y, w: box.w * 0.43, h: box.h, paras: right, max: 13, fill: 'F8FAFC', line: '94A3B8' });
+      const d = await S(17); replaceText(d, 'ตัวอย่าง', 'ทบทวนปีที่ 1'); dropPics(d);
+      const norm = t => txt(t).replace(/\s|\(.*?\)/g, '').slice(0, 12);
+      const st_ = a => { const n = norm(a); const hit = l => arr(l).some(x => norm(x).slice(0, 8) === n.slice(0, 8) || norm(x).includes(n.slice(0, 8)) || n.includes(norm(x).slice(0, 8))); return hit(y1.done) ? [{ text: '✓ ทำได้ตามแผน', color: '15803D', b: true }] : hit(y1.not_done) ? [{ text: '✗ ยังไม่ได้ทำ/ไม่สม่ำเสมอ', color: 'B91C1C', b: true }] : [{ text: '–', color: '94A3B8' }]; };
+      const body = arr(y1.plan).map(g => ({ cells: [[{ text: g.group, b: true }], arr(g.activities).map((a, k) => ({ text: `${k + 1}. ${txt(a)}` })), arr(g.activities).map(a => st_(a)[0])], fills: ['FFFF00', 'FFFFFF', 'FFFFFF'] }));
+      if (arr(y1.extra).length) body.push({ cells: [[{ text: 'ทำเพิ่มนอกแผน', b: true }], arr(y1.extra).map((a, k) => ({ text: `${k + 1}. ${txt(a)}` })), arr(y1.extra).map(() => ({ text: '+ ทำเพิ่ม', color: '1D4ED8', b: true }))], fills: ['DBEAFE', 'FFFFFF', 'FFFFFF'] });
+      addTable(ctx, d, { x: 450000, y: 1450000, w: 11300000, h: 5100000, colW: [1.6, 7, 2.4], header: ['ประเด็น', 'กิจกรรม (แผนกิจกรรมหลัก ปีที่ 1)', 'ผลการดำเนินงาน'], body, max: 13, min: 6, hdrFill: '1F2A6B' });
     }
 
     // ----- Step 2 ภาพเด็ก -----
