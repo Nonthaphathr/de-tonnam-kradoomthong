@@ -2205,6 +2205,7 @@ function pjCards(d) {
     ${groups}${kraSec}${kaFab()}`;
 }
 function pjIssueCell(r, i, ed) { const sp = pjSplit(r); const fk = r.kpi_rel != null || r.act_rel != null;
+  if (fk && !String(sp.k).trim() && !String(sp.a).trim()) return ed ? `<div class="noprint" style="text-align:center">${cellEd('projects_y2', i, 'kpi_rel', '', ed)}</div>` : '<span class="mute small">—</span>';
   return `<div class="pjsec"><div class="pjsh">🎯 KPI ที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'kpi_rel', sp.k, ed) : cellEd('projects_y2', i, 'issue', r.issue, ed)}</div><div class="pjsec"><div class="pjsh">🧩 กิจกรรมที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'act_rel', sp.a, ed) : (sp.a ? `<div class="tcell">${rich(sp.a)}</div>` : '<span class="mute small">—</span>')}</div>`; }
 function pjOwnCell(r, i, ed) { const o = pjOwn(r); const ks = kpi3(r.redzone).map(k => kpiCode(k)); const m = kpiOwners(); const kr = kraKpis().map(x => kpiCode(x.k));
   const box = c => `<label class="pjoc ${o.includes(c) ? 'on' : ''}"><input type="checkbox" ${o.includes(c) ? 'checked' : ''} ${ed ? `onchange="pjOwnToggle(${i},'${c}')"` : 'disabled'}> ${c}${o.includes(c) && (m[c] || []).length > 1 ? ' <em>×' + m[c].length + '</em>' : ''}</label>`;
