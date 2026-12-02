@@ -787,6 +787,7 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 .icegrp{margin:12px 0;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px}.icegrp summary{cursor:pointer;font-weight:600;color:#92400e}.igi{margin:10px 0;padding-top:8px;border-top:1px dashed #fcd34d}.ign{display:inline-block;font-size:12px;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 10px;margin-right:6px}.igf{margin:4px 0 4px 18px;padding:0;font-size:13.5px;color:#475569}.igw{font-size:13.5px;color:#065f46;background:#ecfdf5;border-radius:8px;padding:4px 10px;margin-top:4px}
 .igrow{display:grid;grid-template-columns:1fr 28px 1fr;gap:8px;align-items:center;margin-top:6px}.igsrc{display:flex;flex-direction:column;gap:4px}.igc{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:4px 8px;font-size:13px;color:#475569}.igar{font-size:20px;color:#d97706;text-align:center}.igout{background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14.5px}.igkept{margin-top:10px;font-size:13px}.igkept summary{cursor:pointer;color:#64748b}
 @media(max-width:700px){.igrow{grid-template-columns:1fr}.igar{transform:rotate(90deg)}}
+.igi.stale{opacity:.55;background:#f1f5f9;border-radius:8px}.igst{color:#b45309;font-weight:600;font-size:12px}
 </style>
 </head>
 <body>
@@ -800,6 +801,7 @@ const SB_KEY = 'sb_publishable_0mExBgK_tn1gEmGdi9bvJg_Hb0bU4T3';
 const qs = new URLSearchParams(location.search);
 const SID = qs.get('s') || 'kdt2569';
 const MODE = qs.has('join') ? 'join' : 'fac';
+const RO = qs.get('ro') === '1';   // มุมมือถือตัวอย่างในโหมดจริง: ดูอย่างเดียว ไม่ส่งข้อมูลจริง
 const sb0 = supabase.createClient(SB_URL, SB_KEY);
 // แอนิเมชันโหลดทุกครั้งที่ติดต่อฐานข้อมูล
 const BUSY = { n: 0, t: null };
@@ -829,12 +831,12 @@ const IS_DEMO = SID === DEMO_SID;
 function mpvToggle(on) {
   on = on == null ? !document.body.classList.contains('mpv') : on; document.body.classList.toggle('mpv', on); localStorage.setItem('de_mpv', on ? '1' : '0');
   let p = document.getElementById('mpvPanel');
-  if (on && !p) { p = document.createElement('div'); p.id = 'mpvPanel'; p.innerHTML = `<div class="mpvh"><b>📱 มุมมองมือถือ (ผู้เข้าร่วม)</b><button onclick="const f=document.getElementById('mpvFrame');f.src=f.src.replace(/&t=\d+/,'')+'&t='+Date.now()" title="โหลดใหม่">⟳</button><button onclick="mpvToggle(false)" title="ปิด">✕</button></div><div class="mpvphone"><div class="mpvnotch"></div><iframe id="mpvFrame" src="${location.pathname}?s=${DEMO_SID}&join=1&preview=1&t=${Date.now()}"></iframe></div><div class="mpvtip">แสดง Step ที่กด “ส่งโจทย์ขึ้นมือถือ” ไว้ · ลองพิมพ์/แปะโพสต์อิทได้จริงในโหมดซ้อม</div>`; document.body.appendChild(p); }
+  if (on && !p) { p = document.createElement('div'); p.id = 'mpvPanel'; p.innerHTML = `<div class="mpvh"><b>📱 มุมมองมือถือ (ผู้เข้าร่วม)</b><button onclick="const f=document.getElementById('mpvFrame');f.src=f.src.replace(/&t=\d+/,'')+'&t='+Date.now()" title="โหลดใหม่">⟳</button><button onclick="mpvToggle(false)" title="ปิด">✕</button></div><div class="mpvphone"><div class="mpvnotch"></div><iframe id="mpvFrame" src="${location.pathname}?s=${IS_DEMO ? DEMO_SID : SID}&join=1${IS_DEMO ? '&preview=1' : '&ro=1'}&t=${Date.now()}"></iframe></div><div class="mpvtip">${IS_DEMO ? 'แสดง Step ที่กด “ส่งโจทย์ขึ้นมือถือ” ไว้ · ลองพิมพ์/แปะโพสต์อิทได้จริงในโหมดซ้อม' : 'ตัวอย่างเพื่ออธิบายผู้เข้าร่วม · ลองกรอกดูได้ แต่ไม่ส่งข้อมูลจริง'}</div>`; document.body.appendChild(p); }
   if (!on && p) p.remove();
   const b = document.getElementById('mpvBtn'); if (b) b.classList.toggle('act', on);
 }
-if (IS_DEMO && !new URLSearchParams(location.search).get('join')) addEventListener('DOMContentLoaded', () => {
-  const b = document.createElement('button'); b.id = 'mpvBtn'; b.className = 'noprint'; b.innerHTML = '📱 ดูมุมมือถือ'; b.onclick = () => mpvToggle(); document.body.appendChild(b);
+if (!new URLSearchParams(location.search).get('join')) addEventListener('DOMContentLoaded', () => {
+  const b = document.createElement('button'); b.id = 'mpvBtn'; b.className = 'noprint'; b.innerHTML = IS_DEMO ? '📱 ดูมุมมือถือ' : '📱 มุมมือถือ (ตัวอย่าง)'; b.onclick = () => mpvToggle(); document.body.appendChild(b);
   if (localStorage.getItem('de_mpv') === '1') mpvToggle(true);
 });
 
@@ -899,7 +901,7 @@ const ALIGN_ROWS = ['เป้าหมายการพัฒนานัก�
 /* ================= state ================= */
 // จำการเข้าใช้งานไว้ตลอดวัน (หมดอายุเมื่อขึ้นวันใหม่)
 function TODAY() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-function loadMe() { try { const m = JSON.parse(localStorage.getItem('de_me_' + SID) || 'null'); return m && m.day === TODAY() && (m.role || MODE !== 'join') ? m : null; } catch (e) { return null; } }
+function loadMe() { if (RO && MODE === 'join') return { g: 1, name: 'ตัวอย่าง', role: 'ครู', day: TODAY() }; try { const m = JSON.parse(localStorage.getItem('de_me_' + SID) || 'null'); return m && m.day === TODAY() && (m.role || MODE !== 'join') ? m : null; } catch (e) { return null; } }
 const st = { session: null, items: new Map(), results: {}, step: localStorage.getItem('de_step') || 's1', tab: 'board', gfilter: 'all',
   hideNames: localStorage.getItem('de_hidenames') === '1',
   unlocked: IS_DEMO || localStorage.getItem('de_unlock_' + SID) === TODAY(), live: 'wait', editing: false, draft: null,
@@ -941,7 +943,8 @@ function s4Cands() {
   const out = []; const add = (name, from, reason) => { name = String(name || '').trim(); if (name && !out.some(x => x.name === name)) out.push({ name, from, reason: reason || '' }); };
   const rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones);
   rv.forEach(r => add(r.name, 'down', r.reason || ''));
-  L(R('rz_ice').items).forEach(r => add(r.name, 'ice', r.reason));
+  const mg = (R('rz_merge') || {}).map || {};
+  L(R('rz_ice').items).forEach(r => { if (mg[r.name] && mg[r.name].into) return; add(r.name, 'ice', r.reason); });   // ที่หลอมรวมแล้วไม่ให้ลากซ้ำ
   return out;
 }
 const S4FROM = { down: ['ปลายน้ำ 68', '#2563eb'], ice: ['ภูเขาน้ำแข็ง', '#0891b2'] };
@@ -996,6 +999,7 @@ function subscribe() {
 async function reloadQuiet() { try { await loadAll(); render(); } catch (e) { } }
 window.addEventListener('online', reloadQuiet);
 async function addItem(o) {
+  if (RO) { toast('👀 นี่คือมุมมองตัวอย่าง — ไม่ส่งข้อมูลจริง'); return; }
   const row = { session_id: SID, step: o.step, cat: o.cat, group_no: +o.group_no || 0, author: o.author || '', content: o.content.trim().slice(0, 2000), meta: Object.assign(st.me && st.me.role && MODE === 'join' ? { role: st.me.role } : {}, o.meta || {}) };
   if (!row.content) return;
   const { data, error } = await sb.from('de_items').insert(row).select().single();
@@ -1003,6 +1007,7 @@ async function addItem(o) {
   st.items.set(data.id, data); render();
 }
 async function addItems(list) {
+  if (RO) { toast('👀 นี่คือมุมมองตัวอย่าง — ไม่ส่งข้อมูลจริง'); throw new Error('read-only preview'); }
   const rows = list.map(o => ({ session_id: SID, step: o.step, cat: o.cat, group_no: +o.group_no || 0, author: o.author || '', content: String(o.content).trim().slice(0, 2000), meta: Object.assign(st.me && st.me.role && MODE === 'join' ? { role: st.me.role } : {}, o.meta || {}) })).filter(r => r.content);
   if (!rows.length) return;
   const { data, error } = await sb.from('de_items').insert(rows).select();
@@ -1010,6 +1015,7 @@ async function addItems(list) {
   (data || []).forEach(d => st.items.set(d.id, d)); render();
 }
 async function patchItem(id, patch, silent) {
+  if (RO) { toast('👀 นี่คือมุมมองตัวอย่าง — ไม่แก้ข้อมูลจริง'); return; }
   const it = st.items.get(id);
   if (!silent && canEdit() && !('votes' in patch)) { const before = {}; Object.keys(patch).forEach(k => before[k] = it[k]); (st.undo = st.undo || []).push({ id, before, after: patch }); if (st.undo.length > 60) st.undo.shift(); st.redo = []; }
   Object.assign(it, patch); render();
@@ -2839,12 +2845,17 @@ function iceGroupText(d) { return L(d.grouping).map(g => [GL[g.layer] || g.layer
 function iceGroupParse(t) { return toList(t).map(l => { const p = l.split('|').map(x => x.trim()); return { layer: gKey(p[0], GL), side: gKey(p[1], GS), issue: p[2] || '', from: String(p[3] || '').split(/;|；/).map(x => x.trim()).filter(Boolean), why: p.slice(4).join(' | ') }; }).filter(g => g.issue || g.why); }
 function iceGroupHtml(d) {
   const gs = L((d || {}).grouping); if (!gs.length) return '';
-  const merged = gs.filter(g => L(g.from).length > 1 || /ไม่นำมาใช้/.test(g.issue)), kept = gs.filter(g => !merged.includes(g));
-  const card = g => `<div class="igi"><div class="ign">${esc(GL[g.layer] || g.layer)} · ${esc(GS[g.side] || g.side)}</div><div class="igrow"><div class="igsrc">${L(g.from).map(f => `<div class="igc">${esc(String(f).replace(/^\[[^\]]+\]\s*/, ''))}</div>`).join('') || '<div class="igc mute">—</div>'}</div><div class="igar">➜</div><div class="igout">${esc(DEPPTX.plain(g.issue))}</div></div>${g.why ? `<div class="igw">💡 ${esc(g.why)}</div>` : ''}</div>`;
-  return `<details class="icegrp" open><summary>🧩 AI จัดกลุ่มความเห็นอย่างไร · รวม/ปรับ ${merged.length} ประเด็น · คงไว้ตามเดิม ${kept.length} ประเด็น</summary>
-    <div class="small mute" style="margin:6px 0">อ่านจากซ้ายไป ขวา: ความเห็นเดิมของผู้เข้าร่วม ➜ ประเด็นที่สรุปลงภูเขาน้ำแข็ง พร้อมเหตุผล</div>
+  const pl = t => DEPPTX.plain(String(t || '')).replace(/\s+/g, ' ').trim();
+  const has = g => !!g.layer && !!g.side && L(((d || {})[g.layer] || {})[g.side]).some(t => pl(t) === pl(g.issue));   // ประเด็นนี้ยังอยู่ในชั้นภูเขาน้ำแข็งหรือไม่ (ตามผลสรุปปัจจุบัน)
+  const merged = gs.filter(g => L(g.from).length > 1 || /ไม่นำมาใช้/.test(g.issue));
+  const stale = merged.filter(g => !/ไม่นำมาใช้/.test(g.issue) && g.layer && g.side && !has(g));
+  const used = new Set(merged.filter(g => !stale.includes(g)).map(g => g.layer + '|' + g.side + '|' + pl(g.issue)));
+  const kept = []; LAYERS.forEach(([k]) => ['asis', 'tobe'].forEach(sd => L(((d || {})[k] || {})[sd]).forEach(t => { if (!used.has(k + '|' + sd + '|' + pl(t))) kept.push({ layer: k, side: sd, issue: t }); })));
+  const card = g => { const st0 = stale.includes(g); return `<div class="igi ${st0 ? 'stale' : ''}"><div class="ign">${esc(GL[g.layer] || g.layer)} · ${esc(GS[g.side] || g.side)}${st0 ? ' <span class="igst">⚠️ ประเด็นนี้ถูกแก้/ลบในผลสรุปแล้ว — คำอธิบายอาจไม่ตรงกับปัจจุบัน</span>' : ''}</div><div class="igrow"><div class="igsrc">${L(g.from).map(f => `<div class="igc">${esc(String(f).replace(/^\[[^\]]+\]\s*/, ''))}</div>`).join('') || '<div class="igc mute">—</div>'}</div><div class="igar">➜</div><div class="igout">${esc(pl(g.issue))}</div></div>${g.why ? `<div class="igw">💡 ${esc(g.why)}</div>` : ''}</div>`; };
+  return `<details class="icegrp" open><summary>🧩 AI จัดกลุ่มความเห็นอย่างไร · รวม/ปรับ ${merged.length - stale.length} ประเด็น · ประเด็นอื่น ${kept.length}${stale.length ? ` · ⚠️ คำอธิบายที่ไม่ตรงผลสรุป ${stale.length}` : ''}</summary>
+    <div class="small mute" style="margin:6px 0">อ่านจากซ้ายไปขวา: ความเห็นเดิมของผู้เข้าร่วม ➜ ประเด็นที่สรุปลงภูเขาน้ำแข็ง พร้อมเหตุผล · รายการนี้ตรวจกับผลสรุปปัจจุบันทุกครั้งที่แก้ไข</div>
     ${merged.map(card).join('') || '<div class="small mute">ไม่มีประเด็นที่ถูกรวม</div>'}
-    ${kept.length ? `<details class="igkept"><summary>ประเด็นที่คงไว้ตามเดิม (${kept.length})</summary>${kept.map(g => `<div class="small">• <span class="mute">${esc(GL[g.layer] || g.layer)} · ${esc(GS[g.side] || g.side)}:</span> ${esc(DEPPTX.plain(g.issue))}</div>`).join('')}</details>` : ''}</details>`;
+    ${kept.length ? `<details class="igkept"><summary>ประเด็นอื่นในผลสรุป ที่ไม่ได้ผ่านการรวม/เพิ่มหรือแก้ด้วยมือ (${kept.length})</summary>${kept.map(g => `<div class="small">• <span class="mute">${esc(GL[g.layer] || g.layer)} · ${esc(GS[g.side] || g.side)}:</span> ${esc(pl(g.issue))}</div>`).join('')}</details>` : ''}</details>`;
 }
 
 const toList = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -3553,7 +3564,7 @@ function s4Join(app, s) {
   if (!st.s4sel) { st.s4sel = mineP ? L(mineP.meta.picks).filter(n => cs.some(c => c.name === n)) : []; }
   if (!st.s4phase) st.s4phase = mineP ? 'kpi' : 'pick';
   const kmine = stepItems('s4').filter(i => i.cat === 'kpi' && (i.meta || {}).cid === CID);
-  const sig = 's4|' + st.s4phase + '|' + st.s4sel.join('¦') + '|' + cs.map(c => c.name).join('¦') + '|' + N + '|' + (mineP ? mineP.id : '');
+  const sig = 's4|' + st.s4phase + '|' + st.s4sel.join('¦') + '|' + cs.map(c => c.name).join('¦') + '|' + N + '|' + (mineP ? mineP.id : '') + '|' + kmine.map(i => i.id).join(',') + '|' + JSON.stringify(st.s4edit || {});
   const kList = n => kmine.filter(i => i.meta.rz === n).map(i => `<li>${esc(i.content)}</li>`).join('');
   if (app.dataset.jsig === sig && !render.force) { st.s4sel.forEach((n, k) => { const e = document.getElementById('s4k' + k); if (e) e.innerHTML = kList(n); }); renderDot(); return; }
   render.force = false; app.dataset.jsig = sig;
@@ -3572,6 +3583,7 @@ function s4Join(app, s) {
   } else {
     body = `<div class="s4intro"><b>ขั้นที่ 2</b> เขียน KPI ของ Red Zone ที่คุณเลือก <span class="mute">(1 บรรทัด = 1 KPI ใส่ร้อยละ/จำนวนที่นับได้)</span><button class="sm ghost" style="float:right" onclick="st.s4phase='pick';render.force=true;render()">↩ แก้การเลือก</button></div>
       ${st.s4sel.map((n, k) => { const y1k = s4Y1Kpis(n), mode = (st.s4km || {})[n] || (y1k.length ? 'y1' : 'own'); const done = kmine.filter(i => i.meta.rz === n);
+        if (done.length && !(st.s4edit || {})[n]) return `<div class="pnote sent s4pad" style="--pc:${PADS[k % PADS.length]};--ac:${col(n)}"><div class="tape"></div><div class="prz7" style="background:${col(n)}">${k + 1}. ${esc(n)}</div><div class="psent">${done.map(x => `<div class="psi">${esc(x.content)}</div>`).join('')}</div><div class="psdone">✓ ส่งขึ้นจอแล้ว ${done.length} ข้อ</div><div class="pacts"><button onclick="s4More(${k})">➕ ส่งเพิ่ม</button><button onclick="s4Back(${k})">↩ ดึงกลับมาแก้ไข</button></div></div>`;
         return `<div class="pnote s4pad" style="--pc:${PADS[k % PADS.length]};--ac:${col(n)}"><div class="tape"></div><div class="prz7" style="background:${col(n)}">${k + 1}. ${esc(n)}</div>
         ${y1k.length ? `<div class="s4km"><button class="${mode === 'y1' ? 'act' : ''}" onclick="s4Mode(${k},'y1')">📂 ใช้ตามที่ร่างไว้ใน DE ปลายน้ำ</button><button class="${mode === 'own' ? 'act' : ''}" onclick="s4Mode(${k},'own')">✏️ พิมพ์เอง</button></div>` : ''}
         ${mode === 'y1' && y1k.length ? `<ol class="s4y1">${y1k.map(t => `<li>${esc(t)}</li>`).join('')}</ol><button class="pstick" onclick="s4UseY1(${k})">📌 ใช้ KPI ชุดนี้</button>` : `<textarea data-cat="s4k${k}" oninput="(st.jdraft=st.jdraft||{})['s4k:'+st.s4sel[${k}]]=this.value" placeholder="เช่น ร้อยละ 80 ของนักเรียน…\nพิมพ์ KPI ละ 1 บรรทัด">${esc((st.jdraft || {})['s4k:' + n] || '')}</textarea>
@@ -3615,8 +3627,14 @@ async function s4Send() {
 }
 function s4Y1Kpis(n) { const rv = [...L(y1().redzones_revised), ...L(y1().redzones)]; const r = rv.find(x => x.name === n) || rv.find(x => x.from === n); return L(r && r.kpis).map(t => DEPPTX.plain(T(t))).filter(t => /KPI\s*\d+\.\d+\.\d+/.test(t) || !/^KPI/.test(t)).map(t => t.replace(/^\s*KPI\s*[\d.]+\s*/, '')); }
 function s4Mode(k, m) { const n = st.s4sel[k]; (st.s4km = st.s4km || {})[n] = m; render.force = true; render(); }
+function s4More(k) { (st.s4edit = st.s4edit || {})[st.s4sel[k]] = true; render.force = true; render(); setTimeout(() => { const t = document.querySelector(`textarea[data-cat="s4k${k}"]`); if (t) t.focus(); }, 120); }
+function s4Back(k) { const n = st.s4sel[k], xs = stepItems('s4').filter(i => i.cat === 'kpi' && (i.meta || {}).cid === CID && i.meta.rz === n); if (!xs.length) return; if (xs.length === 1) return s4Pull(xs[0].id, k);
+  modal(`<h3>↩ ดึง KPI ข้อไหนกลับมาแก้ไข</h3><div class="pjlist">${xs.map(x => `<button class="pjopt" onclick="closeModal();s4Pull('${x.id}',${k})">${esc(x.content)}</button>`).join('')}</div>`); }
+async function s4Pull(id, k) { const it = st.items.get(id); if (!it) return; const n = st.s4sel[k]; const d = (st.jdraft = st.jdraft || {}), key = 's4k:' + n;
+  if (!(it.meta || {}).none) d[key] = (d[key] ? d[key] + '\n' : '') + it.content;
+  (st.s4km = st.s4km || {})[n] = 'own'; (st.s4edit = st.s4edit || {})[n] = true; await patchItem(id, { hidden: true }); render.force = true; render(); toast('ดึงกลับมาแก้ไขแล้ว — แก้แล้วกดแปะใหม่'); }
 async function s4PostKpi(k, rows, extra) { const n = st.s4sel[k]; const meta = Object.assign({ cid: CID, rz: n }, extra || {}); if (st.jshow === false) meta.anon = true;
-  await addItems(rows.map(t => ({ step: 's4', cat: 'kpi', group_no: st.me.g, author: st.me.name, content: t, meta: Object.assign({}, meta) }))); }
+  await addItems(rows.map(t => ({ step: 's4', cat: 'kpi', group_no: st.me.g, author: st.me.name, content: t, meta: Object.assign({}, meta) }))); (st.s4edit = st.s4edit || {})[n] = false; }
 async function s4UseY1(k) { const n = st.s4sel[k]; try { await s4PostKpi(k, s4Y1Kpis(n), { fromY1: true }); toast('📌 ใช้ KPI ตามที่ร่างไว้ใน DE ปลายน้ำแล้ว'); render(); } catch (e) { } }
 async function s4NoKpi(k) { try { await s4PostKpi(k, ['— ไม่มีข้อเสนอเกี่ยวกับ KPI —'], { none: true }); toast('บันทึกแล้ว: ไม่มีข้อเสนอเกี่ยวกับ KPI'); render(); } catch (e) { } }
 async function s4SendKpi(k) {
@@ -3624,7 +3642,7 @@ async function s4SendKpi(k) {
   if (!rows.length) { ta.focus(); return toast('พิมพ์ KPI อย่างน้อย 1 ข้อ'); }
   const meta = { cid: CID, rz: n }; if (st.jshow === false) meta.anon = true;
   const note = ta.closest('.pnote'); note.classList.add('fly');
-  try { await addItems(rows.map(t => ({ step: 's4', cat: 'kpi', group_no: st.me.g, author: st.me.name, content: t, meta: Object.assign({}, meta) }))); ta.value = ''; (st.jdraft = st.jdraft || {})['s4k:' + n] = ''; toast(`📌 แปะ KPI แล้ว ${rows.length} ข้อ`); } catch (e) { }
+  try { await addItems(rows.map(t => ({ step: 's4', cat: 'kpi', group_no: st.me.g, author: st.me.name, content: t, meta: Object.assign({}, meta) }))); ta.value = ''; (st.jdraft = st.jdraft || {})['s4k:' + n] = ''; (st.s4edit = st.s4edit || {})[n] = false; toast(`📌 แปะ KPI แล้ว ${rows.length} ข้อ`); } catch (e) { }
   setTimeout(() => { note.classList.remove('fly'); render(); }, 450);
 }
 // ---------- มือถือ: ดูความเห็นข้อนี้ (โพสต์อิทปัจจุบัน กรองกลุ่มได้ แตะเพื่อขยาย) ----------
@@ -3792,6 +3810,7 @@ function presenceInit() {
 }
 function meState(typing, cat) { return { cid: CID, name: st.jshow && st.me && st.me.name ? st.me.name : '', g: st.me ? st.me.g : 0, step: st.step, cat: cat || '', typing: !!typing, at: Date.now() }; }
 function presenceTyping(cat) {
+  if (RO) return;
   if (!LIVE || !st.me) return;
   const now = Date.now();
   if (!presenceTyping.on || presenceTyping.cat !== cat || now - presenceTyping.t > 2500) { presenceTyping.t = now; presenceTyping.on = true; presenceTyping.cat = cat; LIVE.track(meState(true, cat)).catch(() => { }); }
