@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>เครื่องมือช่วยจัดทำ DE ต้นน้ำ รร.กระดุมทองวิทยา</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:image" content="logo.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta property="og:image" content="logo.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;600&family=Mali:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -434,6 +434,7 @@ body.mpv{padding-right:430px}body.mpv .kafab{right:452px}body.mpv .savebar{left:
 #pzblack{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:end center;cursor:pointer}#pzblack span{color:#333;font-size:12px;margin-bottom:12px}
 #pztimer{position:fixed;top:14px;right:18px;z-index:80;background:#0f172a;color:#fff;font-family:'Kanit';font-size:28px;padding:6px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer}#pztimer.warn{background:#d97706}#pztimer.done{background:#dc2626;animation:sbpulse 1s infinite}
 .pzcols{display:inline-flex;gap:4px;align-items:center;margin:0 2px}.pzcols i{width:16px;height:16px;border-radius:50%;cursor:pointer;border:2px solid transparent}.pzcols i.act{border-color:#fff;box-shadow:0 0 0 1px #000}
+.pushwarn{text-align:left;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px;line-height:1.5;color:#92400e}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -830,7 +831,7 @@ function rzList(kind) {
 }
 
 /* ================= Step 4: เลือก Red Zone ด้วยผัง สำคัญ × เร่งด่วน ================= */
-const s4N = () => Math.max(1, Math.min(8, +settings().s4_pick || 3));
+const s4N = () => Math.max(1, Math.min(8, +settings().s4_pick || 3, s4Cands().length || 8));
 // ตัวเลือก: (1) ร่างปรับจาก DE ปลายน้ำ (2) จากภูเขาน้ำแข็ง (ผล Master Prompt ก.)
 function s4Cands() {
   const out = []; const add = (name, from, reason) => { name = String(name || '').trim(); if (name && !out.some(x => x.name === name)) out.push({ name, from, reason: reason || '' }); };
@@ -1182,7 +1183,7 @@ function renderFac() {
   app.dataset.step = st.step; app.dataset.tab = st.tab;
   app.innerHTML = `
   <header class="top ${IS_DEMO ? 'demo' : ''}">
-    <img class="hlogo" src="logo-mark.png" alt="โลโก้ระบบช่วยทำ DE ต้นน้ำ" onclick="go('s1')"><div class="brand grow"><h1><span class="t-full">${IS_DEMO ? '🧪 โหมดซ้อม · ' : ''}เครื่องมือช่วยจัดทำ DE ต้นน้ำ</span><span class="t-short">${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ</span> <span class="small">ปีที่ 2</span></h1>
+    <img class="hlogo" src="logo-mark.png?v=2" alt="โลโก้ระบบช่วยทำ DE ต้นน้ำ" onclick="go('s1')"><div class="brand grow"><h1><span class="t-full">${IS_DEMO ? '🧪 โหมดซ้อม · ' : ''}เครื่องมือช่วยจัดทำ DE ต้นน้ำ</span><span class="t-short">${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ</span> <span class="small">ปีที่ 2</span></h1>
       <div class="sub"><span class="dot" id="live"></span> ${esc(settings().school || '')} · ${esc(settings().date || '')}</div></div>
     <div class="hacts">${headerActions().map(a => `<button class="${a.pri ? 'pri' : ''}" onclick="${a.fn}">${a.icon} ${a.label}</button>`).join('')}</div>
     <button class="menubtn" onclick="openMenu()" aria-label="เมนู">☰</button>
@@ -2787,11 +2788,20 @@ async function unlock() {
 }
 function lock() { st.unlocked = false; localStorage.removeItem('de_unlock_' + SID); render.force = true; render(); }
 function pushStep(id) { saveSettings({ current_step: id }); toast('ส่งโจทย์ Step ' + STEP[id].no + ' ขึ้นมือถือแล้ว'); }
+// เตือนข้อมูลที่ต้องมีก่อนส่งโจทย์ (กันมือถือแสดงตัวเลือกไม่ครบ)
+function pushWarn(id) {
+  const w = [];
+  if (id === 's4' && !L(R('rz_ice').items).length) w.push('ยังไม่มี Red Zone ชุดที่ 2 (จากภูเขาน้ำแข็ง) — มือถือจะมีให้เลือกเฉพาะชุดจาก DE ปลายน้ำ (แท็บ 📥 ดึง Redzone)');
+  if (id === 's4' && s4Cands().length < s4N()) w.push(`ตัวเลือก Red Zone มี ${s4Cands().length} ข้อ น้อยกว่าจำนวนที่ให้เลือก (${s4N()}) — ครูจะเลือกได้เท่าที่มี`);
+  if (['s5', 's6', 's7'].includes(id) && !L(R('redzones_y2').items).length) w.push('ยังไม่ได้บันทึกผลสรุป Step 4 (Red Zone ปีที่ 2) — มือถือจะแสดง Red Zone ปีที่ 1 แทน');
+  if (id === 's7' && !L(R('plan_y2').items).length) w.push('ยังไม่ได้บันทึกผลสรุป Step 5 (แผนกิจกรรม) — มือถือ Step 7 จะยังไม่มีกิจกรรมให้กำหนดเดือน');
+  return w.length ? `<div class="pushwarn">${w.map(t => `<div>⚠️ ${esc(t)}</div>`).join('')}</div>` : '';
+}
 function askPush(id) {
   const x = STEP[id], cur = STEP[settings().current_step];
   modal(`<div class="pushm"><div class="pmi">📲</div><h3>ส่งโจทย์ขึ้นมือถือ?</h3>
     <p>ส่ง <b>Step ${x.no} ${esc(x.title)}</b> ขึ้นมือถือผู้เข้าร่วมทุกคน</p>
-    ${cur && cur.id !== id ? `<p class="small mute">ตอนนี้มือถือแสดง Step ${cur.no} ${esc(cur.title)} อยู่ — หน้ามือถือจะเปลี่ยนเป็นโจทย์ใหม่ทันที</p>` : ''}
+    ${cur && cur.id !== id ? `<p class="small mute">ตอนนี้มือถือแสดง Step ${cur.no} ${esc(cur.title)} อยู่ — หน้ามือถือจะเปลี่ยนเป็นโจทย์ใหม่ทันที</p>` : ''}${pushWarn(id)}
     <div class="row" style="justify-content:center;gap:10px;margin-top:14px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="pushOk">📲 ยืนยันส่งโจทย์</button></div></div>`);
   $('#pushOk').onclick = () => { closeModal(); pushStep(id); };
   setTimeout(() => { const b = $('#pushOk'); if (b) b.focus(); }, 50);
@@ -2971,7 +2981,7 @@ function openExt() {
 }
 function inAppGate(app) {
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), name = inAppName();
-  app.innerHTML = `<div class="iagate"><div class="iabox"><img src="logo-192.png" alt="" class="ialogo"><h2>เปิดในเบราว์เซอร์เพื่อใช้งานได้เต็มที่</h2>
+  app.innerHTML = `<div class="iagate"><div class="iabox"><img src="logo-192.png?v=2" alt="" class="ialogo"><h2>เปิดในเบราว์เซอร์เพื่อใช้งานได้เต็มที่</h2>
     <p>ตอนนี้เปิดอยู่ในแอป <b>${esc(name)}</b> ซึ่งอาจลาก-วางการ์ด บันทึกชื่อ หรือรับข้อมูลสดไม่ครบ</p>
     <button class="pri iabig" onclick="openExt()">🌐 เปิดใน${ios ? ' Safari' : ' Chrome'}</button>
     <button class="ghost" onclick="navigator.clipboard.writeText(extUrl()).then(()=>toast('คัดลอกลิงก์แล้ว — วางในเบราว์เซอร์'),()=>prompt('คัดลอกลิงก์นี้',extUrl()))">📋 คัดลอกลิงก์</button>
@@ -2985,7 +2995,7 @@ function renderJoin() {
   const app = $('#app');
   if (!st.me) {
     app.innerHTML = `<div class="jbar"><div class="t"><b>${IS_DEMO ? '🧪 ซ้อม · ' : ''}DE ต้นน้ำ ปีที่ 2</b><small>${esc(settings().school || '')}</small></div><span class="dot" id="live"></span></div>
-      <div class="join"><div class="jwelcome"><img class="jlogo" src="logo-192.png" alt="โลโก้"><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">เขียนลงโพสต์อิท แล้วแปะขึ้นจอได้ทันที</p></div>
+      <div class="join"><div class="jwelcome"><img class="jlogo" src="logo-192.png?v=2" alt="โลโก้"><h2 class="k" style="color:var(--pri);margin:6px 0">ร่วมระดมความคิด</h2><p class="mute">เขียนลงโพสต์อิท แล้วแปะขึ้นจอได้ทันที</p></div>
       <div class="panel">${fld('ชื่อเล่น (ไม่บังคับ)', `<input id="jName" placeholder="เช่น ครูนนท์">`)}<label class="k" style="display:block;margin:12px 0 4px">เลือกกลุ่มของคุณ</label>
       <div class="jgroups">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button onclick="setMe(${g.no})"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px"></span> ${esc(g.name)}</button>`).join('')}</div></div></div>`;
     renderDot(); return;
@@ -3344,7 +3354,7 @@ async function demoReset() {
 
 /* ================= start ================= */
 (async () => {
-  $('#app').innerHTML = '<div class="boot"><img class="ic" src="logo-192.png" alt="" style="width:110px;height:110px"><div>กำลังโหลดเครื่องมือ DE ต้นน้ำ</div><div class="dots"><span></span><span></span><span></span></div><div class="skel"><i></i><i></i><i></i></div></div>';
+  $('#app').innerHTML = '<div class="boot"><img class="ic" src="logo-192.png?v=2" alt="" style="width:110px;height:110px"><div>กำลังโหลดเครื่องมือ DE ต้นน้ำ</div><div class="dots"><span></span><span></span><span></span></div><div class="skel"><i></i><i></i><i></i></div></div>';
   setTimeout(() => { const b = document.querySelector('#app .boot'); if (b && !b.querySelector('.slowmsg')) b.insertAdjacentHTML('beforeend', `<div class="slowmsg" style="margin-top:14px;font-size:14px;color:#b45309;text-align:center">⏳ เชื่อมต่อฐานข้อมูลช้ากว่าปกติ<br><button class="pri" style="margin-top:8px" onclick="location.reload()">🔄 ลองใหม่</button></div>`); }, 12000);
   try { await loadAll(); render.force = true; render(); subscribe(); presenceInit(); }
   catch (e) { $('#app').innerHTML = `<div style="padding:40px" class="k">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message || e)}<br><button onclick="location.reload()">ลองใหม่</button></div>`; }
