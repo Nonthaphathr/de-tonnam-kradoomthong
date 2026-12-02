@@ -402,6 +402,7 @@ body.present .owntag{font-size:.65em}
 .chain td{font-size:13.5px;vertical-align:top}.chain .ck{background:#faf5ff}.chain tr.crz td{background:#f1f5f9;font-family:'Kanit';font-weight:500}.chain tr.crz .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.cgap{color:#b45309;font-size:12.5px;font-weight:500}
 .iagate{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0f766e,#1e3a8a)}.iabox{background:#fff;border-radius:20px;padding:24px 20px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .ialogo{width:72px;height:72px;margin:0 auto}.iabox h2{margin:0;font-size:20px}.iabox p{margin:0;color:#475569;font-size:15px;line-height:1.5}.iabig{font-size:18px;padding:14px}.iahow{font-size:13px;background:#f1f5f9;border-radius:10px;padding:10px;line-height:1.6;color:#334155}
+.lice{position:relative}.licebg{position:absolute;inset:0;width:100%;height:100%;opacity:.16;z-index:1;pointer-events:none;mix-blend-mode:multiply}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1154,9 +1155,7 @@ function renderFac() {
     <main id="main">${stepHead(s)}
       <div class="tabs noprint">
         ${s.review ? `<button class="${st.tab === 'review' ? 'act' : ''}" onclick="setTab('review')"><span class="ti">📂</span><span>ข้อมูลปีที่ 1</span></button>` : ''}
-        ${boardOn(s) ? `<button class="${st.tab === 'board' ? 'act' : ''}" onclick="setTab('board')"><span class="ti">🗂</span><span>ระดมความคิด</span></button>` : ''}
-        ${RESULT_OF[s.id] || s.summary ? `<button class="${st.tab === 'result' ? 'act' : ''}" onclick="setTab('result')"><span class="ti">📈</span><span>สรุปผล</span></button>` : ''}
-        ${MP[s.id] ? `<button class="${st.tab === 'prompt' ? 'act' : ''}" onclick="setTab('prompt')"><span class="ti">🤖</span><span>Master Prompt</span></button>` : ''}
+        ${tabOrder(s).map(t => tabBtn(s, t)).join('')}
       </div>
       <div id="body">${tabBody(s)}</div>
     <div class="credit mcredit noprint">✨ ออกแบบและพัฒนาระบบโดย ครูนนทพัทธ์ หิรัญเรือง</div></main>
@@ -1288,7 +1287,16 @@ function stepHead(s) {
     ${canEdit() ? `<button class="sm ${settings().current_step === s.id ? 'pri' : ''}" onclick="askPush('${s.id}')">${settings().current_step === s.id ? '✅ ส่งขึ้นมือถือแล้ว' : '📲 ส่งโจทย์นี้ขึ้นมือถือ'}</button>` : ''}</div>
     <ol class="qs">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>`;
 }
+// ลำดับแท็บตามขั้นตอนการทำงานจริง
+function tabOrder(s) { return s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['board', 'result', 'prompt']; }
+function tabBtn(s, t) {
+  const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id] }[t]; if (!on) return '';
+  const [ic, lab] = { pick: ['📥', 'ดึง Redzone'], board: ['🗂', 'ระดมความคิด'], result: ['📈', 'สรุปผล'], prompt: ['🤖', 'Master Prompt'] }[t];
+  return `<button class="${st.tab === t ? 'act' : ''}" onclick="setTab('${t}')"><span class="ti">${ic}</span><span>${lab}</span></button>`;
+}
 function tabBody(s) {
+  if (st.tab === 'pick' && s.id === 's4') return s4IcePanel();
+  if (st.tab === 'pick') st.tab = 'board';
   if (st.tab === 'board' && !boardOn(s)) st.tab = s.review ? 'review' : RESULT_OF[s.id] ? 'result' : 'board';
   if (st.tab === 'review' && s.review) return reviewY1(s);
   if (st.tab === 'result') return resultView(s);
@@ -2248,8 +2256,13 @@ function visual(key, d) {
 /* ---- มุมมองแบบรายการ (อ่านง่ายบนมือถือ) ---- */
 const lst = (a, o = {}) => L(a).length ? `<ul class="ll">${(Array.isArray(a) ? a : []).map((x, idx) => (x == null || String(T(x)).trim() === '') ? '' : `<li class="${o.path && canEdit() ? 'ed' : ''}">${x && x.existing ? `<span class="hlx">${rich(x, o)}</span>` : rich(x, o)}${IACT(o.path ? o.path + '.' + idx : null)}</li>`).join('')}</ul>` : '<div class="mute small">—</div>';
 const lcard = (title, body, cls = '') => `<section class="lcard ${cls}">${title ? `<h4>${title}</h4>` : ''}${body}</section>`;
+const ICE_BG = `<svg class="licebg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="igA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient><linearGradient id="igB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfdbfe"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>
+<path d="M150 92 L182 38 L200 58 L222 22 L262 92 Z" fill="url(#igA)" stroke="#93c5fd" stroke-width="2"/><path d="M182 38 L190 70 L200 58 M222 22 L230 64" stroke="#bfdbfe" stroke-width="2" fill="none"/>
+<path d="M0 92 Q50 84 100 92 T200 92 T300 92 T400 92" stroke="#60a5fa" stroke-width="3" fill="none"/>
+<path d="M150 92 L262 92 L330 190 L360 300 L300 400 L110 410 L40 310 L70 190 Z" fill="url(#igB)"/>
+<path d="M150 92 L120 170 M262 92 L280 160 M200 92 L210 200 L180 300 M90 260 L150 330 M320 250 L260 340" stroke="#e0f2fe" stroke-width="2" opacity=".5" fill="none"/></svg>`;
 function iceList(d, onlyTobe) {
-  return `<div class="lice">${LAYERS.map(([k, l], i) => `<div class="lyr l${i + 1}"><div class="lyrh">${l}</div><div class="lyrb">${onlyTobe ? '' : `<div class="asis"><small>สิ่งที่เป็นอยู่</small>${lst((d[k] || {}).asis)}</div>`}<div class="tobe"><small>สิ่งที่อยากให้เกิด</small>${lst((d[k] || {}).tobe)}</div></div></div>`).join('')}</div>`;
+  return `<div class="lice">${ICE_BG}${LAYERS.map(([k, l], i) => `<div class="lyr l${i + 1}"><div class="lyrh">${l}</div><div class="lyrb">${onlyTobe ? '' : `<div class="asis"><small>สิ่งที่เป็นอยู่</small>${lst((d[k] || {}).asis)}</div>`}<div class="tobe"><small>สิ่งที่อยากให้เกิด</small>${lst((d[k] || {}).tobe)}</div></div></div>`).join('')}</div>`;
 }
 const stBadge = t => t ? `<span class="badge ${/ยังไม่/.test(t) ? 'st-no' : /บางส่วน/.test(t) ? 'st-part' : 'st-ok'}">${esc(t)}</span>` : '';
 const tyBadge = t => t ? `<span class="badge ${t === 'ใหม่' ? 'b-new' : t === 'ต่อยอด' ? 'b-ext' : 'b-keep'}">${esc(t)}</span>` : '';
@@ -2511,7 +2524,7 @@ function promptView(s) {
   if (s.id === 's9') return s9PromptView();
   const p = buildPrompt(s.id);
   const nP = L(R('aplan_' + FY).projects).length;
-  return (s.id === 's4' ? s4IcePanel() : '') + (s.id === 's4' || s.id === 's5' ? `<div class="attachbar ${nP ? '' : 'warn'}"><span class="grow">📎 <b>แนบไฟล์โครงการ.xlsx ไปพร้อม Prompt</b> — ให้ AI ดูเป้าหมายโครงการที่ใช้เป็น KPI ได้ (ไม่ต้องเก็บข้อมูลซ้ำ)${nP ? ` · มี ${nP} โครงการ` : ' · ยังไม่มีโครงการในระบบ (นำเข้าได้ที่ ⚙️ ตั้งค่า หรือ Step 9) — ข้ามได้'}</span>${nP ? `<button class="pri sm" onclick="exportProjXlsx()">📥 ดาวน์โหลดไฟล์โครงการ.xlsx</button>` : `<button class="sm" onclick="openSettings()">⚙️ ไปที่ตั้งค่า</button>`}</div>` : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
+  return (s.id === 's4' || s.id === 's5' ? `<div class="attachbar ${nP ? '' : 'warn'}"><span class="grow">📎 <b>แนบไฟล์โครงการ.xlsx ไปพร้อม Prompt</b> — ให้ AI ดูเป้าหมายโครงการที่ใช้เป็น KPI ได้ (ไม่ต้องเก็บข้อมูลซ้ำ)${nP ? ` · มี ${nP} โครงการ` : ' · ยังไม่มีโครงการในระบบ (นำเข้าได้ที่ ⚙️ ตั้งค่า หรือ Step 9) — ข้ามได้'}</span>${nP ? `<button class="pri sm" onclick="exportProjXlsx()">📥 ดาวน์โหลดไฟล์โครงการ.xlsx</button>` : `<button class="sm" onclick="openSettings()">⚙️ ไปที่ตั้งค่า</button>`}</div>` : '') + `<div class="panel"><h4 style="color:var(--pri)">🤖 Master Prompt: ${esc(m.title)}</h4><p class="small mute" style="margin:4px 0 8px">ใช้เมื่อ: ${esc(m.why)} · prompt รวมข้อมูลปีที่ 1 ผลขั้นก่อนหน้า และการ์ดทั้งหมดให้แล้ว</p>
     <textarea id="promptBox" class="prompt" rows="14">${esc(p)}</textarea>
     <div class="row" style="margin-top:8px"><button class="pri" onclick="copyPrompt()">📋 คัดลอก Prompt</button>
       <a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a>
@@ -2597,7 +2610,7 @@ function s4IcePanel() {
       <div class="row" style="gap:8px;margin:8px 0"><button class="pri" onclick="navigator.clipboard.writeText($('#icePrompt').value).then(()=>toast('คัดลอกแล้ว'))">📋 คัดลอก Prompt</button><a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a></div>
       <textarea id="icePrompt" class="prompt" rows="8">${esc(p)}</textarea>
       ${ed ? `<textarea id="icePaste" rows="4" placeholder="วางคำตอบจาก AI ที่นี่" style="margin-top:8px"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="pri" onclick="iceImport()">⬇️ นำเข้ารายการ Red Zone</button></div>` : ''}</details></section>
-  <div class="s9h" style="margin:4px 0 -4px"><span class="s9n">ข</span><div><h4 style="margin:0">หลังระดมความคิด: สรุป Red Zone/KPI ปีที่ 2</h4><div class="s9sub">ใช้ผลการเลือกของครู (อันดับตามความถี่) และ KPI ที่ครูเสนอ</div></div></div></div>`;
+  </div>`;
 }
 function copyPrompt() { const t = $('#promptBox'); t.select(); navigator.clipboard.writeText(t.value).then(() => toast('คัดลอกแล้ว นำไปวางใน AI ได้เลย'), () => { document.execCommand('copy'); toast('คัดลอกแล้ว'); }); }
 function importAI(key) {
