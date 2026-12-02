@@ -232,6 +232,7 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 .mrow .mn{width:26px;height:26px;border-radius:50%;background:#7c3aed;color:#fff;font-family:'Kanit';font-size:13px;display:flex;align-items:center;justify-content:center}
 .mrow .kind{font-family:'Kanit';font-size:11px;border-radius:6px;padding:0 6px;color:#fff}.mrow .kind.old{background:#16a34a}.mrow .kind.new{background:#2563eb}
 @media (max-width:760px){.mrow{grid-template-columns:28px 1fr}.mrow input{grid-column:1/-1}}
+.mrow .pjpick{grid-column:1/-1;margin-top:0}.mrow .pjpick span{display:flex;flex-direction:row}
 .s4ref{margin-top:10px;background:#fff;border:1px dashed #94a3b8;border-radius:12px;padding:8px 12px;font-size:14px}.s4ref summary{cursor:pointer;font-family:'Kanit';color:#0f766e}.s4ref ul{margin:6px 0;padding-left:18px}
 .srzb .rzt{display:block;font-size:11px;opacity:.75;font-family:'Kanit'}
 .srzb .rznew{border-style:dashed!important}
@@ -411,7 +412,7 @@ body.present .owntag{font-size:.65em}
 .cmthd{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-radius:18px 18px 0 0}.cmthd b{font-family:'Kanit';font-size:17px}.cmtx{margin-left:auto;border:0;background:#e2e8f0;border-radius:50%;width:32px;height:32px;font-size:15px;padding:0}
 .cmttabs{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e2e8f0;scrollbar-width:none}.cmttabs button{flex:none;border-radius:999px;padding:5px 12px;font-size:13px;background:#f1f5f9;border:1px solid #e2e8f0;display:flex;align-items:center;gap:5px}.cmttabs button.act{background:#0f766e;color:#fff;border-color:#0f766e}.cmttabs .sw{width:9px;height:9px;border-radius:50%}
 .cmtgrid{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
-.cmtn{background:var(--pc);border-radius:4px;padding:8px 9px;min-height:120px;max-height:150px;display:flex;flex-direction:column;transform:rotate(var(--rot));box-shadow:0 3px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer}.cmtc{font-size:10.5px;font-weight:600;color:#b91c1c;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmtt{flex:1;overflow:hidden;line-height:1.4;word-break:break-word}.cmtw{font-size:10.5px;color:#475569;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmtn{background:var(--pc);border-radius:4px;padding:8px 9px;min-height:120px;max-height:185px;display:flex;flex-direction:column;transform:rotate(var(--rot));box-shadow:0 3px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer}.cmtc{font-size:10.5px;font-weight:600;color:#b91c1c;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmtt{flex:1;overflow:hidden;line-height:1.4;word-break:break-word}.cmtw{font-size:10.5px;color:#475569;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmtzoom{position:fixed;inset:0;z-index:170;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:18px}.cmtbig{background:var(--pc);border-radius:6px;padding:20px 18px;width:min(520px,100%);max-height:85vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:spop .15s}.cmtbig .cmtc{font-size:13px}.cmtbt{font-size:20px;line-height:1.6;word-break:break-word}.cmtbig .cmtw{font-size:13px;margin-top:10px}
 .s4km{display:flex;gap:6px;margin:8px 0}.s4km button{flex:1;font-size:13px;padding:7px 6px;border-radius:10px;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.15)}.s4km button.act{background:#0f766e;color:#fff;border-color:#0f766e}
 .s4y1{margin:4px 0 8px;padding-left:22px;font-size:14px;line-height:1.5;background:rgba(255,255,255,.55);border-radius:8px;padding:8px 8px 8px 26px}.s4none{display:block;width:100%;margin-top:8px;font-size:13px;padding:7px;border-radius:10px;background:transparent;border:1px dashed rgba(0,0,0,.3);color:#475569}
@@ -470,7 +471,7 @@ body.mpv{padding-right:430px}body.mpv .kafab{right:452px}body.mpv .savebar{left:
 .fld{margin:6px 0}
 .fld label{display:block;font-size:14px;color:var(--mute);margin-bottom:2px;font-family:'Kanit'}
 /* ---------- modal ---------- */
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
 .modal .box{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px}
 .modal .box h3{margin-bottom:10px;color:var(--pri)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:12px;z-index:60;font-family:'Kanit';opacity:0;transition:.3s;pointer-events:none}
@@ -712,6 +713,29 @@ body.present.pzshow .pzbar,body.present .pzbar:hover{opacity:1;transform:transla
 .ov.boxed{padding:0}.ov.boxed ul{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:calc(var(--pt) * .3 * 100cqw / 960);align-items:stretch}
 .ov.boxed li{background:rgba(255,255,255,.94);border:1px solid #93c5fd;border-left:4px solid #3b82f6;border-radius:.45em;padding:.12em .45em;margin:0;box-shadow:0 1px 2px rgba(0,0,0,.08);color:var(--zc,#1f2937);line-height:1.25;display:flex;align-items:center}
 .ov.boxed.asis li{border-color:#fca5a5;border-left-color:#ef4444}
+
+/* โพสอิทบนบอร์ด: ลากย้ายหมวดได้ (แอดมิน) */
+.board .col{background:linear-gradient(#f8fafc,#f1f5f9);transition:.15s}.board .col.over{outline:3px dashed var(--cc,#0f766e);outline-offset:-3px;background:#ecfeff}
+.board .note{border-radius:3px 3px 12px 3px;box-shadow:0 3px 8px rgba(0,0,0,.14),inset 0 -14px 14px -14px rgba(0,0,0,.12);padding:10px 12px 8px;transform:rotate(var(--r,0deg));transition:transform .15s,box-shadow .15s}
+.board .note:nth-child(5n+3){--r:-.8deg}.board .note:nth-child(5n+4){--r:.7deg}.board .note:nth-child(5n+5){--r:-.4deg}
+.board .note:hover{transform:rotate(0) translateY(-2px);box-shadow:0 8px 16px rgba(0,0,0,.18);z-index:2}
+.board .note[draggable=true]{cursor:grab}.note.dragging{opacity:.35;transform:scale(.97)}
+body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
+.note.star{outline:none;box-shadow:0 3px 8px rgba(0,0,0,.14),0 0 0 2px #f59e0b}.pinic{position:absolute;top:-9px;left:8px;font-size:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));transform:rotate(-18deg)}
+.s5chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.s5chip{font-size:11px;background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:0 7px;color:#334155}.s5chip.pj{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}
+.cmtact{display:flex;gap:4px;justify-content:flex-end;margin-top:3px}.cmtact button{border:0;background:rgba(255,255,255,.75);border-radius:999px;padding:1px 8px;font-size:13px;cursor:pointer;line-height:1.5}.cmtact button.on{background:#fecdd3}.cmtn .pinic{top:1px;left:4px;font-size:15px}.cmtn{position:relative}.cmtn.star{box-shadow:0 0 0 2px #f59e0b,0 3px 8px rgba(0,0,0,.12)}
+.cmtlock{font-size:12px;border:1px dashed #94a3b8;background:#fff;border-radius:999px;padding:2px 10px;cursor:pointer}
+.pjck2{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;margin-bottom:10px}.pjck2>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;flex-wrap:wrap}.pjck2>summary::-webkit-details-marker{display:none}
+.pjckt{font-family:'Kanit';font-weight:500}.pjbar{flex:0 0 120px;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.pjbar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#16a34a)}.pjokc{color:#15803d}.pjhint{margin-left:auto}
+.pjkrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px dashed #e2e8f0;margin-top:6px}.pjkrz{flex:0 0 190px;font-size:13px;font-weight:600;color:#334155;line-height:1.35}.pjkchips{display:flex;flex-wrap:wrap;gap:5px}
+.pjk2{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:999px;padding:1px 10px;font-size:13px;cursor:pointer;font-family:inherit}.pjk2.multi{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}.pjk2.none{background:#fef2f2;border-color:#fca5a5;color:#b91c1c;font-weight:600}.pjk2.sel{box-shadow:0 0 0 2px #0f766e}.pjk2 sup{margin-left:2px}
+.pjkinfo{margin-top:8px;background:#f8fafc;border-radius:10px;padding:8px 10px;font-size:14px}.pjkp{display:inline-block;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:1px 8px;margin:2px 4px 2px 0}
+@media(max-width:760px){.pjkrz{flex-basis:100%}.pjkrow{flex-wrap:wrap}.pjbar{flex-basis:80px}.pjhint{display:none}}
+.pjpick{width:100%;text-align:left;margin-top:6px;border:1px dashed #94a3b8;background:#fff;border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;gap:0;cursor:pointer;font-family:inherit}.pjpick small{font-size:11px;color:#64748b}.pjpick span{font-size:14px;color:#475569;display:flex;justify-content:space-between;gap:6px}.pjpick.set{border-style:solid;border-color:#6366f1;background:#eef2ff}.pjpick.set span{color:#3730a3;font-weight:600}
+.pjlist{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-top:8px}.pjopt{text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer;line-height:1.35;font-family:inherit}.pjopt.on{border-color:#6366f1;background:#eef2ff;font-weight:600}
+.kpact{border:1px solid #e2e8f0;border-radius:12px;background:#fff;margin-bottom:8px;overflow:hidden}.kpact>summary{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer;list-style:none}.kpact>summary::-webkit-details-marker{display:none}.kpat{flex:1;font-size:14.5px;line-height:1.35}.kcnt{font-size:12px;color:#0e7490;background:#ecfeff;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.kplist{padding:4px 10px 10px;display:flex;flex-direction:column;gap:5px}.kprow{display:flex;gap:8px;align-items:flex-start;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;font-size:14px;line-height:1.4;cursor:pointer}.kprow input{width:20px;height:20px;flex:none;margin-top:1px}.kprow.on{background:#ecfeff;border-color:#22d3ee}.kpkra{margin-top:4px}.kpkra>summary{font-size:13px;color:#475569;cursor:pointer;padding:4px 0}
+.stale{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:8px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.sdiff{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:14px}.sdiff.warn{background:#fffbeb;border-color:#fcd34d}
 </style>
 </head>
 <body>
@@ -793,7 +817,7 @@ const STEPS = [
     cats: [C('pick', 'Red Zone ที่เลือก (สำคัญมาก-เร่งด่วนมาก)', '#dc2626'), C('kpi', 'KPI ที่เสนอ', '#7c3aed', { rz: 'any' })] },
   { id: 's5', no: '5', title: 'ออกแบบแผนการดำเนินงาน', time: '13.00–14.00', result: 'plan_y2',
     qs: ['ออกแบบกิจกรรมพัฒนานักเรียนให้บรรลุ KPI (กิจกรรมที่ทำอยู่แล้ว และกิจกรรมที่จะทำเพิ่ม)', 'วิเคราะห์ระดับคุณภาพของกิจกรรมที่ทำอยู่แล้ว ได้ผลมากน้อยแค่ไหน ต้องปรับอะไร'],
-    cats: [C('act_old', 'กิจกรรมที่ทำอยู่แล้ว/ทำต่อ', '#16a34a', { rz: 'y2' }), C('act_new', 'กิจกรรมที่จะทำใหม่', '#2563eb', { rz: 'y2' }), C('quality', 'วิเคราะห์คุณภาพกิจกรรมเดิม (ระดับ 1–5)', '#f59e0b', { rz: 'y2' }), C('measure', 'การวัดประเมินผล/เครื่องมือ', '#7c3aed', { rz: 'y2' })],
+    cats: [C('act_old', 'กิจกรรมที่ทำอยู่แล้ว/ทำต่อ', '#16a34a', { rz: 'y2' }), C('act_new', 'กิจกรรมที่จะทำใหม่', '#2563eb', { rz: 'y2' }), C('quality', 'วิเคราะห์คุณภาพกิจกรรมเดิม (ระดับ 1–5)', '#f59e0b', { rz: 'y2' }), C('measure', 'การวัดประเมินผล/เครื่องมือ', '#7c3aed', { rz: 'y2' }), C('kpilink', 'KPI ที่กิจกรรมตอบ', '#0891b2', { rz: 'y2' })],
     hint: 'ระดับ 1 ยังไม่เห็นการเปลี่ยนแปลง · 2 ครูเริ่มปรับ ผลต่อเด็กยังน้อย · 3 เด็กบางส่วนดีขึ้น · 4 เด็กส่วนใหญ่บรรลุ มีระบบสนับสนุน · 5 บรรลุและยั่งยืน' },
   { id: 's6', no: '6', title: 'บทบาทและความสามารถของผู้เกี่ยวข้อง', time: '14.00–15.15', result: 'roles_y2',
     qs: ['ครูต้องมีความรู้ความสามารถอะไรบ้าง และยังต้องพัฒนาเรื่องใด (Gap)', 'บทบาทผู้บริหารและฝ่ายวิชาการในการสนับสนุนครู', 'บทบาทผู้ปกครองและชุมชนในการสนับสนุนการเรียนรู้'],
@@ -983,7 +1007,7 @@ function compose(sid) {
         const y = st.results.y1 || {}; const yk = [...L(y.redzones_revised), ...L(y.redzones)].find(r => r.name === n && L(r.kpis).length);
         const ok = (old.find(p => p.redzone === n) || {}).kpis;
         return { redzone: n, kpis: L(rz.kpis).length ? rz.kpis : L(ok).length ? ok : (yk ? yk.kpis : []),
-          activities: uniqBy([...byRz('act_old', n).map(t => ({ text: t, existing: true })), ...byRz('act_new', n).map(t => ({ text: t, existing: false }))], a => a.text),
+          activities: uniqBy([...byRz('act_old', n).map(t => ({ text: t, existing: true })), ...byRz('act_new', n).map(t => ({ text: t, existing: false }))], a => a.text).map(a => { const pj = its.filter(i => i.cat === 'measure' && (i.meta || {}).rz === n && (i.meta || {}).act === a.text && (i.meta || {}).project && i.meta.project !== 'ไม่แน่ใจ').pop(); const ks = uniqBy(its.filter(i => i.cat === 'kpilink' && (i.meta || {}).rz === n && (i.meta || {}).act === a.text).flatMap(i => L(i.meta.kpis)), x => x).sort(); return Object.assign(a, pj ? { project: pj.meta.project } : {}, ks.length ? { kpi: ks.map(c => 'KPI ' + c) } : {}); }),
           quality: uniqBy(byRz('quality', n), x => x),
           measure: uniqBy(its.filter(i => i.cat === 'measure' && (i.meta || {}).rz === n).map(i => (i.meta || {}).act ? `${i.content} (${i.meta.act})` : i.content), x => x) };
       }) };
@@ -1008,6 +1032,7 @@ const SCHEMA = {
   roles_y2: '{"items":[{"redzone":"...","teacher_ability":["..."],"teacher_gap":["..."],"admin":["..."],"parent":["..."]}],"summary":{"teacher":["..."],"admin":["..."],"parent":["..."]}}',
   timeline_y2: '{"rows":[{"redzone":"...","activity":"...","months":[11,12,1]}]}  (เดือนใช้เลข 11=พ.ย. 12=ธ.ค. 1=ม.ค. … 7=ก.ค.)',
   alignment: '{"rows":[{"score":3,"reason":"..."},{"score":2,"reason":"..."},{"score":2,"reason":"..."}],"projects":[{"redzone":"ชื่อ Red Zone ปี 2570 (ตรงตัว)","code":"P3","project":"ชื่อโครงการ (ตรงตามแผน)","owner":"ผู้รับผิดชอบ","percent":85,"kpi_rel":"KPI ที่เกี่ยวข้อง (เลข KPI + ข้อความสั้น แยกบรรทัด)","act_rel":"กิจกรรม DE ที่เกี่ยวข้อง (รหัส A… + ชื่อกิจกรรม แยกบรรทัด)","kpis":["1.1.1"],"next":"สิ่งที่ต้องดำเนินการต่อไป","note":"หมายเหตุ","match":"ตรง|ใกล้เคียง"}],"tools":[{"redzone":"...","kpi":"KPI 1.1.1 ... (ตรงตัว)","tool":"ชื่อเครื่องมือวัด","method":"วิธีการวัด","multi":false,"project":"ชื่อโครงการ","owner":"ผู้รับผิดชอบ"}]}',
+  tools_y2: '{"projects":[{"redzone":"ชื่อ Red Zone (ตรงตัว)","code":"P3","project":"ชื่อโครงการ","owner":"ผู้รับผิดชอบ","percent":85,"kpis":["1.1.1"],"next":"...","note":"...","match":"ตรง|ใกล้เคียง"}],"tools":[{"redzone":"...","kpi":"KPI 1.1.1 ...","tool":"ชื่อเครื่องมือ","method":"ใครวัด วัดอย่างไร ความถี่ วิธีคิดเทียบเป้า","project":"โครงการ","owner":"ผู้รับผิดชอบ","multi":false}]}',
   reflection: '{"learned":["..."],"apply":["..."]}'
 };
 // Master Prompt ใช้เฉพาะขั้นที่ต้องคิดเรียบเรียงจริง
@@ -1015,7 +1040,7 @@ const MP = {
   s2a: { title: 'เรียบเรียงภาพเด็กที่อยากเห็นปีที่ 2', why: 'รวมการ์ดหลายสิบใบที่ซ้ำ/ใกล้เคียงกันให้เหลือข้อความที่คม แยก 3 มิติ',
     task: `1) จัดกลุ่มการ์ดที่มีความหมายเดียวกัน แล้วเขียนใหม่เป็นวลีสั้น กระชับ ขึ้นต้นด้วยคำกริยา/คุณลักษณะ (เช่น "วางแผนการเรียนและทำตามแผนได้")
 2) แยก 3 มิติ: ความรู้/ความเข้าใจ · คุณลักษณะ/ทัศนคติ/เจตคติ · ความสามารถ (ทำอะไรได้) ถ้าการ์ดอยู่ผิดมิติให้ย้ายให้ถูก
-3) มิติละ 4–8 ข้อ เรียงตามความสำคัญ (การ์ด ★ และโหวตสูงมาก่อน) และให้สอดคล้องกับ Red Zone เดิมของโรงเรียน
+3) มิติละ 4–8 ข้อ เรียงตามความสำคัญ (การ์ด 📌 ปักหมุด และโหวตสูงมาก่อน) และให้สอดคล้องกับ Red Zone เดิมของโรงเรียน
 4) ห้ามเพิ่มแนวคิดที่ไม่มีในการ์ด` },
   s2b: { title: 'เรียบเรียงภูเขาน้ำแข็ง 4 ชั้น', why: 'จัดการ์ดเข้าชั้นที่ถูกต้อง และจับคู่ "เป็นอยู่ → อยากให้เกิด" ให้ตอบกัน',
     task: `1) ตรวจว่าการ์ดอยู่ถูกชั้น: ปรากฏการณ์ (พฤติกรรม/ผลการเรียนของนักเรียน) · แบบแผนพฤติกรรม (สิ่งที่ครู ผอ. ผู้ปกครองทำซ้ำ ๆ) · โครงสร้าง (กฎ ระบบ หลักสูตร เวลา ทรัพยากร) · ค่านิยม (ความเชื่อว่าเด็กเก่ง/ครูดี/โรงเรียนดีคืออะไร)
@@ -1088,8 +1113,18 @@ const MP = {
 งาน C — เครื่องมือวัด KPI (tools): ถ้า KPI ใดมีมากกว่า 1 โครงการรับผิดชอบ (ดู kpis ในงาน B หรือหัวข้อ "ผู้รับผิดชอบ KPI ที่ยืนยันแล้ว") ให้ออกแบบเป็น **เครื่องมือสรุปข้อมูลจากหลายแหล่ง**: ใส่ multi=true, tool = ชื่อแบบสรุปรวม (เช่น "แบบสรุปรวมผล KPI 1.1.1 จากโครงการ A/B"), method ระบุ (1) ข้อมูลที่แต่ละโครงการต้องส่ง และใครส่ง (2) วิธีรวม/ตัดซ้ำรายบุคคล ฐานจำนวนนักเรียน และสูตรคิดร้อยละ (3) ผู้รวบรวม และรอบการส่ง · project = ทุกโครงการคั่นด้วย \n · owner = ผู้รวบรวมหลัก
 ทุก KPI 3 หลักของนักเรียน 1 แถว — method = วิธีการวัด (ใครวัด วัดอย่างไร ความถี่/ช่วงเวลา และวิธีคิดค่าเทียบเป้าหมาย KPI) — tool ใช้เครื่องมือวัดที่ทีมเสนอในชีต 3 ก่อน ถ้าไม่มีหรือไม่ตรงให้เสนอใหม่ (ต่อท้าย "(ข้อเสนอ AI)") และผูกกับโครงการ/ผู้รับผิดชอบจากงาน B ถ้าข้อ 12 การติดตามประเมินผลของโครงการมีเครื่องมือที่ใช้ร่วมกันได้ ให้ใช้ชื่อนั้น
 ในส่วนสรุป: บอกโครงการที่ "ใกล้เคียง" ต้องปรับอะไร และ KPI ใดยังไม่มีโครงการรองรับ` },
+  s9b: { title: 'ตรวจยืนยันตารางโครงการ (9.1) แล้วออกแบบเครื่องมือวัด KPI (9.2)', why: 'ทีมได้ยืนยัน/แก้ตารางโครงการ–KPI ใน 9.1 แล้ว ให้ AI ตรวจความครบถ้วนอีกรอบ และเสนอเครื่องมือวัด KPI เบื้องต้นจากข้อมูลที่ยืนยันแล้ว เพื่อให้ได้ผลที่ใช้ได้จริง',
+    task: `ใช้ "ตารางโครงการ–KPI ที่ทีมยืนยันแล้ว (9.1)" ด้านล่างเป็นข้อมูลหลัก ห้ามเปลี่ยนโครงการ/ผู้รับผิดชอบที่ทีมเลือก เว้นแต่พบข้อผิดพลาดชัดเจน (ระบุเหตุผลในส่วนสรุป)
+งาน 1 — ตรวจความครบถ้วน: (ก) ทุก KPI 3 หลักของนักเรียนและ KPI ผู้เกี่ยวข้องมีโครงการรับผิดชอบอย่างน้อย 1 โครงการหรือไม่ — KPI ใดยังขาด ให้เสนอโครงการที่ใกล้เคียงที่สุดจากรายการโครงการในแผน (ห้ามแต่งโครงการใหม่) พร้อมบอกว่าต้องปรับอะไร (ข) โครงการใดรับผิดชอบ KPI หลายข้อหรือหลาย Red Zone แต่ข้อมูลไม่สอดคล้อง (ค) KPI ใดมีโครงการรับผิดชอบมากกว่า 1 โครงการ
+งาน 2 — projects: คืนตารางโครงการฉบับตรวจแล้ว (โครงสร้างเดียวกับ 9.1) โดยคงข้อมูลที่ทีมยืนยัน เติมเฉพาะ KPI ที่ขาดตามงาน 1 (ก) ใส่ match = "ใกล้เคียง" และ note = "ใกล้เคียง — ต้องปรับ/เพิ่ม …"
+งาน 3 — tools: เครื่องมือวัด KPI ทุก KPI 3 หลักของนักเรียน 1 แถว
+- tool ใช้เครื่องมือที่ทีมเสนอใน Step 5 ก่อน (ดูหัวข้อเครื่องมือที่เสนอไว้) ถ้าไม่มีหรือไม่ตรงให้เสนอใหม่ต่อท้าย "(ข้อเสนอ AI)" · ถ้าข้อ 12 การติดตามประเมินผลของโครงการมีเครื่องมือที่ใช้ร่วมกันได้ ให้ใช้ชื่อนั้น
+- method = ใครวัด วัดอย่างไร ความถี่/ช่วงเวลา วิธีคิดค่าเทียบเป้าหมาย KPI · project = โครงการที่รับผิดชอบ KPI นั้นตามตาราง 9.1 · owner = ผู้รับผิดชอบ
+- KPI ที่มีมากกว่า 1 โครงการ: multi=true, tool = แบบสรุปรวมจากหลายแหล่ง, method ระบุข้อมูลที่แต่ละโครงการต้องส่ง วิธีรวม/ตัดซ้ำรายบุคคล และสูตรร้อยละ, project = ทุกโครงการคั่นด้วย \n
+ในส่วนสรุป: ระบุ KPI ที่ยังไม่มีโครงการรองรับ โครงการ "ใกล้เคียง" ที่ต้องปรับ และข้อควรระวังเรื่องเครื่องมือวัดที่ซ้ำซ้อน` },
   s5: { title: 'ออกแบบแผนกิจกรรมและเครื่องมือวัด', why: 'ต้องจับคู่กิจกรรมกับ KPI วิเคราะห์คุณภาพกิจกรรมเดิม และหาเครื่องมือวัดที่ใช้ได้จริง',
     task: `การเชื่อมโยงไป Step 9.1–9.2 (สำคัญ):
+- ถ้าการ์ดมี [โครงการที่ผู้เข้าร่วมเลือก: …] หรือ [KPI ที่เลือก: …] (หมวด "KPI ที่กิจกรรมตอบ" และ "การวัดประเมินผล") ให้ใช้ตามที่ผู้เข้าร่วมเลือกเป็นหลัก ห้ามเปลี่ยน เว้นแต่ขัดกับข้อมูลชัดเจน (บอกในสรุป) · ถ้าไม่มีข้อมูลหรือเลือก "ไม่แน่ใจ" ให้ AI เสนอจากไฟล์โครงการ
 - ทุกกิจกรรมใส่ kpi = รายการ KPI 3 หลักที่กิจกรรมนี้ตอบ (ใช้เลข KPI ตรงตัวจาก Red Zone ปีที่ 2)
 - ทุกกิจกรรมใส่ project = รหัสโครงการ (P1, P2, …) จากรายการ/ไฟล์โครงการ.xlsx ที่แนบ ที่วิธีดำเนินการ (ข้อ 7)/วัตถุประสงค์/เป้าหมายรองรับกิจกรรมนี้ได้ ถ้าไม่มีโครงการใดรองรับให้ใส่ "" (ห้ามฝืนจับคู่)
 - tools = เครื่องมือวัดราย KPI 3 หลัก ทุกข้อ 1 แถว พร้อม method (ใครวัด วัดอย่างไร ความถี่ วิธีคิดเทียบเป้าหมาย) ถ้าข้อ 12 การติดตามประเมินผลของโครงการมีเครื่องมือที่ใช้ร่วมกันได้ ให้ใช้ชื่อนั้น
@@ -1112,7 +1147,7 @@ function rawBlock(sid) {
   return s.cats.map(c => {
     const xs = its.filter(i => boardCat(i) === c.k);
     if (!xs.length) return '';
-    return `### ${c.label}\n` + xs.map(i => `- [${cardCode(i)}] ${i.content}${(i.meta || {}).rz ? ` [Red Zone: ${i.meta.rz}]` : ''} (${gname(i.group_no)}${i.starred ? ', ★ สำคัญ' : ''}${i.votes ? ', โหวต ' + i.votes : ''})`).join('\n');
+    return `### ${c.label}\n` + xs.map(i => `- [${cardCode(i)}] ${i.content}${(i.meta || {}).rz ? ` [Red Zone: ${i.meta.rz}]` : ''}${(i.meta || {}).project && i.meta.project !== 'ไม่แน่ใจ' ? ` [โครงการที่ผู้เข้าร่วมเลือก: ${i.meta.project}]` : ''}${L((i.meta || {}).kpis).length ? ` [KPI ที่เลือก: ${L(i.meta.kpis).join(', ')}]` : ''} (${gname(i.group_no)}${i.starred ? ', 📌 ปักหมุด' : ''}${i.votes ? ', โหวต ' + i.votes : ''})`).join('\n');
   }).filter(Boolean).join('\n\n');
 }
 function ctxBlock(sid) {
@@ -1130,6 +1165,11 @@ function ctxBlock(sid) {
   if (sid === 's4') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (รายละเอียดเต็มในไฟล์โครงการ.xlsx ที่แนบ)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · เป้าหมาย: ${String(p.target || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 260)} · ติดตามประเมินผล (ข้อ 12): ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการในระบบ — ข้ามขั้นที่ 3.2 ได้)'); }
   if (sid === 's4') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ภูเขาน้ำแข็งปีที่ 2 — สิ่งที่อยากให้เกิด (Step 2.2)', LAYERS.map(([k, l]) => `- ${l}: ` + L((vi[k] || {}).tobe).map(T).join(' / ')).join('\n')); if (R('vision_y2').text) out.push('\n## Vision 1 ปี (Step 2.3)\n' + R('vision_y2').text); else if (stepItems('s2c').length) out.push('\n## Vision 1 ปี (Step 2.3 ยังไม่สรุป — ใช้การ์ดของผู้เข้าร่วม)\n' + rawBlock('s2c')); }
   if (sid === 's9' && L(R('projects_y2').items).length) { const m = kpiOwners(); out.push('\n## ผู้รับผิดชอบ KPI ที่ยืนยันแล้ว (จาก Step 9.1 — ใช้ข้อมูลนี้ใน งาน B/C แทนการเลือกเอง)', Object.keys(m).sort().map(c => `- KPI ${c}: ${m[c].map(r => `${r.project} (${r.owner || '-'})`).join(' + ')}${m[c].length > 1 ? ' → ต้องใช้เครื่องมือสรุปข้อมูลจากหลายแหล่ง' : ''}`).join('\n') || '-'); }
+  if (sid === 's9b') { const rows = L(R('projects_y2').items).filter(r => r.use !== false); const m = kpiOwners(); const ap = L(R('aplan_' + FY).projects); const rz = L(R('redzones_y2').items);
+    out.push('\n## ตารางโครงการ–KPI ที่ทีมยืนยันแล้ว (9.1)', rows.map(r => `- [${r.redzone}] ${r.project} · ผู้รับผิดชอบ: ${r.owner || '-'} · สอดคล้อง ${r.percent || 0}% · รับผิดชอบ KPI: ${pjOwn(r).join(', ') || '-'}${r.next ? ' · ต้องทำต่อ: ' + String(r.next).replace(/\s*\n\s*/g, ' / ') : ''}${r.match === 'ใกล้เคียง' ? ' · (ใกล้เคียง)' : ''}`).join('\n') || '(ยังไม่มีข้อมูล 9.1)');
+    out.push('\n## รายการ KPI ทั้งหมดและผู้รับผิดชอบ', [...rz.map(r => `### ${r.name}\n` + kpi3(r.name).map(k => { const c = kpiCode(k); return `- ${DEPPTX.plain(T(k))} → ${(m[c] || []).map(x => x.project).join(' + ') || '⚠ ยังไม่มีโครงการ'}`; }).join('\n')), '### KPI ผู้เกี่ยวข้อง', ...kraKpis().map(x => { const c = kpiCode(x.k); return `- [${x.kra}] ${DEPPTX.plain(T(x.k))} → ${(m[c] || []).map(y => y.project).join(' + ') || '⚠ ยังไม่มีโครงการ'}`; })].join('\n'));
+    const t5 = L(R('plan_y2').items).flatMap(it => L(it.tools).map(t => `- ${t.kpi}: ${t.tool}${t.method ? ' — ' + t.method : ''}`)); out.push('\n## เครื่องมือวัดที่ทีมเสนอไว้ใน Step 5', t5.join('\n') || '-');
+    out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (ข้อ 12 = การติดตามประเมินผล)', ap.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || '-'} · ข้อ 12: ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') || '-'); }
   if (sid === 's9') { const rz = L(R('redzones_y2').items); out.push('\n## รายการ KPI ทั้งหมดของแผน DE (ต้องมีโครงการรับผิดชอบครบทุกข้อ — ใส่เลขใน kpis ของโครงการ)', [...rz.map(r => `### ${r.name}\n` + L(r.kpis).map(k => '- ' + DEPPTX.plain(T(k))).join('\n')), '### KPI ผู้เกี่ยวข้อง', ...kraKpis().map(x => `- [${x.kra}] ${DEPPTX.plain(T(x.k))}`)].join('\n'), '\n## กิจกรรม DE (รหัสสำหรับ act_rel)', planActs().map(a => `- ${a.code} ${a.text} → ${L(a.kpi).join(', ') || '-'}${a.project ? ' · โครงการ: ' + a.project : ''}`).join('\n') || '-'); }
   if (sid === 's9') { const ap = R('aplan_' + FY); out.push('\n## วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ของแผนปฏิบัติการประจำปี (ชีต 8)', planText(ap.plan) || '(ยังไม่ได้นำเข้าในระบบ — อ่านจากไฟล์แผนที่แนบ)'); if (R('vision_y2').text) out.push('\n## Vision 1 ปี ของแผน DE', DEPPTX.plain(T(R('vision_y2').text))); const ps = L(ap.projects); out.push('\n## รายชื่อโครงการในแผนปฏิบัติการ (รายละเอียดเต็มอยู่ในไฟล์แนบ ชีต 7)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || 'ไม่ระบุ'}`).join('\n') : '(ยังไม่ได้นำเข้าในระบบ — ใช้ไฟล์แผนที่แนบ)'); }
   const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s9: ['redzones_y2', 'plan_y2'] }[sid] || [];
@@ -1521,7 +1561,7 @@ function pzExitTools() { if (PZ.tool) pzTool(PZ.tool); const c = $('#pzcanvas');
 
 /* ---- board ---- */
 // การเรียงการ์ดบนบอร์ด
-const SORTS = [['star', '★ สำคัญก่อน'], ['new', '🕒 ใหม่ล่าสุด'], ['old', '🕐 เก่าสุดก่อน'], ['vote', '❤️ โหวตมากสุด'], ['group', '👥 ตามกลุ่ม'], ['author', '🔤 ตามชื่อผู้เขียน'], ['rz', '📍 ตาม Red Zone'], ['text', '🔤 ตามข้อความ (ก–ฮ)']];
+const SORTS = [['star', '📌 ปักหมุดก่อน'], ['new', '🕒 ใหม่ล่าสุด'], ['old', '🕐 เก่าสุดก่อน'], ['vote', '❤️ โหวตมากสุด'], ['group', '👥 ตามกลุ่ม'], ['author', '🔤 ตามชื่อผู้เขียน'], ['rz', '📍 ตาม Red Zone'], ['text', '🔤 ตามข้อความ (ก–ฮ)']];
 function sortCards(xs) {
   const k = st.sort || localStorage.getItem('de_sort') || 'star';
   const t = i => i.created_at || '', th = (a, b) => String(a || '').localeCompare(String(b || ''), 'th');
@@ -1564,7 +1604,7 @@ function boardView(s) {
   ${hasRz && rzAll.length && s.id !== 's4' ? `<div class="gf rzf noprint"><span class="small mute" style="align-self:center">📍 Red Zone:</span><button class="${rf === 'all' ? 'act' : ''}" onclick="setRzf('all')">ทั้งหมด</button>${rzAll.map((r, k) => `<button class="${rf === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setRzf(${k})"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${its.filter(i => (i.meta || {}).rz === r).length}</span></button>`).join('')}</div>` : ''}
   ${s.id === 's4' ? s4Board() : `<div class="board">${s.cats.map(c => {
     const xs = sortCards(vis.filter(i => boardCat(i) === c.k));
-    return `<div class="col" style="--cc:${c.color}"><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
+    return `<div class="col" style="--cc:${c.color}" ${canEdit() ? `ondragover="ndOver(event)" ondragleave="ndLeave(event)" ondrop="ndDrop(event,'${c.k}')"` : ''}><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
   }).join('')}</div>`}`;
 }
 st.rzAlign = localStorage.getItem('de_rzalign') === '1'; st.rzAlignBy = localStorage.getItem('de_rzalignby') || 'person';
@@ -1595,17 +1635,25 @@ function nameTag(i) {
 const monChips = i => { const ms = L((i.meta || {}).months).map(Number); if (!ms.length) return ''; const MS = DEPPTX.monthsOf(R('timeline_y2').range); return `<div class="mchips">${MS.map(m => `<span class="${ms.includes(m.m) ? 'on' : ''}">${m.label}</span>`).join('')}</div>`; };
 function setRzf(k) { const s = STEP[st.step]; const its = stepItems(s.id); const all = Array.from(new Set([...rzList(s.cats.find(c => c.rz).rz), ...its.map(i => (i.meta || {}).rz).filter(Boolean)])); st.rzf = st.rzf || {}; st.rzf[s.id] = k === 'all' ? 'all' : all[k]; render.force = true; render(); }
 function noteHtml(i) {
-  const s = STEP[i.step];
-  return `<div class="note ${i.starred ? 'star' : ''}" style="--gc:${GCOL[i.group_no] || '#fff'};${i.hidden ? 'opacity:.4' : ''}">
+  const s = STEP[i.step]; const dr = canEdit() && !i.hidden;
+  return `<div class="note ${i.starred ? 'star' : ''}" ${dr ? `draggable="true" ondragstart="ndStart(event,'${i.id}')" ondragend="ndEnd(event)"` : ''} style="--gc:${GCOL[i.group_no] || '#fff'};${i.hidden ? 'opacity:.4' : ''}">${i.starred ? '<span class="pinic" title="ปักหมุด">📌</span>' : ''}
     ${i.step === 's4' && boardCat(i) === 'new' ? `<span class="rzkind">${(i.meta || {}).reason || i.cat === 'extend' ? '💬 เหตุผล/ที่มา' : '🆕 ชื่อ Red Zone ใหม่'}</span>` : ''}${esc(i.content)}${i.cat === 'tl' ? monChips(i) : ''}${(i.cat === 'measure' || i.cat === 'quality') && (i.meta || {}).act && i.cat === 'measure' ? `<div class="small mute">↳ ${esc(i.meta.act)}</div>` : ''}
-    <div class="meta">${(i.meta || {}).rz ? `<span class="rzTag">${esc(i.meta.rz)}</span>` : ''}${nameTag(i)}${(i.meta || {}).merged ? '<span class="small">✓ อยู่ใน Timeline</span>' : ''}${i.votes ? `<span>❤️ ${i.votes}</span>` : ''}</div>
-    <div class="acts noprint"><button title="เห็นด้วย" onclick="vote('${i.id}')">❤️</button>
-    ${canEdit() ? `<button title="สำคัญ" onclick="patchItem('${i.id}',{starred:${!i.starred}})">${i.starred ? '★' : '☆'}</button>
+    ${s5Meta(i)}<div class="meta">${(i.meta || {}).rz ? `<span class="rzTag">${esc(i.meta.rz)}</span>` : ''}${nameTag(i)}${(i.meta || {}).merged ? '<span class="small">✓ อยู่ใน Timeline</span>' : ''}${i.votes ? `<span>❤️ ${i.votes}</span>` : ''}</div>
+    <div class="acts noprint"><button title="เห็นด้วย (กดอีกครั้งเพื่อยกเลิก)" onclick="vote('${i.id}')">${localStorage.getItem('de_v_' + i.id) ? '💖' : '🤍'}</button>
+    ${canEdit() ? `<button title="${i.starred ? 'ปลดหมุด' : 'ปักหมุด'}" onclick="patchItem('${i.id}',{starred:${!i.starred}})">${i.starred ? '📌' : '📍'}</button>
       <button title="แก้ไข" onclick="editNote('${i.id}')">✏️</button>
       <select title="ย้ายหมวด" style="width:auto;padding:0 2px;font-size:12px" onchange="patchItem('${i.id}',{cat:this.value})">${s.cats.map(c => `<option value="${c.k}" ${c.k === i.cat ? 'selected' : ''}>${esc(c.label.slice(0, 18))}</option>`).join('')}</select>
       <button title="${i.hidden ? 'แสดง' : 'ซ่อน'}" onclick="patchItem('${i.id}',{hidden:${!i.hidden}})">${i.hidden ? '👁' : '🗑'}</button>` : ''}</div></div>`;
 }
-function vote(id) { const k = 'de_v_' + id; if (localStorage.getItem(k)) return toast('โหวตการ์ดนี้แล้ว'); localStorage.setItem(k, 1); patchItem(id, { votes: (st.items.get(id).votes || 0) + 1 }); }
+// ลากการ์ดไปวางต่างหมวด (เฉพาะแอดมิน PIN)
+function s5Meta(i) { const m = i.meta || {}; if (i.step !== 's5' || (i.cat !== 'act_new' && i.cat !== 'act_old' && i.cat !== 'measure' && i.cat !== 'kpilink')) return ''; const a = []; if (m.project) a.push(`<span class="s5chip pj">🏷 ${esc(m.project)}</span>`); L(m.kpis).forEach(k => a.push(`<span class="s5chip">KPI ${esc(k)}</span>`)); return a.length ? `<div class="s5chips">${a.join('')}</div>` : ''; }
+let _dragId = null;
+function ndStart(e, id) { _dragId = id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', id); } catch (x) { } e.currentTarget.classList.add('dragging'); document.body.classList.add('nd-on'); }
+function ndEnd(e) { _dragId = null; e.currentTarget.classList.remove('dragging'); document.body.classList.remove('nd-on'); document.querySelectorAll('.col.over').forEach(c => c.classList.remove('over')); }
+function ndOver(e) { if (!_dragId) return; e.preventDefault(); e.currentTarget.classList.add('over'); }
+function ndLeave(e) { e.currentTarget.classList.remove('over'); }
+async function ndDrop(e, cat) { e.preventDefault(); e.currentTarget.classList.remove('over'); const id = _dragId || e.dataTransfer.getData('text/plain'); _dragId = null; const it = st.items.get(id); if (!it || boardCat(it) === cat) return; await patchItem(id, { cat }); toast('ย้ายการ์ดไปหมวด “' + ((STEP[it.step].cats.find(c => c.k === cat) || {}).label || cat) + '” แล้ว'); }
+function vote(id) { const k = 'de_v_' + id; const it = st.items.get(id); if (!it) return; const had = !!localStorage.getItem(k); if (had) localStorage.removeItem(k); else localStorage.setItem(k, 1); patchItem(id, { votes: Math.max(0, (it.votes || 0) + (had ? -1 : 1)) }); if (st.cmtOpen) setTimeout(cmtRender, 0); }
 function editNote(id) {
   const i = st.items.get(id);
   modal(`<h3>แก้ไขการ์ด</h3><textarea id="en" rows="4">${esc(i.content)}</textarea>
@@ -1657,7 +1705,8 @@ function editY1() {
 }
 
 /* ---- ผลลัพธ์ (visual + editor) ---- */
-function resultView(s) {
+function resultView(s) { const b = s && !st.editing ? staleBanner(RESULT_OF[s.id]) : ''; return b + resultView0(s); }
+function resultView0(s) {
   if (s.summary) return summaryView();
   const key = RESULT_OF[s.id];
   const data = st.editing ? st.draft : (hasData(st.results[key]) ? st.results[key] : null);
@@ -1666,16 +1715,51 @@ function resultView(s) {
       : `${viewToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' && boardOn(STEP[st.step]) && STEP[st.step].cats.length ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span>${data && key === 'redzones_y2' ? srcToggle() : ''}${data ? ownToggle() : ''}</div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}<span class="grow"></span>${key === 'redzones_y2' ? srcToggle() : ''}${ownToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}</div>` : '');
   if (st.editing) return tools + `<div class="savebar noprint"><span class="sbt">✏️ กำลังแก้ไขผลสรุป · Step ${s.no}</span><button class="ghost" onclick="guardNav(()=>{render.force=true;render()})">ยกเลิก</button><button class="pri big" onclick="saveDraft()">💾 บันทึกผลสรุป</button></div>` + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">✏️ ชี้ที่ข้อความบนสไลด์แล้วกด <b>แก้ไข / ลบ</b> ได้ทันที — หน้าตาเดียวกับไฟล์ PPT · เสร็จแล้วกด 💾 บันทึกผลสรุป</div><div id="preview">${show(key, st.draft || {})}</div></div><details class="edform" ${st.formOpen ? 'open' : ''} ontoggle="st.formOpen=this.open"><summary>📝 แบบฟอร์มแก้ไขทั้งหมด (เพิ่ม/ลบ/เรียงรายการ หรือกรอกช่องที่ยังว่าง)</summary><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div></details>`;
-  if (key === 'projects_y2') { const mode = st.pjMode || 'cards', nl = planActs().filter(a => a.project).length;
-    const bar = `<div class="row noprint" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><div class="seg"><button class="${mode === 'cards' ? 'act' : ''}" onclick="st.pjMode='cards';render.force=true;render()">🗂 การ์ดโครงการ</button><button class="${mode === 'table' ? 'act' : ''}" onclick="st.pjMode='table';render.force=true;render()">📋 ตาราง (พิมพ์/ส่งออก)</button><button class="${mode === 'chain' ? 'act' : ''}" onclick="st.pjMode='chain';render.force=true;render()">🧵 สายโยง</button></div><span class="grow"></span>${canEdit() ? `<button class="sm" onclick="pjBuildFromPlan()" title="ใช้กิจกรรมที่ผูกโครงการไว้ใน Step 5">⚡ สร้างร่างจากแผนกิจกรรม Step 5 (${nl} กิจกรรมผูกโครงการ)</button>` : ''}</div>`;
+  if (key === 'projects_y2') { const mode = st.pjMode === 'chain' ? 'chain' : 'table', nl = planActs().filter(a => a.project).length;
+    const bar = `<div class="row noprint" style="margin-bottom:10px;gap:8px;flex-wrap:wrap"><div class="seg"><button class="${mode === 'table' ? 'act' : ''}" onclick="st.pjMode='table';render.force=true;render()">📋 ตาราง (พิมพ์/ส่งออก)</button><button class="${mode === 'chain' ? 'act' : ''}" onclick="st.pjMode='chain';render.force=true;render()">🧵 สายโยง</button></div><span class="grow"></span><button class="sm" onclick="go('s9b');setTab('prompt')" title="ตรวจตารางนี้อีกรอบด้วย AI แล้วได้เครื่องมือวัด KPI">➡️ ไป 9.2 · Master Prompt</button>${canEdit() ? `<button class="sm" onclick="pjBuildFromPlan()" title="ใช้กิจกรรมที่ผูกโครงการไว้ใน Step 5">⚡ สร้างร่างจากแผนกิจกรรม Step 5 (${nl} กิจกรรมผูกโครงการ)</button>` : ''}</div>`;
     if (mode === 'chain') return tools + bar + chainView();
-    return tools + bar + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — กด <b>⚡ สร้างร่างจากแผนกิจกรรม Step 5</b> (ถ้าผูกโครงการไว้แล้ว) หรือใช้ <b>Step 9 › Master Prompt</b> หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง</div>`) + (data ? (mode === 'cards' ? pjCards(data) : projView(data)) : ''); }
+    return tools + bar + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — กด <b>⚡ สร้างร่างจากแผนกิจกรรม Step 5</b> (ถ้าผูกโครงการไว้แล้ว) หรือใช้ <b>Step 9 › Master Prompt</b> หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง</div>`) + (data ? projView(data) : ''); }
   if (key === 'projects_y2') return tools + (data ? '' : `<div class="panel" style="margin-bottom:10px">📌 ยังไม่มีข้อมูลโครงการ — ไปที่ <b>Step 9 › Master Prompt</b> นำเข้าไฟล์แผนปฏิบัติการ ส่งออก .xlsx แนบให้ AI แล้วนำผลเข้า (หรือกด ✏️ แก้ไขผลสรุป เพิ่มเอง)</div>`) + (data ? projView(data) : '');
   if (key === 'tools_y2') { const d = data || compose('s9b'); return tools + (data ? '' : `<div class="small mute" style="margin-bottom:8px">ร่างจากข้อมูล Step 4–5 และโครงการที่เลือกใน 9.1 (ยังไม่บันทึก) — แก้ไขแล้วกดบันทึก หรือนำผลจาก Master Prompt ของ Step 9</div>`) + toolView(d, !!data); }
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data && key === 'redzone_review') { const d = compose('s3b'); if (hasData(d)) return tools + `<div class="small mute noprint" style="margin-bottom:8px">📂 แสดงข้อมูลจากไฟล์ DE ปลายน้ำ (ปีงบ 68) อัตโนมัติ — ${canEdit() ? 'กด ✏️ แก้ไขผลสรุป เพื่อปรับแล้วบันทึก' : 'ยังไม่ได้ปรับแก้'}</div><div class="vis">${show(key, d)}</div>`; }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
   return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '') + (key === 'plan_y2' ? actLinkPanel() : '');
+}
+
+/* ---- ตรวจว่าข้อมูลต้นทาง (Step 4) เปลี่ยนหลังบันทึกขั้นถัดไป: แจ้งเตือน + ให้ผู้ใช้กดยืนยันอัปเดตเอง (ไม่เขียนทับอัตโนมัติ) ---- */
+const STALE_KEYS = { plan_y2: 'items', roles_y2: 'items', projects_y2: 'items', tools_y2: 'items', timeline_y2: 'rows' };
+function staleScan(key) {
+  const f = STALE_KEYS[key]; const d = st.results[key]; if (!f || !d || !L(d[f]).length) return null;
+  const cur = L(R('redzones_y2').items).map(r => r.name).filter(Boolean); if (!cur.length) return null;
+  const used = Array.from(new Set(L(d[f]).map(r => r && r.redzone).filter(Boolean))); const gone = used.filter(n => !cur.includes(n));
+  const taken = new Set(used.filter(n => cur.includes(n))); const free = cur.filter(n => !taken.has(n)); const map = {}, none = [];
+  gone.forEach(o => { const A = tri(o); let best = null, bs = 0; free.forEach(c => { if (Object.values(map).includes(c)) return; const B = tri(c); let k = 0; A.forEach(g => { if (B.has(g)) k++; }); const sc = k / Math.max(1, Math.max(A.size, B.size)); if (sc > bs) { bs = sc; best = c; } }); if (best && bs >= 0.4) map[o] = best; else none.push(o); });
+  const nk = []; // KPI ที่ไม่มีในแผนแล้ว
+  if (key === 'projects_y2') { const ok = new Set(cur.flatMap(n => kpi3(n).map(kpiCode)).concat(kraKpis().map(x => kpiCode(x.k)))); L(d.items).forEach(r => L(r.kpis).forEach(c => { if (!ok.has(c) && !nk.includes(c)) nk.push(c); })); }
+  const missTool = []; if (key === 'tools_y2') { const have = new Set(L(d.items).map(t => (String(t.kpi).match(/\d+\.\d+\.\d+/) || [])[0]).filter(Boolean)); cur.flatMap(n => kpi3(n)).forEach(k => { const c = kpiCode(k); if (c && !have.has(c)) missTool.push(c); }); }
+  if (!gone.length && !nk.length && !missTool.length) return null;
+  return { key, f, gone, map, none, nk, missTool, sig: key + '|' + gone.join(',') + '|' + nk.join(',') + '|' + missTool.join(',') };
+}
+function staleBanner(key) {
+  if (!canEdit()) return ''; const x = staleScan(key); if (!x) return ''; try { if (localStorage.getItem('de_stale_' + SID) === x.sig) return ''; } catch (e) { }
+  const n = x.gone.length + x.nk.length + x.missTool.length;
+  return `<div class="stale noprint">⚠️ <b>ข้อมูลต้นทางเปลี่ยนหลังบันทึกขั้นนี้</b> — ${n} จุดไม่ตรงกับ Step 4 ปัจจุบัน <button class="sm" onclick="staleOpen('${key}')">ดูส่วนต่างและอัปเดต</button><button class="sm ghost" onclick="staleHide('${key}')">ไม่ต้องแจ้งอีก</button></div>`;
+}
+function staleHide(key) { const x = staleScan(key); try { localStorage.setItem('de_stale_' + SID, x ? x.sig : ''); } catch (e) { } render.force = true; render(); }
+function staleOpen(key) {
+  const x = staleScan(key); if (!x) return toast('ข้อมูลตรงกันแล้ว');
+  modal(`<h3>⚠️ ส่วนต่างจาก Step 4</h3><div class="small mute" style="margin-bottom:8px">ระบบจะแก้เฉพาะ “ชื่อ Red Zone” และ “เลข KPI ที่ไม่มีแล้ว” ให้ตรง ส่วนข้อความอื่นที่ทีมแก้ไว้จะไม่ถูกแตะ</div>
+  ${Object.keys(x.map).map(o => `<div class="sdiff">🔁 เปลี่ยนชื่อ Red Zone: <s>${esc(o)}</s> → <b>${esc(x.map[o])}</b></div>`).join('')}
+  ${x.none.map(o => `<div class="sdiff warn">❓ Red Zone “${esc(o)}” ไม่มีใน Step 4 แล้ว และหาชื่อที่ตรงกันไม่ได้ — ตรวจเอง</div>`).join('')}
+  ${x.nk.map(c => `<div class="sdiff">🗑 KPI ${esc(c)} ไม่มีในแผนแล้ว — จะเอาออกจากช่อง “รับผิดชอบ KPI”</div>`).join('')}
+  ${x.missTool.map(c => `<div class="sdiff warn">➕ KPI ${esc(c)} ใหม่ใน Step 4 ยังไม่มีเครื่องมือวัด — เพิ่มเองหรือใช้ Master Prompt 9.2</div>`).join('')}
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="ghost" onclick="closeModal()">ปิด</button>${Object.keys(x.map).length || x.nk.length ? `<button class="pri" onclick="staleApply('${key}')">อัปเดตให้ตรง</button>` : ''}</div>`);
+}
+async function staleApply(key) {
+  const x = staleScan(key); if (!x) return closeModal(); const d = JSON.parse(JSON.stringify(st.results[key]));
+  L(d[x.f]).forEach(r => { if (r && x.map[r.redzone]) r.redzone = x.map[r.redzone]; if (r && key === 'projects_y2' && Array.isArray(r.kpis)) r.kpis = r.kpis.filter(c => !x.nk.includes(c)); });
+  closeModal(); await saveResult(key, d); toast('อัปเดตให้ตรงกับ Step 4 แล้ว');
 }
 /* ---- ภาพผลลัพธ์บนพื้นหลังสไลด์ต้นแบบ (ตำแหน่งเดียวกับไฟล์ PPT) ---- */
 const DL = DEPPTX.LAYOUT, SW = 12192000, SH = 6858000;
@@ -1946,11 +2030,15 @@ function pjOwnToggle(i, c) { pjSave(d => { const r = d.items[i]; const o = pjOwn
 function kpiOwners() { const m = {}; L(R('projects_y2').items).filter(r => r.use !== false).forEach(r => pjOwn(r).forEach(c => (m[c] = m[c] || []).push(r))); return m; }
 function pjChecklist(f) {
   const m = kpiOwners(); const rzs = L(R('redzones_y2').items).filter(r => !f || r.name === f); if (!rzs.length) return '';
-  const chip = (c, title) => { const o = m[c] || []; return `<span class="pjk ${o.length ? (o.length > 1 ? 'multi' : 'ok') : 'none'}" title="${esc(title)}">${o.length ? '✅' : '⚠️'} <b>KPI ${c}</b> ${o.length ? '→ ' + o.map(x => `${esc(x.project)}${x.owner ? ` <i>(${esc(x.owner)})</i>` : ''}`).join(', ') : 'ยังไม่มีโครงการรับผิดชอบ'}${o.length > 1 ? ` <em>· ${o.length} แหล่ง</em>` : ''}</span>`; };
-  const kr = kraKpis(); const all = [...L(R('redzones_y2').items).flatMap(r => kpi3(r.name).map(k => kpiCode(k))), ...kr.map(x => kpiCode(x.k))]; const done = all.filter(c => (m[c] || []).length).length;
-  const kraBlock = kr.length ? `<div class="pjckr"><b class="small">KPI ผู้เกี่ยวข้อง (ครู · ผู้บริหาร · ผู้ปกครองและชุมชน)</b><div class="pjcki">${kr.map(x => chip(kpiCode(x.k), x.kra + ': ' + DEPPTX.plain(T(x.k)))).join('')}</div></div>` : '';
-  return `<div class="pjck noprint"><div class="pjckh">✅ KPI ไหนมีโครงการรับผิดชอบแล้ว <span class="small ${done < all.length ? 's9miss' : 'mute'}">ครบ ${done}/${all.length} KPI ทั้งแผน</span></div>${rzs.map(r => `<div class="pjckr">${f ? '' : `<b class="small">${esc(r.name)}</b>`}<div class="pjcki">${kpi3(r.name).map(k => { const c = kpiCode(k), o = m[c] || [];
-    return `<span class="pjk ${o.length ? (o.length > 1 ? 'multi' : 'ok') : 'none'}" title="${esc(DEPPTX.plain(T(k)))}">${o.length ? '✅' : '⚠️'} <b>KPI ${c}</b> ${o.length ? '→ ' + o.map(x => `${esc(x.project)}${x.owner ? ` <i>(${esc(x.owner)})</i>` : ''}`).join(', ') : 'ยังไม่มีโครงการรับผิดชอบ'}${o.length > 1 ? ` <em>· ${o.length} แหล่ง</em>` : ''}</span>`; }).join('') || '<span class="mute small">ยังไม่มี KPI 3 หลัก</span>'}</div></div>`).join('')}${kraBlock}</div>`;
+  const kr = kraKpis(); const codes = r => kpi3(r.name).map(k => ({ c: kpiCode(k), t: DEPPTX.plain(T(k)) }));
+  const all = [...rzs.flatMap(codes), ...kr.map(x => ({ c: kpiCode(x.k), t: x.kra + ': ' + DEPPTX.plain(T(x.k)) }))]; const done = all.filter(x => (m[x.c] || []).length).length, miss = all.length - done;
+  const pct = all.length ? Math.round(done * 100 / all.length) : 0; const sel = st.pjKpi;
+  const chip = x => { const o = m[x.c] || []; return `<button class="pjk2 ${o.length ? (o.length > 1 ? 'multi' : 'ok') : 'none'} ${sel === x.c ? 'sel' : ''}" title="${esc(x.t)}" onclick="st.pjKpi=st.pjKpi==='${x.c}'?'':'${x.c}';render.force=true;render()">${o.length ? '✓' : '!'} ${x.c}${o.length > 1 ? `<sup>${o.length}</sup>` : ''}</button>`; };
+  const info = (() => { if (!sel) return ''; const x = all.find(y => y.c === sel); if (!x) return ''; const o = m[sel] || [];
+    return `<div class="pjkinfo"><b>KPI ${sel}</b> ${esc(x.t.replace(/^\s*KPI\s*[\d.]+\s*/, ''))}<div class="small" style="margin-top:3px">${o.length ? o.map(r => `<span class="pjkp">${esc(r.project)}${r.owner ? ` <i>(${esc(r.owner)})</i>` : ''}</span>`).join('') : '<span class="s9miss">⚠ ยังไม่มีโครงการรับผิดชอบ — ติ๊กที่คอลัมน์ “รับผิดชอบ KPI” ในตารางด้านล่าง</span>'}</div></div>`; })();
+  const row = (name, xs) => `<div class="pjkrow">${name ? `<span class="pjkrz">${esc(name)}</span>` : ''}<span class="pjkchips">${xs.map(chip).join('') || '<span class="mute small">—</span>'}</span></div>`;
+  return `<details class="pjck2 noprint" ${miss || st.pjCkOpen ? 'open' : ''} ontoggle="st.pjCkOpen=this.open"><summary><span class="pjckt">KPI มีโครงการรับผิดชอบ</span><span class="pjbar"><i style="width:${pct}%"></i></span><b class="${miss ? 's9miss' : 'pjokc'}">${done}/${all.length}</b>${miss ? `<span class="small s9miss">ขาด ${miss}</span>` : '<span class="small" style="color:#15803d">ครบแล้ว ✓</span>'}<span class="small mute pjhint">แตะเลข KPI เพื่อดูโครงการ</span></summary>
+    ${rzs.map(r => row(r.name, codes(r))).join('')}${kr.length ? row('KPI ผู้เกี่ยวข้อง', kr.map(x => ({ c: kpiCode(x.k), t: x.kra + ': ' + DEPPTX.plain(T(x.k)) }))) : ''}${info}</details>`;
 }
 // ปุ่มลอย: ดู KPI และกิจกรรม
 function kaFab() { return `<button class="kafab noprint" onclick="kaOpen(this)">🎯 ดู KPI และกิจกรรม</button>`; }
@@ -2880,11 +2968,17 @@ function s4IcePanel() {
   </div>`;
 }
 function copyPrompt() { const t = $('#promptBox'); t.select(); navigator.clipboard.writeText(t.value).then(() => toast('คัดลอกแล้ว นำไปวางใน AI ได้เลย'), () => { document.execCommand('copy'); toast('คัดลอกแล้ว'); }); }
+function ingestPT(o) {
+      const ap = L(R('aplan_' + FY).projects);
+      if (Array.isArray(o.projects)) saveResult('projects_y2', { items: o.projects.map(p => { const m = /^P(\d+)$/i.exec(String(p.code || '').trim()); const src = m ? ap[+m[1] - 1] : ap.find(x => x.name === p.project); return { redzone: p.redzone || '', project: p.project || (src || {}).name || '', owner: p.owner || (src || {}).owner || '', percent: Math.max(0, Math.min(100, Math.round(+String(p.percent ?? '').replace(/[^\d.]/g, '') || 0))), issue: p.kpi_rel || p.act_rel ? '' : p.issue || '', kpi_rel: p.kpi_rel ?? (p.issue ? undefined : ''), act_rel: p.act_rel ?? (p.issue ? undefined : ''), ...(Array.isArray(p.kpis) ? { kpis: p.kpis.map(x => (String(x).match(/\d+\.\d+\.\d+/) || [String(x)])[0]) } : {}), next: p.next || '', note: p.note || '', match: p.match || 'ตรง', code: p.code || '', use: true }; }).sort((a, b) => b.percent - a.percent).filter((p, i, arr) => arr.slice(0, i).filter(x => x.redzone === p.redzone).length < 5), _src: 'ai' });
+      if (Array.isArray(o.tools)) saveResult('tools_y2', { items: o.tools.map(t => ({ redzone: t.redzone || '', kpi: t.kpi || '', tool: t.tool || '', method: t.method || '', project: t.project || '', owner: t.owner || '', multi: !!t.multi })), _src: 'ai' });
+}
 function importAI(key) {
   try {
     let o = parseAI($('#aiPaste').value);
     if (key === 'alignment' && o.reflection) { saveResult('reflection', o.reflection); delete o.reflection; }
     if (key === 'alignment') { const ap0 = L(R('aplan_' + FY).projects); L(o.rows).forEach(r => { if (r && r.reason) r.reason = String(r.reason).replace(/\(?\bP(\d{1,3})\b\)?/g, (m, n) => ap0[+n - 1] ? '“' + ap0[+n - 1].name + '”' : m); }); }
+    if (key === 'tools_y2' && (o.projects || o.tools)) { ingestPT(o); render.force = true; render(); toast('นำเข้าตารางโครงการที่ตรวจแล้ว (9.1) และเครื่องมือวัด (9.2) แล้ว'); return; }
     if (key === 'alignment' && (o.projects || o.tools)) {
       const ap = L(R('aplan_' + FY).projects);
       if (Array.isArray(o.projects)) saveResult('projects_y2', { items: o.projects.map(p => { const m = /^P(\d+)$/i.exec(String(p.code || '').trim()); const src = m ? ap[+m[1] - 1] : ap.find(x => x.name === p.project); return { redzone: p.redzone || '', project: p.project || (src || {}).name || '', owner: p.owner || (src || {}).owner || '', percent: Math.max(0, Math.min(100, Math.round(+String(p.percent ?? '').replace(/[^\d.]/g, '') || 0))), issue: p.kpi_rel || p.act_rel ? '' : p.issue || '', kpi_rel: p.kpi_rel ?? (p.issue ? undefined : ''), act_rel: p.act_rel ?? (p.issue ? undefined : ''), ...(Array.isArray(p.kpis) ? { kpis: p.kpis.map(x => (String(x).match(/\d+\.\d+\.\d+/) || [String(x)])[0]) } : {}), next: p.next || '', note: p.note || '', match: p.match || 'ตรง', code: p.code || '', use: true }; }).sort((a, b) => b.percent - a.percent).filter((p, i, arr) => arr.slice(0, i).filter(x => x.redzone === p.redzone).length < 5), _src: 'ai' });
@@ -2905,10 +2999,10 @@ function modal(html, cls) { closeModal(); const m = document.createElement('div'
 function closeModal() { const m = $('#modal'); if (m) m.remove(); }
 async function unlock() {
   modal(`<h3>🔒 เข้าสู่โหมดผู้ดำเนินการ</h3><input id="pin" type="password" inputmode="numeric" placeholder="รหัส PIN" autofocus><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="pinok">ยืนยัน</button></div>`);
-  const ok = async () => { if (await sha($('#pin').value) === settings().pin_hash) { st.unlocked = true; localStorage.setItem('de_unlock_' + SID, TODAY()); closeModal(); render.force = true; render(); toast('ปลดล็อกแล้ว'); } else toast('PIN ไม่ถูกต้อง'); };
+  const ok = async () => { if (await sha($('#pin').value) === settings().pin_hash) { st.unlocked = true; localStorage.setItem('de_unlock_' + SID, TODAY()); closeModal(); render.force = true; render(); if (st.cmtOpen) cmtRender(); toast('ปลดล็อกแล้ว'); } else toast('PIN ไม่ถูกต้อง'); };
   $('#pinok').onclick = ok; $('#pin').onkeydown = e => { if (e.key === 'Enter') ok(); }; setTimeout(() => $('#pin').focus(), 50);
 }
-function lock() { st.unlocked = false; localStorage.removeItem('de_unlock_' + SID); render.force = true; render(); }
+function lock() { st.unlocked = false; localStorage.removeItem('de_unlock_' + SID); render.force = true; render(); if (st.cmtOpen) cmtRender(); }
 function pushStep(id) { saveSettings({ current_step: id }); toast('ส่งโจทย์ Step ' + STEP[id].no + ' ขึ้นมือถือแล้ว'); }
 // เตือนข้อมูลที่ต้องมีก่อนส่งโจทย์ (กันมือถือแสดงตัวเลือกไม่ครบ)
 function pushWarn(id) {
@@ -2963,7 +3057,7 @@ function dl(name, blob) { const a = document.createElement('a'); a.href = URL.cr
 function exportJSON() { dl(`DE-${SID}-${new Date().toISOString().slice(0, 10)}.json`, new Blob([JSON.stringify({ session: st.session, results: st.results, items: Array.from(st.items.values()) }, null, 1)], { type: 'application/json' })); }
 function exportCSV() {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const rows = [['ขั้น', 'หมวด', 'กลุ่ม', 'Red Zone', 'ข้อความ', 'สำคัญ', 'โหวต', 'ซ่อน', 'เวลา'], ...Array.from(st.items.values()).map(i => [STEP[i.step] ? 'Step ' + STEP[i.step].no : i.step, (STEP[i.step]?.cats.find(c => c.k === i.cat) || {}).label || i.cat, gname(i.group_no), (i.meta || {}).rz || '', i.content, i.starred ? '★' : '', i.votes, i.hidden ? 'ซ่อน' : '', i.created_at])];
+  const rows = [['ขั้น', 'หมวด', 'กลุ่ม', 'Red Zone', 'ข้อความ', 'ปักหมุด', 'โหวต', 'ซ่อน', 'เวลา'], ...Array.from(st.items.values()).map(i => [STEP[i.step] ? 'Step ' + STEP[i.step].no : i.step, (STEP[i.step]?.cats.find(c => c.k === i.cat) || {}).label || i.cat, gname(i.group_no), (i.meta || {}).rz || '', i.content, i.starred ? '★' : '', i.votes, i.hidden ? 'ซ่อน' : '', i.created_at])];
   dl(`DE-cards-${SID}.csv`, new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
 }
 async function importJSON(f) {
@@ -3028,7 +3122,7 @@ function joinPads(s) {
     const isNew = !rzList('rev').includes(st.jsrz.s4);
     return [{ key: 'extend', cat: c('extend'), label: isNew ? 'เหตุผล/ที่มาของ Red Zone นี้ (จากภูเขาน้ำแข็ง/Vision)' : 'ต่อยอด/ปรับ Red Zone นี้อย่างไร' }, { key: 'kpi', cat: c('kpi'), label: 'KPI ที่เสนอ (มีตัวเลขวัดได้)' }];
   }
-  if (s.id === 's5') return s.cats.filter(c => c.k !== 'measure').map(c => ({ key: c.k, cat: c, label: c.k === 'quality' ? 'วิเคราะห์ระดับคุณภาพกิจกรรมเดิม' : c.label }));
+  if (s.id === 's5') return s.cats.filter(c => c.k !== 'measure' && c.k !== 'kpilink').map(c => ({ key: c.k, cat: c, label: c.k === 'quality' ? 'วิเคราะห์ระดับคุณภาพกิจกรรมเดิม' : c.label }));
   return s.cats.map(c => ({ key: c.k, cat: c, label: c.label }));
 }
 // ---------- Step 5: รายการมีเลขข้อ / ระดับคุณภาพ / เครื่องมือวัด ----------
@@ -3070,28 +3164,64 @@ function qualHtml() {
       <input placeholder="จุดที่ต้องปรับ (ถ้ามี)" value="${esc(q.note || '')}" data-a="${esc(a.text)}" oninput="qSet(this.dataset.a,'note',this.value)">
       ${last ? `<div class="qsent">✓ ส่งแล้ว: ระดับ ${(last.meta || {}).level || ''}</div>` : ''}</div>`; }).join('');
 }
+function pjOpts() { return L(R('aplan_' + FY).projects).map(p => p.name).filter(Boolean); }
 function measHtml() {
   const acts = s5Acts();
   if (!acts.length) return '<div class="pempty">ยังไม่มีกิจกรรม — พิมพ์ในโพสต์อิทแผ่นที่ 1 และ 2 ก่อน รายการจะเรียงต่อกันที่นี่</div>';
   const sent = stepItems('s5').filter(i => i.cat === 'measure' && i.group_no == st.me.g && (i.meta || {}).rz === st.jsrz.s5);
-  return acts.map((a, i) => { const last = sent.filter(x => (x.meta || {}).act === a.text).pop();
-    return `<div class="mrow"><span class="mn">${i + 1}</span><div class="ma"><span class="kind ${a.kind}">${a.kind === 'old' ? 'เดิม' : 'ใหม่'}</span> ${esc(a.text)}${a.sent ? '' : ' <span class="pend">ยังไม่แปะ</span>'}${last ? `<div class="qsent">✓ ส่งแล้ว: ${esc(last.content)}</div>` : ''}</div>
-      <input placeholder="เครื่องมือวัด เช่น แบบบันทึก/แบบสังเกต…" value="${esc(st.jm[s5k(a.text)] || '')}" oninput="st.jm[s5k(this.dataset.a)]=this.value;presenceTyping('measure')" data-a="${esc(a.text)}"></div>`; }).join('');
+  return acts.map((a, i) => { const last = sent.filter(x => (x.meta || {}).act === a.text).pop(); const pj = st.jpj[s5k(a.text)];
+    return `<div class="mrow"><span class="mn">${i + 1}</span><div class="ma"><span class="kind ${a.kind}">${a.kind === 'old' ? 'เดิม' : 'ใหม่'}</span> ${esc(a.text)}${a.sent ? '' : ' <span class="pend">ยังไม่แปะ</span>'}${last ? `<div class="qsent">✓ ส่งแล้ว: ${esc(last.content)}${(last.meta || {}).project ? ' · 🏷 ' + esc(last.meta.project) : ''}</div>` : ''}</div>
+      <input placeholder="เครื่องมือวัด เช่น แบบบันทึก/แบบสังเกต…" value="${esc(st.jm[s5k(a.text)] || '')}" oninput="st.jm[s5k(this.dataset.a)]=this.value;presenceTyping('measure')" data-a="${esc(a.text)}">
+      <button class="pjpick ${pj && pj !== 'ไม่แน่ใจ' ? 'set' : ''}" data-a="${esc(a.text)}" onclick="pjPick(this.dataset.a)"><small>กิจกรรมนี้อยู่ภายใต้/สอดคล้องกับโครงการ</small><span>🏷 ${esc(pj || (last && (last.meta || {}).project) || 'ไม่แน่ใจ')} <i>▾</i></span></button></div>`; }).join('');
+}
+function pjPick(act) {
+  const ops = pjOpts(); const cur = st.jpj[s5k(act)] || '';
+  window._pjAct = act;
+  modal(`<h3>🏷 โครงการที่กิจกรรมนี้สอดคล้อง</h3><div class="small mute" style="margin-bottom:6px">${esc(act)}</div><input id="pjq" placeholder="🔍 ค้นหาชื่อโครงการ…" oninput="pjFilter(this.value)" autocomplete="off"><div id="pjlist" class="pjlist">${pjListHtml('', cur)}</div>${ops.length ? '' : '<div class="small mute" style="margin-top:6px">ยังไม่ได้นำเข้าโครงการในระบบ — เลือก “ไม่แน่ใจ” ไปก่อน</div>'}`);
+  setTimeout(() => { const q = $('#pjq'); if (q && !isMobile()) q.focus(); }, 60);
+}
+function pjListHtml(q, cur) { const ops = pjOpts().filter(n => !q || n.toLowerCase().includes(q.trim().toLowerCase()));
+  return [`<button class="pjopt ${!cur || cur === 'ไม่แน่ใจ' ? 'on' : ''}" onclick="pjSet('')">❓ ไม่แน่ใจ</button>`, ...ops.map(n => `<button class="pjopt ${cur === n ? 'on' : ''}" data-n="${esc(n)}" onclick="pjSet(this.dataset.n)">${esc(n)}</button>`)].join('') + (q && !ops.length ? '<div class="small mute" style="padding:8px">ไม่พบโครงการที่ค้นหา</div>' : ''); }
+function pjFilter(q) { const l = $('#pjlist'); if (l) l.innerHTML = pjListHtml(q, st.jpj[s5k(window._pjAct)] || ''); }
+function pjSet(n) { st.jpj[s5k(window._pjAct)] = n || 'ไม่แน่ใจ'; closeModal(); const p4 = $('#p4body'); if (p4) p4.innerHTML = measHtml(); }
+// แผ่นที่ 5: ติ๊ก KPI ที่กิจกรรมตอบ
+function kpSel(a) { const k = s5k(a.text); if (st.jkp[k]) return st.jkp[k]; const last = stepItems('s5').filter(i => i.cat === 'kpilink' && i.group_no == st.me.g && (i.meta || {}).rz === st.jsrz.s5 && (i.meta || {}).act === a.text).pop(); return last ? L((last.meta || {}).kpis) : []; }
+function kpiHtml() {
+  const acts = s5Acts(), rz = st.jsrz.s5 || '';
+  if (!acts.length) return '<div class="pempty">ยังไม่มีกิจกรรม — พิมพ์ในโพสต์อิทแผ่นที่ 1 และ 2 ก่อน</div>';
+  const strip = t => DEPPTX.plain(T(t)).replace(/^\s*KPI\s*[\d.]+\s*/i, '');
+  const ks = kpi3(rz).map(k => ({ c: kpiCode(k), t: strip(k) })); const kr = kraKpis().map(x => ({ c: kpiCode(x.k), t: `[${x.kra}] ` + strip(x.k) }));
+  if (!ks.length && !kr.length) return '<div class="pempty">ยังไม่มี KPI ของ Red Zone นี้ในระบบ (Step 4) — ข้ามแผ่นนี้ได้</div>';
+  const row = (a, x, sel) => `<label class="kprow ${sel.includes(x.c) ? 'on' : ''}"><input type="checkbox" ${sel.includes(x.c) ? 'checked' : ''} data-a="${esc(a.text)}" onchange="kpTog(this.dataset.a,'${x.c}',this)"><span><b>KPI ${x.c}</b> ${esc(x.t)}</span></label>`;
+  return acts.map((a, i) => { const sel = kpSel(a); return `<details class="kpact" ${i === 0 ? 'open' : ''}><summary><span class="mn">${i + 1}</span><span class="kpat"><span class="kind ${a.kind}">${a.kind === 'old' ? 'เดิม' : 'ใหม่'}</span> ${esc(a.text)}</span><span class="kcnt">${sel.length ? '✓ ' + sel.length + ' KPI' : 'ยังไม่เลือก'}</span></summary>
+    <div class="kplist">${ks.map(x => row(a, x, sel)).join('')}${kr.length ? `<details class="kpkra"><summary>KPI ผู้เกี่ยวข้อง (ครู · ผู้บริหาร · ผู้ปกครอง) ${kr.filter(x => sel.includes(x.c)).length ? '· เลือกแล้ว' : ''}</summary>${kr.map(x => row(a, x, sel)).join('')}</details>` : ''}</div></details>`; }).join('');
+}
+function kpTog(act, c, cb) { const a = s5Acts().find(x => x.text === act); const k = s5k(act); const cur = (st.jkp[k] || (a ? kpSel(a) : [])).slice(); const j = cur.indexOf(c); if (cb.checked && j < 0) cur.push(c); if (!cb.checked && j >= 0) cur.splice(j, 1); st.jkp[k] = cur.sort(); const d = cb.closest('details.kpact'); if (d) d.querySelector('.kcnt').textContent = cur.length ? '✓ ' + cur.length + ' KPI' : 'ยังไม่เลือก'; cb.closest('.kprow').classList.toggle('on', cb.checked); presenceTyping('kpilink'); }
+async function s5SendKpi() {
+  const rz = st.jsrz.s5; if (!rz) return toast('เลือก Red Zone ก่อน');
+  const rows = s5Acts().map(a => ({ a, ks: st.jkp[s5k(a.text)] })).filter(x => x.ks && x.ks.length);
+  if (!rows.length) return toast('ติ๊กเลือก KPI อย่างน้อย 1 กิจกรรม');
+  const meta0 = { rz, cid: CID }; if (!st.jshow) meta0.anon = true;
+  await addItems(rows.map(x => ({ step: 's5', cat: 'kpilink', group_no: st.me.g, author: st.me.name, content: x.a.text, meta: Object.assign({ act: x.a.text, kpis: x.ks.slice() }, meta0) })));
+  rows.forEach(x => delete st.jkp[s5k(x.a.text)]);
+  toast('🎯 ส่ง KPI ที่เกี่ยวข้อง ' + rows.length + ' กิจกรรมแล้ว'); const p5 = $('#p5body'); if (p5) p5.innerHTML = kpiHtml();
 }
 function qSet(act, f, v) { const k = s5k(act); st.jq[k] = Object.assign({}, st.jq[k], { [f]: v }); if (f === 'note') presenceTyping('quality'); }
 function s5Refresh() {
   const ae = document.activeElement;
-  const p3 = $('#p3body'), p4 = $('#p4body');
+  const p3 = $('#p3body'), p4 = $('#p4body'), p5 = $('#p5body');
+  if (p5 && !(ae && p5.contains(ae))) p5.innerHTML = kpiHtml();
   if (p3 && !(ae && p3.contains(ae))) p3.innerHTML = qualHtml();
   if (p4 && !(ae && p4.contains(ae))) p4.innerHTML = measHtml();
 }
 async function s5SendMeasure() {
   const rz = st.jsrz.s5; if (!rz) return toast('เลือก Red Zone ก่อน');
   const rows = s5Acts().map(a => ({ a, t: (st.jm[s5k(a.text)] || '').trim() })).filter(x => x.t);
+  const pjOf = a => st.jpj[s5k(a.text)] || 'ไม่แน่ใจ';
   if (!rows.length) return toast('กรอกเครื่องมือวัดอย่างน้อย 1 ข้อ');
   const meta0 = { rz, cid: CID }; if (!st.jshow) meta0.anon = true;
-  await addItems(rows.map(x => ({ step: 's5', cat: 'measure', group_no: st.me.g, author: st.me.name, content: x.t, meta: Object.assign({ act: x.a.text }, meta0) })));
-  rows.forEach(x => delete st.jm[s5k(x.a.text)]);
+  await addItems(rows.map(x => ({ step: 's5', cat: 'measure', group_no: st.me.g, author: st.me.name, content: x.t, meta: Object.assign({ act: x.a.text, project: pjOf(x.a) }, meta0) })));
+  rows.forEach(x => { delete st.jm[s5k(x.a.text)]; delete st.jpj[s5k(x.a.text)]; });
   toast('📏 ส่งเครื่องมือวัดแล้ว ' + rows.length + ' ข้อ'); s5Refresh();
 }
 // ---- เปิดจากแอป LINE / Messenger / Facebook ฯลฯ → แนะนำให้เปิดในเบราว์เซอร์ ----
@@ -3130,7 +3260,7 @@ function renderJoin() {
     app.dataset.jsig = ''; renderDot(); return;
   }
   if (s.id === 's4') return s4Join(app, s);
-  st.jdraft = st.jdraft || {}; st.jrzs = st.jrzs || {}; st.jmon = st.jmon || {}; st.jsrz = st.jsrz || {}; st.jl = st.jl || {}; st.jq = st.jq || {}; st.jm = st.jm || {};
+  st.jdraft = st.jdraft || {}; st.jrzs = st.jrzs || {}; st.jmon = st.jmon || {}; st.jsrz = st.jsrz || {}; st.jl = st.jl || {}; st.jq = st.jq || {}; st.jm = st.jm || {}; st.jpj = st.jpj || {}; st.jkp = st.jkp || {};
   if (st.jshow == null) st.jshow = localStorage.getItem('de_jshow') !== '0';
   document.querySelectorAll('.pnote textarea').forEach(t => st.jdraft[s.id + ':' + t.dataset.cat] = t.value);
   document.querySelectorAll('.pnote select').forEach(t => st.jrzs[t.dataset.cat] = t.value);
@@ -3198,7 +3328,11 @@ function renderJoin() {
     ${s.id === 's5' && srz ? `<div class="pwide" style="--pc:#d1fae5"><div class="tape"></div><div class="prz7" style="background:${RZC[rzIdx % RZC.length]}">📍 ${esc(srz)}</div>
       <div class="phead"><span class="pno" style="background:#7c3aed">4</span><span class="plab">การวัดประเมินผล / เครื่องมือวัด — กรอกให้แต่ละกิจกรรม</span></div>
       <div id="p4body">${measHtml()}</div>
-      <button class="pstick" onclick="s5SendMeasure()">📏 บันทึกส่งเครื่องมือวัด</button></div>` : ''}
+      <button class="pstick" onclick="s5SendMeasure()">📏 บันทึกส่งเครื่องมือวัด</button></div>
+    <div class="pwide" style="--pc:#cffafe"><div class="tape"></div><div class="prz7" style="background:${RZC[rzIdx % RZC.length]}">📍 ${esc(srz)}</div>
+      <div class="phead"><span class="pno" style="background:#0891b2">5</span><span class="plab">KPI ที่กิจกรรมนี้ตอบ — ติ๊กเลือกให้แต่ละกิจกรรม</span></div>
+      <div id="p5body">${kpiHtml()}</div>
+      <button class="pstick" onclick="s5SendKpi()">🎯 บันทึกส่ง KPI ที่เกี่ยวข้อง</button></div>` : ''}
     <h4 class="k wallh">โพสต์อิทของ${esc(gname(st.me.g))} (<span id="jCount">${mine.length}</span>)</h4>
     <div class="wall" id="jList">${wall}</div>
   </div>`;
@@ -3318,13 +3452,13 @@ function cmtRender() {
   const tcol = t => { const k = rzN.indexOf(t); return k >= 0 || all.some(i => (i.meta || {}).rz === t) ? `color-mix(in srgb,${RZC[(k >= 0 ? k : tops.indexOf(t)) % RZC.length]} 22%,#fff)` : PADS[tops.indexOf(t) % PADS.length]; };
   const tdot = t => { const k = rzN.indexOf(t); return k >= 0 || all.some(i => (i.meta || {}).rz === t) ? RZC[(k >= 0 ? k : tops.indexOf(t)) % RZC.length] : `color-mix(in srgb,${PADS[tops.indexOf(t) % PADS.length]} 100%,#000 25%)`; };
   if (st.cmtT && !tops.includes(st.cmtT)) st.cmtT = '';
-  const xs = all.filter(i => (st.cmtG === 'all' || +i.group_no === +st.cmtG) && (!st.cmtT || catLab(i) === st.cmtT)).sort((a, b) => (tops.indexOf(catLab(a)) - tops.indexOf(catLab(b))) || (a.created_at < b.created_at ? 1 : -1));
+  const xs = all.filter(i => (st.cmtG === 'all' || +i.group_no === +st.cmtG) && (!st.cmtT || catLab(i) === st.cmtT)).sort((a, b) => (tops.indexOf(catLab(a)) - tops.indexOf(catLab(b))) || ((b.starred ? 1 : 0) - (a.starred ? 1 : 0)) || (a.created_at < b.created_at ? 1 : -1));
   const who = i => ((i.meta || {}).anon || !i.author ? '' : i.author + ' · ') + gname(i.group_no);
   let el = $('#cmtSheet'); const sc = el ? el.querySelector('.cmtgrid').scrollTop : 0;
   if (!el) { el = document.createElement('div'); el.id = 'cmtSheet'; document.body.appendChild(el); }
-  el.innerHTML = `<div class="cmtbg" onclick="cmtClose()"></div><div class="cmtpanel"><div class="cmthd"><b>👀 ความเห็น · Step ${s.no}</b><span class="small mute">${all.length} ใบ</span><button class="cmtx" onclick="cmtClose()">✕</button></div>
+  el.innerHTML = `<div class="cmtbg" onclick="cmtClose()"></div><div class="cmtpanel"><div class="cmthd"><b>👀 ความเห็น · Step ${s.no}</b><span class="small mute">${all.length} ใบ</span>${canEdit() ? '<span class="cmtlock" onclick="lock()">📌 โหมดโน้ตเทคเกอร์ ✕</span>' : '<span class="cmtlock" onclick="unlock()">🔒 โน้ตเทคเกอร์ (PIN)</span>'}<button class="cmtx" onclick="cmtClose()">✕</button></div>
     <div class="cmtsel"><select onchange="st.cmtG=this.value==='all'?'all':+this.value;cmtRender()"><option value="all">👥 ทุกกลุ่ม (${all.length})</option>${gs.map(g => `<option value="${g}" ${+st.cmtG === g && st.cmtG !== 'all' ? 'selected' : ''}>${esc(gname(g))} (${all.filter(i => +i.group_no === g).length})</option>`).join('')}</select>${tops.length > 1 ? `<select onchange="st.cmtT=this.value;cmtRender()"><option value="">🏷 ทุกประเด็น</option>${tops.map(t => `<option value="${esc(t)}" ${st.cmtT === t ? 'selected' : ''}>${esc(t)} (${all.filter(i => catLab(i) === t && (st.cmtG === 'all' || +i.group_no === +st.cmtG)).length})</option>`).join('')}</select>` : ''}</div>
-    <div class="cmtgrid">${xs.map((i, k) => `${!st.cmtT && tops.length > 1 && (k === 0 || catLab(xs[k - 1]) !== catLab(i)) ? `<div class="cmtsec" style="--dc:${tdot(catLab(i))}">${esc(catLab(i))} <small>${xs.filter(x => catLab(x) === catLab(i)).length}</small></div>` : ''}<div class="cmtn" style="--pc:${tcol(catLab(i))};--rot:${((k % 5) - 2) * .7}deg" onclick="cmtZoom('${i.id}')"><div class="cmtc">${esc(catLab(i))}</div><div class="cmtt" style="font-size:${cmtText(i).length > 90 ? 12 : cmtText(i).length > 45 ? 13.5 : 15}px">${esc(cmtText(i))}</div><div class="cmtw">${esc(who(i))}</div></div>`).join('') || '<div class="mute" style="padding:20px;text-align:center">ยังไม่มีความเห็น</div>'}</div></div>`;
+    <div class="cmtgrid">${xs.map((i, k) => `${!st.cmtT && tops.length > 1 && (k === 0 || catLab(xs[k - 1]) !== catLab(i)) ? `<div class="cmtsec" style="--dc:${tdot(catLab(i))}">${esc(catLab(i))} <small>${xs.filter(x => catLab(x) === catLab(i)).length}</small></div>` : ''}<div class="cmtn ${i.starred ? 'star' : ''}" style="--pc:${tcol(catLab(i))};--rot:${((k % 5) - 2) * .7}deg" onclick="cmtZoom('${i.id}')">${i.starred ? '<span class="pinic">📌</span>' : ''}<div class="cmtc">${esc(catLab(i))}</div><div class="cmtt" style="font-size:${cmtText(i).length > 90 ? 12 : cmtText(i).length > 45 ? 13.5 : 15}px">${esc(cmtText(i))}</div><div class="cmtw">${esc(who(i))}</div>${s5Meta(i)}<div class="cmtact" onclick="event.stopPropagation()"><button class="${localStorage.getItem('de_v_' + i.id) ? 'on' : ''}" onclick="vote('${i.id}')">${localStorage.getItem('de_v_' + i.id) ? '💖' : '🤍'}${i.votes ? ' ' + i.votes : ''}</button>${canEdit() ? `<button class="${i.starred ? 'on' : ''}" onclick="patchItem('${i.id}',{starred:${!i.starred}})">${i.starred ? '📌' : '📍'}</button>` : ''}</div></div>`).join('') || '<div class="mute" style="padding:20px;text-align:center">ยังไม่มีความเห็น</div>'}</div></div>`;
   el.querySelector('.cmtgrid').scrollTop = sc;
 }
 function cmtZoom(id) { const s = STEP[st.cmtStep] || STEP[st.step]; const i = stepItems(s.id).find(x => String(x.id) === String(id)); if (!i) return; const c = (s.cats || []).find(c => c.k === i.cat);
