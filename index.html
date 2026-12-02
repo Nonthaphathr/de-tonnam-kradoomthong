@@ -3345,6 +3345,7 @@ async function demoReset() {
 /* ================= start ================= */
 (async () => {
   $('#app').innerHTML = '<div class="boot"><img class="ic" src="logo-192.png" alt="" style="width:110px;height:110px"><div>กำลังโหลดเครื่องมือ DE ต้นน้ำ</div><div class="dots"><span></span><span></span><span></span></div><div class="skel"><i></i><i></i><i></i></div></div>';
+  setTimeout(() => { const b = document.querySelector('#app .boot'); if (b && !b.querySelector('.slowmsg')) b.insertAdjacentHTML('beforeend', `<div class="slowmsg" style="margin-top:14px;font-size:14px;color:#b45309;text-align:center">⏳ เชื่อมต่อฐานข้อมูลช้ากว่าปกติ<br><button class="pri" style="margin-top:8px" onclick="location.reload()">🔄 ลองใหม่</button></div>`); }, 12000);
   try { await loadAll(); render.force = true; render(); subscribe(); presenceInit(); }
   catch (e) { $('#app').innerHTML = `<div style="padding:40px" class="k">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message || e)}<br><button onclick="location.reload()">ลองใหม่</button></div>`; }
 })();
