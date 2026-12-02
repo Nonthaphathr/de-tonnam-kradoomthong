@@ -409,7 +409,7 @@ body.present .owntag{font-size:.65em}
 .cmtbtn{display:block;width:100%;margin:10px 0 0;padding:10px;border-radius:12px;background:#fff;border:1.5px dashed #94a3b8;font-size:15px;color:#334155}.cmtbtn b{background:#0f766e;color:#fff;border-radius:999px;padding:0 8px;margin-left:4px;font-size:13px}
 #cmtSheet{position:fixed;inset:0;z-index:150}.cmtbg{position:absolute;inset:0;background:rgba(15,23,42,.45)}.cmtpanel{position:absolute;left:0;right:0;bottom:0;top:8vh;background:#f1f5f9;border-radius:18px 18px 0 0;display:flex;flex-direction:column;animation:cup .2s ease-out}@keyframes cup{from{transform:translateY(40px);opacity:.4}}
 .cmthd{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-radius:18px 18px 0 0}.cmthd b{font-family:'Kanit';font-size:17px}.cmtx{margin-left:auto;border:0;background:#e2e8f0;border-radius:50%;width:32px;height:32px;font-size:15px;padding:0}
-.cmttabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e2e8f0;scrollbar-width:none}.cmttabs button{flex:none;border-radius:999px;padding:5px 12px;font-size:13px;background:#f1f5f9;border:1px solid #e2e8f0;display:flex;align-items:center;gap:5px}.cmttabs button.act{background:#0f766e;color:#fff;border-color:#0f766e}.cmttabs .sw{width:9px;height:9px;border-radius:50%}
+.cmttabs{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #e2e8f0;scrollbar-width:none}.cmttabs button{flex:none;border-radius:999px;padding:5px 12px;font-size:13px;background:#f1f5f9;border:1px solid #e2e8f0;display:flex;align-items:center;gap:5px}.cmttabs button.act{background:#0f766e;color:#fff;border-color:#0f766e}.cmttabs .sw{width:9px;height:9px;border-radius:50%}
 .cmtgrid{flex:1;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
 .cmtn{background:var(--pc);border-radius:4px;padding:8px 9px;min-height:120px;max-height:150px;display:flex;flex-direction:column;transform:rotate(var(--rot));box-shadow:0 3px 8px rgba(0,0,0,.12);overflow:hidden;cursor:pointer}.cmtc{font-size:10.5px;font-weight:600;color:#b91c1c;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmtt{flex:1;overflow:hidden;line-height:1.4;word-break:break-word}.cmtw{font-size:10.5px;color:#475569;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmtzoom{position:fixed;inset:0;z-index:170;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:18px}.cmtbig{background:var(--pc);border-radius:6px;padding:20px 18px;width:min(520px,100%);max-height:85vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:spop .15s}.cmtbig .cmtc{font-size:13px}.cmtbt{font-size:20px;line-height:1.6;word-break:break-word}.cmtbig .cmtw{font-size:13px;margin-top:10px}
@@ -425,6 +425,10 @@ body.present .owntag{font-size:.65em}
 .exc{position:absolute;right:12px;bottom:10px;background:rgba(15,23,42,.6);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px}
 .exth{display:flex;gap:8px;overflow-x:auto}.exth img{width:170px;border-radius:8px;border:3px solid transparent;cursor:pointer;opacity:.75}.exth img.act{border-color:#16a34a;opacity:1}
 .exmain:fullscreen{border-radius:0}.exmain:fullscreen img{height:100vh;width:100vw}
+.ovbtn{display:block;width:calc(100% - 16px);margin:8px 8px 4px;padding:10px 12px;border-radius:12px;border:0;background:linear-gradient(90deg,#16a34a,#0891b2);color:#fff;font-family:'Kanit';font-size:15px;text-align:left}
+.ovtabs{flex-wrap:wrap;margin-top:10px}.ovsvg{width:100%;height:auto;font-family:'Kanit',sans-serif}.ovt{font-family:'Sarabun',sans-serif;font-size:15px;line-height:1.3;color:#0f172a}
+.ovn{opacity:0;animation:ovin .5s ease forwards}@keyframes ovin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ovp{stroke-dasharray:100;stroke-dashoffset:100;animation:ovdraw 4s ease forwards}@keyframes ovdraw{to{stroke-dashoffset:0}}
 .pj2top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:10px}
 .pj2prog{display:flex;align-items:center;gap:12px}.pj2ring{--p:0;width:62px;height:62px;border-radius:50%;background:conic-gradient(#16a34a calc(var(--p)*1%),#fee2e2 0);display:grid;place-items:center;position:relative}.pj2ring::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#fff}.pj2ring b{position:relative;font-family:'Kanit';font-size:15px}
 .pj2pt{font-family:'Kanit';font-weight:500;font-size:16px}.pj2stat{border-left:1px solid #e2e8f0;padding-left:14px}.pj2stat b{font-family:'Kanit';font-size:22px}.pj2stat span{color:#64748b;font-size:13px}
@@ -1364,7 +1368,36 @@ function ownerTag(t) {
   return ` <span class="owntag" title="${esc(who.join('\n'))}">🏷 ${esc(who.slice(0, 2).join(', '))}${who.length > 2 ? ` +${who.length - 2}` : ''}</span>`;
 }
 // เส้นแบ่งกลุ่ม step ในแถบข้าง: Step DE โครงการ (1–9) / Step มอบหมายงานของโรงเรียน (9.1–9.2)
-function stepSep(x) { const i = STEPS.indexOf(x); const lab = i === 0 ? '🧭 Step DE โครงการ' : x.id === 's9a' ? '🏫 Step มอบหมายงานของโรงเรียน' : ''; return lab ? `<div class="stepsep ${i === 0 ? 'first' : ''}"><span>${lab}</span></div>` : ''; }
+// ---- ภาพรวมกระบวนการ (SVG แอนิเมชัน) ----
+const OV_TABS = [
+  ['ภาพรวม', '🧭', 'เส้นทางทั้งวัน 3 ธ.ค. 2569 — แต่ละ Step วนรอบ “โจทย์ → ระดมความคิด → สรุป” แล้วส่งต่อขั้นถัดไป', [
+    ['Step 1', 'ทบทวนภาพฝันและเป้าหมายปีที่ 1', '08.30'], ['Step 2.1–2.3', 'ปรับภาพเด็ก · ภูเขาน้ำแข็ง · Vision', '08.45'], ['Step 3', 'ทบทวน Red Zone · การเปลี่ยนแปลง', '10.00'], ['Step 4', 'Red Zone + KPI ปีที่ 2', '10.40'],
+    ['Step 5', 'ออกแบบแผนการดำเนินงาน', '13.00'], ['Step 6', 'บทบาทผู้เกี่ยวข้อง', '14.00'], ['Step 7', 'Timeline การดำเนินงาน', '15.15'], ['Step 8', 'สรุปแผนและนำเสนอ', '15.30'],
+    ['Step 9', 'เชื่อมแผนปฏิบัติการ 2570', '16.00'], ['Step 9.1', 'โครงการและผู้รับผิดชอบ', '16.20'], ['Step 9.2', 'เครื่องมือวัด KPI', '16.40'], ['📊 PPT', 'สร้างไฟล์นำเสนอ DE ต้นน้ำ', 'จบ']]],
+  ['Facilitator / Co-Fa', '🎤', 'ผู้นำกระบวนการ: ตั้งโจทย์ ชวนคิด และพาทุกคนไปสู่ข้อสรุปร่วม', [
+    ['1', 'เปิดสไลด์อธิบาย', 'แท็บ 🖼'], ['2', 'อธิบายโจทย์ + คำถามนำ', 'หัว Step'], ['3', 'ให้แอดมินส่งโจทย์ขึ้นมือถือ', '📲'], ['4', 'ติดตามโพสต์อิทบนบอร์ด', '🗂'],
+    ['5', 'ชวนอภิปราย/จัดกลุ่มความเห็น', '👀'], ['6', 'ยืนยันผลสรุปร่วมกับวง', '📈'], ['7', 'นำเสนอด้วยเครื่องมือปากกา/จับเวลา', '🖥'], ['8', 'ไป Step ถัดไป', '→']]],
+  ['แอดมิน / Note Taker', '🧑‍💻', 'ผู้ดูแลระบบ: เตรียมข้อมูล รวบรวมความเห็น สรุปด้วย AI และบันทึกผล', [
+    ['ก่อน', 'ตั้งค่า + นำเข้าแผน/โครงการ', '⚙️'], ['ก่อน', 'เปิด QR ให้ผู้เข้าร่วม', '📱'], ['ระหว่าง', 'กดส่งโจทย์ขึ้นมือถือ', '📲'], ['ระหว่าง', 'ดูการ์ดเข้าบอร์ดแบบเรียลไทม์', '🗂'],
+    ['สรุป', 'คัดลอก Master Prompt ไป AI', '🤖'], ['สรุป', 'วางผล JSON กลับเข้าระบบ', '📥'], ['ตรวจ', 'แก้ไข/บันทึกผลสรุป', '💾'], ['จบ', 'สร้าง PPT / ส่งออกไฟล์', '📊']]],
+  ['ผู้เข้าร่วมระดมความคิด', '🙋', 'ครู ผู้บริหาร ผู้ปกครอง: ใช้มือถือของตัวเองส่งความเห็น', [
+    ['1', 'สแกน QR เปิดในเบราว์เซอร์', '📷'], ['2', 'เลือกกลุ่ม · ใส่ชื่อ', '👥'], ['3', 'อ่านโจทย์ของ Step', '📖'], ['4', 'เลือกหมวด / Red Zone', '🏷'],
+    ['5', 'เขียนโพสต์อิท แล้วกดส่ง', '✍️'], ['6', 'ดูความเห็นของเพื่อน', '👀'], ['7', 'แก้/ส่งเพิ่มได้ตลอด', '🔁'], ['8', 'รอโจทย์ Step ถัดไป', '⏭']]]];
+function ovSvg(t) {
+  const [, , , N] = OV_TABS[t]; const per = 4, W = 1000, bw = 205, bh = 96, gx = (W - per * bw) / (per + 1), gy = 70; const rows = Math.ceil(N.length / per); const H = rows * (bh + gy) + 20;
+  const pos = N.map((n, i) => { const r = Math.floor(i / per), c = r % 2 ? per - 1 - i % per : i % per; return [gx + c * (bw + gx), 20 + r * (bh + gy)]; });
+  const COL = ['#16a34a', '#2563eb', '#7c3aed', '#ea580c', '#0891b2', '#db2777'];
+  let path = ''; pos.forEach(([x, y], i) => { const cx = x + bw / 2, cy = y + bh / 2; path += (i ? ' L' : 'M') + cx + ' ' + cy; });
+  const nodes = N.map(([a, b, c], i) => { const [x, y] = pos[i]; const col = COL[Math.floor(i / per) % COL.length]; return `<g class="ovn" style="animation-delay:${i * .35}s"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="16" fill="#fff" stroke="${col}" stroke-width="3"/><rect x="${x}" y="${y}" width="${bw}" height="30" rx="16" fill="${col}"/><rect x="${x}" y="${y + 16}" width="${bw}" height="14" fill="${col}"/><text x="${x + 12}" y="${y + 21}" fill="#fff" font-size="15" font-weight="600">${esc(a)}</text><text x="${x + bw - 12}" y="${y + 21}" fill="#fff" font-size="14" text-anchor="end">${esc(c)}</text><foreignObject x="${x + 8}" y="${y + 34}" width="${bw - 16}" height="${bh - 38}"><div xmlns="http://www.w3.org/1999/xhtml" class="ovt">${esc(b)}</div></foreignObject></g>`; }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="ovsvg"><path d="${path}" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="#16a34a" stroke-width="6" stroke-linejoin="round" class="ovp" pathLength="100"/><circle r="11" fill="#f59e0b" stroke="#fff" stroke-width="3"><animateMotion dur="${N.length * .9}s" repeatCount="indefinite" path="${path}"/></circle>${nodes}</svg>`;
+}
+function ovOpen(t) { st.ovT = t == null ? (st.ovT || 0) : t; const T = OV_TABS[st.ovT];
+  modal(`<div class="ovwrap"><div class="row" style="align-items:center"><h3 style="margin:0" class="grow">🎬 ภาพรวมกระบวนการ DE ต้นน้ำ</h3><button class="ghost" onclick="closeModal()">✕</button></div>
+    <div class="seg ovtabs">${OV_TABS.map((x, i) => `<button class="${i === st.ovT ? 'act' : ''}" onclick="ovOpen(${i})">${i + 1}. ${x[1]} ${x[0]}</button>`).join('')}</div>
+    <p class="small mute" style="margin:6px 0 4px">${T[2]}</p>${ovSvg(st.ovT)}<div class="row" style="justify-content:flex-end"><button class="sm" onclick="ovOpen(${st.ovT})">↻ เล่นอีกครั้ง</button></div></div>`);
+  const m = document.querySelector('.ovwrap'); const box = m && m.closest('.box'); if (box) box.style.maxWidth = '1100px', box.style.width = '96vw';
+}
+function stepSep(x) { const i = STEPS.indexOf(x); const lab = i === 0 ? '🧭 Step DE โครงการ' : x.id === 's9a' ? '🏫 Step มอบหมายงานของโรงเรียน' : ''; return (i === 0 ? `<button class="ovbtn" onclick="ovOpen()">🎬 ภาพรวมกระบวนการ</button>` : '') + (lab ? `<div class="stepsep ${i === 0 ? 'first' : ''}"><span>${lab}</span></div>` : ''); }
 function nameToggle() { return `<label class="small row noprint nametg"><input type="checkbox" style="width:auto" ${st.hideNames ? '' : 'checked'} onchange="setHideNames(!this.checked)"> 🏷 แสดงป้ายชื่อผู้เขียน</label>`; }
 function setHideNames(v) { st.hideNames = v; localStorage.setItem('de_hidenames', v ? '1' : '0'); render.force = true; render(); }
 document.addEventListener('click', e => {
