@@ -736,6 +736,19 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 .kpact{border:1px solid #e2e8f0;border-radius:12px;background:#fff;margin-bottom:8px;overflow:hidden}.kpact>summary{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer;list-style:none}.kpact>summary::-webkit-details-marker{display:none}.kpat{flex:1;font-size:14.5px;line-height:1.35}.kcnt{font-size:12px;color:#0e7490;background:#ecfeff;border-radius:99px;padding:1px 8px;white-space:nowrap}
 .kplist{padding:4px 10px 10px;display:flex;flex-direction:column;gap:5px}.kprow{display:flex;gap:8px;align-items:flex-start;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;font-size:14px;line-height:1.4;cursor:pointer}.kprow input{width:20px;height:20px;flex:none;margin-top:1px}.kprow.on{background:#ecfeff;border-color:#22d3ee}.kpkra{margin-top:4px}.kpkra>summary{font-size:13px;color:#475569;cursor:pointer;padding:4px 0}
 .stale{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:8px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.sdiff{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:14px}.sdiff.warn{background:#fffbeb;border-color:#fcd34d}
+
+.icb{border-radius:16px;overflow:hidden;background:linear-gradient(#e0f2fe,#e0f2fe 20%,#bae6fd);margin-bottom:96px}
+.icb-r{position:relative;padding:10px 0}.icb-r.ice0{background:linear-gradient(#e0f2fe,#f0f9ff)}.icb-r.ice1{background:#bfe3fb}.icb-r.ice2{background:#9fd0f3}.icb-r.ice3{background:#7fbbe8}
+.icb-sh{position:absolute;inset:0;z-index:0}
+.ice0 .icb-sh{background:#fff;clip-path:polygon(32% 0,68% 0,92% 100%,8% 100%);box-shadow:inset 0 0 0 1px #cbd5e1}
+.ice1 .icb-sh{background:#e6f6ff;clip-path:polygon(8% 0,92% 0,97% 100%,3% 100%)}
+.ice2 .icb-sh{background:#d4eefc;clip-path:polygon(3% 0,97% 0,90% 100%,10% 100%)}
+.ice3 .icb-sh{background:#c3e6fa;clip-path:polygon(10% 0,90% 0,70% 100%,30% 100%)}
+.icb-in{position:relative;z-index:1}.ice0 .icb-in{padding:0 16%}.ice1 .icb-in{padding:0 6%}.ice2 .icb-in{padding:0 8%}.ice3 .icb-in{padding:0 16%}
+.icb-h{display:flex;gap:10px;align-items:baseline;justify-content:center;flex-wrap:wrap;padding:2px 0 6px;text-align:center}.icb-h b{font-family:'Kanit';font-size:16px;color:#0c4a6e}.icb-h small{color:#0369a1;font-size:12px}
+.icb-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.icb .col{background:rgba(255,255,255,.72);min-height:70px}
+.icb-wl{position:relative;height:0;border-top:3px dashed #0284c7;z-index:2}.icb-wl span{position:absolute;right:12px;top:-12px;background:#0284c7;color:#fff;font-size:12px;border-radius:99px;padding:1px 10px}
+@media(max-width:760px){.icb-cols{grid-template-columns:1fr}.ice0 .icb-in,.ice3 .icb-in{padding:0 4%}.ice1 .icb-in,.ice2 .icb-in{padding:0 2%}}
 </style>
 </head>
 <body>
@@ -1602,7 +1615,7 @@ function boardView(s) {
     ${canEdit() ? `<label class="small row"><input type="checkbox" style="width:auto" ${st.showHidden ? 'checked' : ''} onchange="st.showHidden=this.checked;render()"> แสดงการ์ดที่ซ่อน</label>` : ''}
     ${false ? `<label class="small row" title="จัดความเห็นกับ KPI ของผู้เสนอคนเดียวกันให้อยู่แถวเดียวกัน แยกตาม Red Zone"><input type="checkbox" style="width:auto" ${st.rzAlign ? 'checked' : ''} onchange="st.rzAlign=this.checked;localStorage.setItem('de_rzalign',this.checked?'1':'0');render.force=true;render()"> จัดเรียง Red Zone ตรงกับ KPI</label>` : ''}</div>
   ${hasRz && rzAll.length && s.id !== 's4' ? `<div class="gf rzf noprint"><span class="small mute" style="align-self:center">📍 Red Zone:</span><button class="${rf === 'all' ? 'act' : ''}" onclick="setRzf('all')">ทั้งหมด</button>${rzAll.map((r, k) => `<button class="${rf === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="setRzf(${k})"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${its.filter(i => (i.meta || {}).rz === r).length}</span></button>`).join('')}</div>` : ''}
-  ${s.id === 's4' ? s4Board() : `<div class="board">${s.cats.map(c => {
+  ${s.id === 's4' ? s4Board() : s.id === 's2b' ? iceBoard(s, vis) : `<div class="board">${s.cats.map(c => {
     const xs = sortCards(vis.filter(i => boardCat(i) === c.k));
     return `<div class="col" style="--cc:${c.color}" ${canEdit() ? `ondragover="ndOver(event)" ondragleave="ndLeave(event)" ondrop="ndDrop(event,'${c.k}')"` : ''}><h4><span>${esc(c.label)}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`;
   }).join('')}</div>`}`;
@@ -1644,6 +1657,14 @@ function noteHtml(i) {
       <button title="แก้ไข" onclick="editNote('${i.id}')">✏️</button>
       <select title="ย้ายหมวด" style="width:auto;padding:0 2px;font-size:12px" onchange="patchItem('${i.id}',{cat:this.value})">${s.cats.map(c => `<option value="${c.k}" ${c.k === i.cat ? 'selected' : ''}>${esc(c.label.slice(0, 18))}</option>`).join('')}</select>
       <button title="${i.hidden ? 'แสดง' : 'ซ่อน'}" onclick="patchItem('${i.id}',{hidden:${!i.hidden}})">${i.hidden ? '👁' : '🗑'}</button>` : ''}</div></div>`;
+}
+
+// กระดาน 2.2: พื้นหลังเป็นภูเขาน้ำแข็ง 4 ชั้น (เหนือผิวน้ำ 1 ชั้น + ใต้ผิวน้ำ 3 ชั้น) ซ้าย=เป็นอยู่ ขวา=อยากให้เกิด
+function iceBoard(s, vis) {
+  const LY = [['phenomenon', '① ปรากฏการณ์ (ของนักเรียน)', 'เหนือผิวน้ำ · สิ่งที่มองเห็น', 'ice0'], ['pattern', '② แบบแผนพฤติกรรม (ครู · ผอ. · ผู้ปกครอง)', 'ใต้ผิวน้ำ', 'ice1'], ['structure', '③ โครงสร้าง (เชิงระบบ)', 'ใต้ผิวน้ำ', 'ice2'], ['values', '④ ค่านิยมและคุณค่า', 'ใต้ผิวน้ำลึก · ราก', 'ice3']];
+  const col = c => { const xs = sortCards(vis.filter(i => boardCat(i) === c.k)); const asis = /_asis$/.test(c.k);
+    return `<div class="col icbc ${asis ? 'asis' : 'tobe'}" style="--cc:${asis ? '#64748b' : '#dc2626'}" ${canEdit() ? `ondragover="ndOver(event)" ondragleave="ndLeave(event)" ondrop="ndDrop(event,'${c.k}')"` : ''}><h4><span>${asis ? '📍 เป็นอยู่' : '🌟 อยากให้เกิด'}</span><span class="pill">${xs.length}</span></h4><div class="typers" data-cat="${c.k}"></div>${xs.map(noteHtml).join('') || '<div class="mute small">ยังไม่มีการ์ด</div>'}</div>`; };
+  return `<div class="icb">${LY.map(([k, lab, sub, cl], n) => `${n === 1 ? '<div class="icb-wl"><span>🌊 ระดับผิวน้ำ — เหนือน้ำ = มองเห็น · ใต้น้ำ = มองไม่เห็น</span></div>' : ''}<section class="icb-r ${cl}"><div class="icb-sh"></div><div class="icb-in"><div class="icb-h"><b>${lab}</b><small>${sub}</small></div><div class="icb-cols">${['asis', 'tobe'].map(t => s.cats.find(c => c.k === k + '_' + t)).filter(Boolean).map(col).join('')}</div></div></section>`).join('')}</div>`;
 }
 // ลากการ์ดไปวางต่างหมวด (เฉพาะแอดมิน PIN)
 function s5Meta(i) { const m = i.meta || {}; if (i.step !== 's5' || (i.cat !== 'act_new' && i.cat !== 'act_old' && i.cat !== 'measure' && i.cat !== 'kpilink')) return ''; const a = []; if (m.project) a.push(`<span class="s5chip pj">🏷 ${esc(m.project)}</span>`); L(m.kpis).forEach(k => a.push(`<span class="s5chip">KPI ${esc(k)}</span>`)); return a.length ? `<div class="s5chips">${a.join('')}</div>` : ''; }
