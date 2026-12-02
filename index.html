@@ -429,6 +429,11 @@ body.mpv{padding-right:430px}body.mpv .kafab{right:452px}body.mpv .savebar{left:
 .mpvtip{color:#94a3b8;font-size:12px;padding:8px 14px 0;text-align:center}body.present #mpvBtn,body.present #mpvPanel{display:none}body.present.mpv{padding-right:0}
 @media (max-width:1100px){#mpvPanel{width:100%}body.mpv{padding-right:0}}
 .pjkra{margin-top:4px;font-size:12px}.pjkra summary{cursor:pointer;color:#475569;white-space:nowrap}
+#pzcanvas{position:fixed;inset:0;z-index:70;pointer-events:none}body.pzdraw #pzcanvas{pointer-events:auto;cursor:crosshair}body:not(.present) #pzcanvas{display:none}
+#pzspotl{position:fixed;inset:0;z-index:69;pointer-events:none;background:radial-gradient(circle 150px at var(--x,50%) var(--y,50%),transparent 0,transparent 140px,rgba(0,0,0,.72) 160px)}
+#pzblack{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:end center;cursor:pointer}#pzblack span{color:#333;font-size:12px;margin-bottom:12px}
+#pztimer{position:fixed;top:14px;right:18px;z-index:80;background:#0f172a;color:#fff;font-family:'Kanit';font-size:28px;padding:6px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer}#pztimer.warn{background:#d97706}#pztimer.done{background:#dc2626;animation:sbpulse 1s infinite}
+.pzcols{display:inline-flex;gap:4px;align-items:center;margin:0 2px}.pzcols i{width:16px;height:16px;border-radius:50%;cursor:pointer;border:2px solid transparent}.pzcols i.act{border-color:#fff;box-shadow:0 0 0 1px #000}
 /* ---------- forms ---------- */
 .fset{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
 .fset legend{font-family:'Kanit';padding:0 6px}
@@ -1349,7 +1354,7 @@ function stepHead(s) {
     <ol class="qs">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</div>`;
 }
 // ลำดับแท็บตามขั้นตอนการทำงานจริง
-function tabOrder(s) { return s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['board', 'result', 'prompt']; }
+function tabOrder(s) { return s.id === 's4' ? ['pick', 'board', 'prompt', 'result'] : s.id === 's9' ? ['prompt', 'board', 'result'] : ['s2a', 's2b', 's2c', 's5', 's6'].includes(s.id) ? ['board', 'prompt', 'result'] : ['board', 'result', 'prompt']; }
 function tabBtn(s, t) {
   const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id] }[t]; if (!on) return '';
   const [ic, lab] = { pick: ['📥', 'ดึง Redzone'], board: ['🗂', 'ระดมความคิด'], result: ['📈', 'สรุปผล'], prompt: ['🤖', 'Master Prompt'] }[t];
@@ -1368,10 +1373,30 @@ function setTab(t) { if (st.editing && t !== 'result') return guardNav(() => set
 const boardOn = s => !s.noBoard || !!(settings().board_on || {})[s.id];
 function go(id) { if (st.editing && id !== st.step) return guardNav(() => go(id)); const s = STEP[id]; st.step = id; localStorage.setItem('de_step', id); st.editing = false; st.tab = firstTab(s); render.force = true; render(); scrollTo(0, 0); }
 function firstTab(s) { if (s.review) return 'review'; const on = { pick: s.id === 's4', board: boardOn(s), result: !!(RESULT_OF[s.id] || s.summary), prompt: !!MP[s.id] }; return tabOrder(s).find(t => on[t]) || 'result'; }
-function togglePresent() { document.body.classList.toggle('present'); pzReset(); laser(false); if (document.body.classList.contains('present')) { pzBar(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); } else document.exitFullscreen && document.fullscreenElement && document.exitFullscreen(); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present') && !$('#modal') && !$('#vlov')) { document.body.classList.remove('present'); pzReset(); laser(false); } });
+function togglePresent() { document.body.classList.toggle('present'); pzReset(); laser(false); if (!document.body.classList.contains('present')) pzExitTools(); if (document.body.classList.contains('present')) { pzBar(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => { }); } else document.exitFullscreen && document.fullscreenElement && document.exitFullscreen(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('present') && !$('#modal') && !$('#vlov')) { document.body.classList.remove('present'); pzExitTools(); pzReset(); laser(false); } });
 /* ---- โหมดนำเสนอ: ซูม / ลากเลื่อน / เลเซอร์ ---- */
-const PZ = { s: 1, tx: 0, ty: 0, drag: null, laser: false };
+const PZ = { s: 1, tx: 0, ty: 0, drag: null, laser: false, tool: '', col: '#ef4444', tmSet: 300, tmLeft: 300, tmRun: null };
+// ---- เครื่องมือเพิ่มในโหมดนำเสนอ: ปากกา ไฮไลต์ สปอตไลต์ จอดำ ตัวจับเวลา เปลี่ยน Step ----
+function pzCanvas() { let c = $('#pzcanvas'); if (!c) { c = document.createElement('canvas'); c.id = 'pzcanvas'; document.body.appendChild(c); const fit = () => { const im = c.width ? c.getContext('2d').getImageData(0, 0, c.width, c.height) : null; c.width = innerWidth; c.height = innerHeight; if (im) c.getContext('2d').putImageData(im, 0, 0); }; fit(); addEventListener('resize', fit);
+  let dn = null, snap = null; c.onpointerdown = e => { if (!/pen|hl/.test(PZ.tool)) return; dn = [[e.clientX, e.clientY]]; snap = c.getContext('2d').getImageData(0, 0, c.width, c.height); c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!dn) return; dn.push([e.clientX, e.clientY]); const x = c.getContext('2d'); x.putImageData(snap, 0, 0); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = PZ.tool === 'hl' ? 'rgba(250,204,21,.42)' : PZ.col; x.lineWidth = PZ.tool === 'hl' ? 22 : 4; x.beginPath(); x.moveTo(dn[0][0], dn[0][1]); dn.forEach(p => x.lineTo(p[0], p[1])); x.stroke(); };
+  c.onpointerup = c.onpointercancel = () => { dn = null; }; } return c; }
+function pzClear() { const c = $('#pzcanvas'); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+function pzTool(t) {
+  PZ.tool = PZ.tool === t ? '' : t; if (PZ.tool) laser(false);
+  document.body.classList.toggle('pzdraw', /pen|hl/.test(PZ.tool)); document.body.classList.toggle('pzspot', PZ.tool === 'spot');
+  if (/pen|hl/.test(PZ.tool)) pzCanvas();
+  ['pen', 'hl', 'spot'].forEach(k => { const b = $('#pzt-' + k); if (b) b.classList.toggle('act', PZ.tool === k); });
+  let sp = $('#pzspotl'); if (PZ.tool === 'spot' && !sp) { sp = document.createElement('div'); sp.id = 'pzspotl'; document.body.appendChild(sp); } if (PZ.tool !== 'spot' && sp) sp.remove();
+}
+function pzBlack() { let b = $('#pzblack'); if (b) { b.remove(); $('#pzt-blk').classList.remove('act'); return; } b = document.createElement('div'); b.id = 'pzblack'; b.innerHTML = '<span>กด B หรือคลิกเพื่อกลับ</span>'; b.onclick = pzBlack; document.body.appendChild(b); $('#pzt-blk').classList.add('act'); }
+const pzFmt = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+function pzTimerShow() { const e = $('#pztm'); if (e) e.textContent = pzFmt(PZ.tmLeft); let f = $('#pztimer'); if (PZ.tmRun || PZ.tmLeft !== PZ.tmSet) { if (!f) { f = document.createElement('div'); f.id = 'pztimer'; f.onclick = pzTimer; document.body.appendChild(f); } f.textContent = '⏱ ' + pzFmt(PZ.tmLeft); f.classList.toggle('warn', PZ.tmLeft <= 30); f.classList.toggle('done', PZ.tmLeft <= 0); } else if (f) f.remove(); }
+function pzTimer() { if (PZ.tmRun) { clearInterval(PZ.tmRun); PZ.tmRun = null; } else { if (PZ.tmLeft <= 0) PZ.tmLeft = PZ.tmSet; PZ.tmRun = setInterval(() => { PZ.tmLeft = Math.max(0, PZ.tmLeft - 1); if (!PZ.tmLeft) { clearInterval(PZ.tmRun); PZ.tmRun = null; } pzTimerShow(); }, 1000); } $('#pzt-tm') && $('#pzt-tm').classList.toggle('act', !!PZ.tmRun); pzTimerShow(); }
+function pzTimerSet() { const v = prompt('ตั้งเวลา (นาที)', String(PZ.tmSet / 60)); if (v == null) return; const m = Math.max(.5, +v || 5); clearInterval(PZ.tmRun); PZ.tmRun = null; PZ.tmSet = PZ.tmLeft = Math.round(m * 60); $('#pzt-tm') && $('#pzt-tm').classList.remove('act'); pzTimerShow(); }
+function pzNav(d) { const ids = STEPS.map(x => x.id); const i = ids.indexOf(st.step); const n = ids[i + d]; if (!n) return; pzClear(); go(n); if (!['result', 'board'].includes(st.tab) && RESULT_OF[n]) setTab('result'); }
+document.addEventListener('mousemove', e => { const sp = $('#pzspotl'); if (sp) { sp.style.setProperty('--x', e.clientX + 'px'); sp.style.setProperty('--y', e.clientY + 'px'); } });
 const isPres = () => document.body.classList.contains('present');
 function pzApply(anim) { const b = document.body; b.style.setProperty('--zs', PZ.s); b.style.setProperty('--tx', PZ.tx + 'px'); b.style.setProperty('--ty', PZ.ty + 'px'); b.classList.toggle('zoomed', PZ.s > 1.001); b.classList.toggle('pzanim', !!anim); const z = $('#pzpct'); if (z) z.textContent = Math.round(PZ.s * 100) + '%'; }
 function pzReset() { PZ.s = 1; PZ.tx = 0; PZ.ty = 0; pzApply(true); }
@@ -1385,8 +1410,8 @@ function pzStep(f) { pzAt(PZ.s * f, innerWidth / 2, innerHeight / 2, true); }
 function pzBar() {
   if ($('#pzbar')) return;
   const d = document.createElement('div'); d.id = 'pzbar'; d.className = 'pzbar';
-  d.innerHTML = `<button title="ซูมออก (−)" onclick="pzStep(1/1.25)">－</button><span id="pzpct">100%</span><button title="ซูมเข้า (+)" onclick="pzStep(1.25)">＋</button><button title="พอดีจอ (0)" onclick="pzReset()">⤢</button><span class="sep"></span><button id="lzbtn" title="เลเซอร์พอยเตอร์ (L)" onclick="laser()">🔴 เลเซอร์</button><span class="sep"></span><button title="ออกจากโหมดนำเสนอ (Esc)" onclick="togglePresent()">✕</button>
-    <div class="pzhelp">ดับเบิลคลิก = ซูมจุดนั้น · Ctrl+ล้อเมาส์ = ซูม · ลากเมาส์ = เลื่อนภาพ (ตอนซูม) · L = เลเซอร์</div>`;
+  d.innerHTML = `<button title="ซูมออก (−)" onclick="pzStep(1/1.25)">－</button><span id="pzpct">100%</span><button title="ซูมเข้า (+)" onclick="pzStep(1.25)">＋</button><button title="พอดีจอ (0)" onclick="pzReset()">⤢</button><span class="sep"></span><button id="lzbtn" title="เลเซอร์พอยเตอร์ (L)" onclick="laser()">🔴 เลเซอร์</button><button id="pzt-pen" title="ปากกาเขียนบนจอ (P)" onclick="pzTool('pen')">✏️ ปากกา</button><button id="pzt-hl" title="ปากกาไฮไลต์ (H)" onclick="pzTool('hl')">🖍 ไฮไลต์</button><span class="pzcols">${['#ef4444', '#2563eb', '#16a34a', '#111827'].map(c => `<i style="background:${c}" class="${c === PZ.col ? 'act' : ''}" onclick="PZ.col='${c}';document.querySelectorAll('.pzcols i').forEach(x=>x.classList.toggle('act',x===this))"></i>`).join('')}</span><button title="ลบหมึกทั้งหมด (C)" onclick="pzClear()">🧽</button><button id="pzt-spot" title="สปอตไลต์ (S)" onclick="pzTool('spot')">🔦</button><button id="pzt-blk" title="พักจอดำ (B)" onclick="pzBlack()">⬛</button><button id="pzt-tm" title="ตัวจับเวลา (T) — คลิกขวาเพื่อเปลี่ยนเวลา" onclick="pzTimer()" oncontextmenu="pzTimerSet();return false">⏱ <span id="pztm">5:00</span></button><span class="sep"></span><button title="Step ก่อนหน้า (←)" onclick="pzNav(-1)">◀</button><button title="Step ถัดไป (→)" onclick="pzNav(1)">▶</button><span class="sep"></span><button title="ออกจากโหมดนำเสนอ (Esc)" onclick="togglePresent()">✕</button>
+    <div class="pzhelp">ดับเบิลคลิก = ซูม · Ctrl+ล้อเมาส์ = ซูม · ลาก = เลื่อนภาพ · L เลเซอร์ · P ปากกา · H ไฮไลต์ · C ลบหมึก · S สปอตไลต์ · B จอดำ · T จับเวลา · ←/→ เปลี่ยน Step</div>`;
   document.body.appendChild(d);
 }
 function laser(on) {
@@ -1414,9 +1439,12 @@ document.addEventListener('wheel', e => {
 }, { passive: false });
 document.addEventListener('keydown', e => {
   if (!isPres() || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || $('#modal') || $('#vlov')) return;
-  if (e.key === '+' || e.key === '=') pzStep(1.25); else if (e.key === '-' || e.key === '_') pzStep(1 / 1.25); else if (e.key === '0') pzReset(); else if (e.key === 'l' || e.key === 'L' || e.key === 'ส') laser();
+  if (e.key === '+' || e.key === '=') pzStep(1.25); else if (e.key === '-' || e.key === '_') pzStep(1 / 1.25); else if (e.key === '0') pzReset(); else if (e.key === 'l' || e.key === 'L' || e.key === 'ส') { pzTool(''); PZ.tool = ''; laser(); }
+  else if (/^[pPย]$/.test(e.key)) pzTool('pen'); else if (/^[hH้]$/.test(e.key)) pzTool('hl'); else if (/^[cCแ]$/.test(e.key)) pzClear(); else if (/^[sSห]$/.test(e.key)) pzTool('spot'); else if (/^[bBิ]$/.test(e.key)) pzBlack(); else if (/^[tTะ]$/.test(e.key)) pzTimer();
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown') pzNav(1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') pzNav(-1);
 });
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isPres()) { document.body.classList.remove('present'); pzReset(); laser(false); } });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isPres()) { document.body.classList.remove('present'); pzReset(); laser(false); pzExitTools(); } });
+function pzExitTools() { if (PZ.tool) pzTool(PZ.tool); const c = $('#pzcanvas'); if (c) c.remove(); const b = $('#pzblack'); if (b) b.remove(); clearInterval(PZ.tmRun); PZ.tmRun = null; PZ.tmLeft = PZ.tmSet; pzTimerShow(); }
 
 /* ---- board ---- */
 // การเรียงการ์ดบนบอร์ด
@@ -1837,7 +1865,7 @@ function pjSplit(r) {
 }
 const pjCodesIn = t => Array.from(new Set((DEPPTX.plain(T(t || '')).match(/\d+\.\d+(?:\.\d+)?/g) || [])));
 // KPI ผู้เกี่ยวข้อง (ครู/ผู้บริหาร/ผู้ปกครอง) จาก Step 4
-const kraKpis = () => L(R('redzones_y2').kra_other).flatMap(g => L(g.kpis).map(k => ({ kra: g.kra, k }))).filter(x => kpiCode(x.k));
+const kraKpis = () => settings().count_kra === false ? [] : L(R('redzones_y2').kra_other).flatMap(g => L(g.kpis).map(k => ({ kra: g.kra, k }))).filter(x => kpiCode(x.k));
 const pjAllowed = rz => [...kpi3(rz).map(k => kpiCode(k)), ...kraKpis().map(x => kpiCode(x.k))];
 function pjOwn(r) { if (Array.isArray(r.kpis)) return r.kpis; const sp = pjSplit(r); const ks = pjAllowed(r.redzone); return pjCodesIn(sp.k + '\n' + sp.a).filter(c => ks.includes(c)); }
 function pjOwnToggle(i, c) { pjSave(d => { const r = d.items[i]; const o = pjOwn(r).slice(); const j = o.indexOf(c); if (j >= 0) o.splice(j, 1); else o.push(c); r.kpis = o.sort(); }); }
@@ -2781,6 +2809,7 @@ function openSettings() {
     <div class="row"><div class="grow">${fld('วันที่จัด', `<input id="setDate" value="${esc(s.date || '')}">`)}</div><div class="grow">${fld('สถานที่', `<input id="setVenue" value="${esc(s.venue || '')}">`)}</div></div>
     ${fld('กลุ่มย่อย (บรรทัดละ 1 กลุ่ม เช่น "กลุ่ม 1 ฝ่ายบริหาร-วิชาการ")', `<textarea id="setGroups" rows="5">${esc(groups().map(g => g.name).join('\n'))}</textarea>`)}
     ${fld('เปิดเมนู "ระดมความคิด" ในขั้นที่ปิดไว้ (ค่าเริ่มต้น: ปิด)', `<div class="row" style="gap:14px;flex-wrap:wrap">${STEPS.filter(x => x.noBoard && x.cats.length).map(x => `<label class="row small" style="gap:6px"><input type="checkbox" class="setBoard" data-s="${x.id}" style="width:auto" ${(s.board_on || {})[x.id] ? 'checked' : ''}> Step ${x.no}</label>`).join('')}</div>`)}
+    <label class="row small" style="gap:8px;margin:6px 0 10px"><input type="checkbox" id="setKra" style="width:auto" ${settings().count_kra === false ? '' : 'checked'}> Step 9.1: นับ KPI ผู้เกี่ยวข้อง (2.x ครู · 3.x ผู้บริหาร · 4.x ผู้ปกครองและชุมชน) ในการหาผู้รับผิดชอบ KPI</label>
     ${fld('Step 4: จำนวน Red Zone ที่ครูแต่ละคนเลือก (ลงกรอบสำคัญมาก-เร่งด่วนมาก)', `<input id="setPick" type="number" min="1" max="8" value="${s4N()}" style="width:90px">`)}
     ${fld('เปลี่ยน PIN ผู้ดำเนินการ (เว้นว่าง = ไม่เปลี่ยน)', `<input id="setPin" type="password" inputmode="numeric">`)}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="pri" id="setOk">บันทึกตั้งค่า</button></div>
@@ -2791,7 +2820,7 @@ function openSettings() {
     <button class="danger" onclick="hideAll()">ซ่อนการ์ดทดสอบทั้งหมด</button></div>`);
   $('#setOk').onclick = async () => {
     const names = toList($('#setGroups').value).slice(0, 10);
-    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), groups: names.map((n, i) => ({ no: i + 1, name: n })), s4_pick: Math.max(1, Math.min(8, +$('#setPick').value || 3)), board_on: Object.fromEntries(Array.from(document.querySelectorAll('.setBoard')).map(c => [c.dataset.s, c.checked])) };
+    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), groups: names.map((n, i) => ({ no: i + 1, name: n })), count_kra: $('#setKra').checked, s4_pick: Math.max(1, Math.min(8, +$('#setPick').value || 3)), board_on: Object.fromEntries(Array.from(document.querySelectorAll('.setBoard')).map(c => [c.dataset.s, c.checked])) };
     if ($('#setPin').value.trim()) patch.pin_hash = await sha($('#setPin').value.trim());
     await saveSettings(patch); closeModal(); toast('บันทึกตั้งค่าแล้ว');
   };
