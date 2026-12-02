@@ -788,6 +788,8 @@ body.nd-on .board .col{outline:2px dashed #cbd5e1;outline-offset:-3px}
 .igrow{display:grid;grid-template-columns:1fr 28px 1fr;gap:8px;align-items:center;margin-top:6px}.igsrc{display:flex;flex-direction:column;gap:4px}.igc{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:4px 8px;font-size:13px;color:#475569}.igar{font-size:20px;color:#d97706;text-align:center}.igout{background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14.5px}.igkept{margin-top:10px;font-size:13px}.igkept summary{cursor:pointer;color:#64748b}
 @media(max-width:700px){.igrow{grid-template-columns:1fr}.igar{transform:rotate(90deg)}}
 .igi.stale{opacity:.55;background:#f1f5f9;border-radius:8px}.igst{color:#b45309;font-weight:600;font-size:12px}
+.aistale{display:inline-block;font-size:11.5px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:8px;padding:1px 8px;margin-top:3px}
+.s5sets{margin:10px 0;padding:10px 12px;background:#ecfdf5;border:1px solid #86efac;border-radius:12px;font-size:14px}.s5sets .pacts{display:flex;gap:8px;margin-top:8px}.s5sets .pacts button{flex:1;font-size:13px;padding:7px 8px;border-radius:999px;border:1px solid #16a34a;background:#fff;color:#166534;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -1662,7 +1664,7 @@ function s4Board() {
   const N = s4N(), rk = s4Rank(), ps = s4Picks(), mx = Math.max(1, ...rk.map(r => r.count));
   const kp = stepItems('s4', canEdit() && st.showHidden).filter(i => i.cat === 'kpi' && (st.gfilter === 'all' || i.group_no == st.gfilter));
   const tag = f => { const x = S4FROM[f]; return x ? `<span class="s4from" style="--cc:${x[1]}">${x[0]}</span>` : ''; };
-  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}</div>` : ''}${L(R('rz_ice').matched).filter(m => m.fits && m.fits.trim() === r.name).map(m => `<div class="s4merged">🧊 ภูเขาน้ำแข็งเข้ากับข้อนี้: ${esc(m.phenomenon)}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}${(r.merged || []).map(g => `<div class="s4merged">🔗 หลอมรวมจาก “${esc(g.name)}”${g.reason ? ' — ' + esc(g.reason) : ''}${canEdit() ? ` <a href="#" class="noprint" onclick="s4Unmerge(${esc(JSON.stringify(g.name))});return false">ยกเลิก</a>` : ''}</div>`).join('')}${s4MergeUi(r, rk)}</td>
+  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}${r.from === 'ice' && aiStaleIce(r) ? ' ' + aiChip(aiStaleIce(r)) : ''}</div>` : ''}${L(R('rz_ice').matched).filter(m => m.fits && m.fits.trim() === r.name).map(m => `<div class="s4merged">🧊 ภูเขาน้ำแข็งเข้ากับข้อนี้: ${esc(m.phenomenon)}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}${(r.merged || []).map(g => `<div class="s4merged">🔗 หลอมรวมจาก “${esc(g.name)}”${g.reason ? ' — ' + esc(g.reason) : ''}${canEdit() ? ` <a href="#" class="noprint" onclick="s4Unmerge(${esc(JSON.stringify(g.name))});return false">ยกเลิก</a>` : ''}</div>`).join('')}${s4MergeUi(r, rk)}</td>
     <td style="width:38%"><div class="s4bar"><i style="width:${r.count / mx * 100}%"></i><b>${r.count}</b></div><div class="small mute" title="${esc(r.who.map(i => i.author || gname(i.group_no)).join(', '))}">น้ำหนักลำดับ ${r.weight}${r.who.length && !st.hideNames ? ' · ' + esc(r.who.slice(0, 4).map(i => ((i.meta || {}).anon || !i.author) ? gname(i.group_no) : i.author).join(', ')) + (r.who.length > 4 ? ` +${r.who.length - 4}` : '') : ''}</div></td>
     <td class="s4kc">${kp.filter(i => (i.meta || {}).rz === r.name).map(noteHtml).join('') || '<span class="mute small">—</span>'}</td></tr>`).join('');
   return `<div class="s4sum"><div><b>${ps.length}</b> คนส่งแล้ว</div><div>เลือกคนละ <b>${N}</b> เรื่อง</div><div>KPI <b>${kp.length}</b> ข้อ</div><div class="small mute">อันดับ = จำนวนคนที่เลือก (เท่ากันดูน้ำหนักลำดับ: อันดับ 1 = ${N} คะแนน …)</div></div>
@@ -2184,7 +2186,7 @@ function projView(d) {
     ${pjChecklist(f)}${kaFab()}
     <div class="pjwrap"><h3 class="pjt">ตารางความเชื่อมโยงแผน DE กับแผนปฏิบัติการ ปีงบประมาณ ${FY}${f ? `<br><small style="color:#B91C1C">Red Zone: ${esc(f)}</small>` : ''}</h3>
     <table class="pjtbl"><thead><tr>${ed ? '<th class="noprint" style="width:48px">ใช้</th>' : ''}<th style="width:46px">ลำดับ</th>${PJ_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
-    ${it.map((r, n) => { const i = r._i; return `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${n + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([fk]) => `<td>${fk === 'issue' ? pjIssueCell(r, i, ed) : fk === 'own' ? pjOwnCell(r, i, ed) : fk === 'percent' ? pctBar(r.percent)  : cellEd('projects_y2', i, fk, r[fk], ed)}${fk === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
+    ${it.map((r, n) => { const i = r._i; return `<tr class="${r.use === false ? 'off' : ''} ${r.match === 'ใกล้เคียง' ? 'near' : ''}">${ed ? `<td class="noprint" style="text-align:center"><input type="checkbox" ${r.use === false ? '' : 'checked'} onchange="pjUse(${i},this.checked)" style="width:20px;height:20px"></td>` : ''}<td style="text-align:center">${n + 1}${ed ? `<div class="noprint"><b class="pjdel" title="ลบแถว" onclick="pjDel(${i})">🗑</b></div>` : ''}</td>${PJ_COLS.map(([fk]) => `<td>${fk === 'issue' ? pjIssueCell(r, i, ed) : fk === 'own' ? pjOwnCell(r, i, ed) : fk === 'percent' ? pctBar(r.percent)  : cellEd('projects_y2', i, fk, r[fk], ed)}${fk === 'project' && r.match === 'ใกล้เคียง' ? '<span class="pjnear">ใกล้เคียง/ประยุกต์</span>' : ''}${fk === 'note' && aiStalePj(r) ? aiChip(aiStalePj(r) + ' — ความเห็นอาจไม่ตรง') : ''}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${PJ_COLS.length + 2}" class="mute" style="text-align:center">ยังไม่มีรายการ</td></tr>`}
     </tbody></table></div>`;
 }
 // ---- 9.1 มุมมองการ์ด (ใช้งานหลัก) ----
@@ -2222,6 +2224,14 @@ function pjCards(d) {
     <div class="gf rzf noprint" style="margin-bottom:10px"><button class="${!f ? 'act' : ''}" onclick="st.pjf='';render.force=true;render()">ทุก Red Zone</button>${rzs.map((r, k) => `<button class="${f === r ? 'act' : ''}" style="--rc:${RZC[k % RZC.length]}" onclick="st.pjf=${esc(JSON.stringify(r)).replace(/"/g, '&quot;')};render.force=true;render()"><span class="sw" style="background:${RZC[k % RZC.length]}"></span> ${esc(r)} <span class="mute small">${all.filter(x => x.redzone === r).length}</span></button>`).join('')}</div>
     ${groups}${kraSec}${kaFab()}`;
 }
+
+// ---- ความเห็น AI ที่ผูกกับข้อมูลต้นทาง: ตรวจว่ายังตรงกับผลสรุปปัจจุบันหรือไม่ (ไม่ตรง = ติดป้ายเตือน ไม่แก้ข้อความของ AI) ----
+const aiChip = t => `<span class="aistale" title="${esc(t)}">⚠️ ${esc(t)}</span>`;
+const aiPl = t => DEPPTX.plain(String(t || '')).replace(/\s+/g, ' ').trim();
+function aiStaleIce(r) { const ph = icePhen().map(aiPl); if (!ph.length || !r.reason) return ''; const segs = String(r.reason).split(/\s*\/\s*/).map(aiPl).filter(Boolean); return segs.some(g => ph.some(p => p.includes(g) || g.includes(p))) ? '' : 'ที่มา (ปรากฏการณ์) ไม่ตรงกับภูเขาน้ำแข็งปัจจุบัน'; }
+function aiStalePj(r) { const rz = L(R('redzones_y2').items).map(x => aiPl(x.name)); const ap = L(R('aplan_' + FY).projects).map(x => aiPl(x.name)); const w = [];
+  if (rz.length && r.redzone && !rz.includes(aiPl(r.redzone))) w.push('Red Zone นี้ไม่อยู่ในผลสรุป Step 4 แล้ว'); if (ap.length && r.project && !ap.includes(aiPl(r.project))) w.push('ไม่พบโครงการนี้ในแผนที่นำเข้า'); return w.join(' · '); }
+function aiStaleTool(r) { const w = []; const k = kpiCode(r.kpi); if (k && L(R('redzones_y2').items).length && !L(R('redzones_y2').items).some(x => kpi3(x.name).some(q => kpiCode(q) === k)) && !kraKpis().some(x => kpiCode(x.k) === k)) w.push('KPI นี้ไม่อยู่ในผลสรุป Step 4 แล้ว'); if (r.project && L(R('aplan_' + FY).projects).length && !L(R('aplan_' + FY).projects).some(x => aiPl(x.name) === aiPl(r.project))) w.push('ไม่พบโครงการนี้ในแผน'); return w.join(' · '); }
 function pjIssueCell(r, i, ed) { const sp = pjSplit(r); const fk = r.kpi_rel != null || r.act_rel != null;
   if (fk && !String(sp.k).trim() && !String(sp.a).trim()) return ed ? `<div class="noprint" style="text-align:center">${cellEd('projects_y2', i, 'kpi_rel', '', ed)}</div>` : '<span class="mute small">—</span>';
   return `<div class="pjsec"><div class="pjsh">🎯 KPI ที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'kpi_rel', sp.k, ed) : cellEd('projects_y2', i, 'issue', r.issue, ed)}</div><div class="pjsec"><div class="pjsh">🧩 กิจกรรมที่เกี่ยวข้อง</div>${fk || !ed ? cellEd('projects_y2', i, 'act_rel', sp.a, ed) : (sp.a ? `<div class="tcell">${rich(sp.a)}</div>` : '<span class="mute small">—</span>')}</div>`; }
@@ -2326,7 +2336,7 @@ function toolView(d, saved) {
     ${canEdit() && !saved ? `<button class="sm" onclick="saveResult('tools_y2', JSON.parse(JSON.stringify(compose('s9b'))))">💾 บันทึกร่างนี้</button>` : ''}
     <button class="sm vlbtn" onclick="toolPrompt()">🤖 Master Prompt สร้างเครื่องมือ (.docx)</button><button class="sm" onclick="exportTable('tools_y2','docx')">📄 ส่งออก .docx</button><button class="sm" onclick="exportTable('tools_y2','xlsx')">📊 ส่งออก .xlsx</button></div>
     <div class="pjwrap"><h3 class="pjt">เครื่องมือสำหรับวัด KPI ปีงบประมาณ ${FY}</h3><table class="pjtbl"><thead><tr><th style="width:46px">ลำดับ</th>${TL_COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
-    ${it.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td>${TL_COLS.map(([f]) => `<td>${cellEd('tools_y2', i, f, r[f], ed)}${f === 'tool' && (r.multi || (kpiOwners()[kpiCode(r.kpi)] || []).length > 1) ? '<span class="pjnear" style="background:#fef3c7">🔀 รวมหลายแหล่ง</span>' : ''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="7" class="mute" style="text-align:center">ยังไม่มี KPI — สรุป Step 4 ก่อน</td></tr>`}</tbody></table></div>`;
+    ${it.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td>${TL_COLS.map(([f]) => `<td>${cellEd('tools_y2', i, f, r[f], ed)}${f === 'method' && aiStaleTool(r) ? aiChip(aiStaleTool(r) + ' — วิธีวัดอาจไม่ตรง') : ''}${f === 'tool' && (r.multi || (kpiOwners()[kpiCode(r.kpi)] || []).length > 1) ? '<span class="pjnear" style="background:#fef3c7">🔀 รวมหลายแหล่ง</span>' : ''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="7" class="mute" style="text-align:center">ยังไม่มี KPI — สรุป Step 4 ก่อน</td></tr>`}</tbody></table></div>`;
 }
 function toolRows() { return L((R('tools_y2').items ? R('tools_y2') : compose('s9b')).items); }
 const DOCX_RULES = `รูปแบบเอกสาร (บังคับ): ไฟล์ .docx ภาษาไทยแบบเอกสารวิชาการ/ราชการ
@@ -3390,6 +3400,23 @@ function s5BarHtml() {
 }
 let s5barT; function s5BarSoon() { clearTimeout(s5barT); s5barT = setTimeout(() => { const b = $('#s5bar'); if (b && MODE === 'join') b.innerHTML = s5BarHtml(); }, 250); }
 ['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, e => { if (MODE === 'join' && st.step === 's5' && e.target.closest && e.target.closest('.pjoin') && !e.target.closest('#s5bar')) s5BarSoon(); }, true));
+function s5MySets(rz) { const m = {}; stepItems('s5').filter(i => (i.meta || {}).cid === CID && (i.meta || {}).rz === rz && (i.meta || {}).set).forEach(i => (m[i.meta.set] = m[i.meta.set] || []).push(i)); return Object.values(m).sort((a, b) => (a[0].created_at < b[0].created_at ? -1 : 1)); }
+function s5SetsHtml(rz) { const ss = s5MySets(rz); if (!ss.length) return '';
+  return `<div class="s5sets">✓ Red Zone นี้คุณส่งไปแล้ว <b>${ss.length}</b> ชุด (${ss.reduce((a, x) => a + x.length, 0)} ข้อ) — เหมือนโพสอิทที่แปะไปแล้ว
+    <div class="pacts"><button onclick="s5More()">➕ ส่งชุดเพิ่ม</button><button onclick="s5Back()">↩ ดึงกลับมาแก้ไข</button></div></div>`; }
+function s5More() { st.jidx = 0; render.force = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('กรอกชุดใหม่ได้เลย แล้วกด “แปะโพสอิททั้งชุด”'); }
+function s5Back() { const ss = s5MySets(st.jsrz.s5); if (!ss.length) return; if (ss.length === 1) return s5Pull(0);
+  const lab = (x, n) => `ชุด ${n + 1} · ${x.filter(i => i.cat === 'act_old' || i.cat === 'act_new').map(i => i.content).slice(0, 2).join(', ') || x[0].content}`;
+  modal(`<h3>↩ ดึงชุดไหนกลับมาแก้ไข</h3><div class="pjlist">${ss.map((x, n) => `<button class="pjopt" onclick="closeModal();s5Pull(${n})">${esc(lab(x, n))} <span class="mute small">(${x.length} ข้อ)</span></button>`).join('')}</div>`); }
+async function s5Pull(n) { const rz = st.jsrz.s5, ss = s5MySets(rz), xs = ss[n]; if (!xs) return;
+  const by = c => xs.filter(i => i.cat === c);
+  st.jl[s5k('act_old')] = by('act_old').map(i => i.content).concat(L(st.jl[s5k('act_old')]).filter(t => String(t).trim())); if (!st.jl[s5k('act_old')].length) st.jl[s5k('act_old')] = [''];
+  st.jl[s5k('act_new')] = by('act_new').map(i => i.content).concat(L(st.jl[s5k('act_new')]).filter(t => String(t).trim())); if (!st.jl[s5k('act_new')].length) st.jl[s5k('act_new')] = [''];
+  by('quality').forEach(i => { const m = i.meta || {}, note = (String(i.content).split(' — ')[1] || '').trim(); st.jq[s5k(m.act)] = { level: m.level, note }; });
+  by('measure').forEach(i => { const m = i.meta || {}; st.jm[s5k(m.act)] = i.content; if (m.project) st.jpj[s5k(m.act)] = m.project; });
+  by('kpilink').forEach(i => { const m = i.meta || {}; st.jkp[s5k(m.act)] = L(m.kpis).slice(); });
+  for (const i of xs) await patchItem(i.id, { hidden: true });
+  render.force = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('ดึงทั้งชุดกลับมาแก้ไขแล้ว — แก้แล้วกด “แปะโพสอิททั้งชุด”'); }
 async function s5SendAll() {
   const { rz, o } = s5Collect(); if (!rz) return toast('เลือก Red Zone ก่อน');
   const rows = S5SET.flatMap(([k]) => o[k]); if (!rows.length) return toast('กรอกอย่างน้อย 1 ใบก่อนส่ง');
@@ -3524,6 +3551,7 @@ function renderJoin() {
     </div>
     <div class="pdots ${pads.length < 2 ? 'hidden' : ''}">${pads.map((p, i) => `<button class="${i === cur ? 'act' : ''}" style="--pc:${PADS[i % PADS.length]}" onclick="padGo(0,${i})" aria-label="${esc(p.label)}"></button>`).join('')}</div>
     ${rzKind && srz && s.id !== 's5' && s.id !== 's4' && rzs[rzIdx + 1] ? `<button class="nxtrz" onclick="setStepRz('${s.id}',${rzIdx + 1})">➡️ ไป Red Zone ถัดไป<small>${esc(rzs[rzIdx + 1])}</small></button>` : ''}`}
+    ${s.id === 's5' && srz ? s5SetsHtml(srz) : ''}
     ${s.id === 's5' && srz ? `<div class="pwide" style="--pc:#d1fae5"><div class="tape"></div><div class="prz7" style="background:${RZC[rzIdx % RZC.length]}">📍 ${esc(srz)}</div>
       <div class="phead"><span class="pno" style="background:#7c3aed">4</span><span class="plab">การวัดประเมินผล / เครื่องมือวัด — กรอกให้แต่ละกิจกรรม</span></div>
       <div id="p4body">${measHtml()}</div>
