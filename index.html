@@ -1852,8 +1852,7 @@ function editNote(id) {
 }
 // ✏️ แก้ไขโพสต์อิท "วิเคราะห์คุณภาพกิจกรรมเดิม": ระดับ + เหตุผล + จุดที่ต้องปรับ
 function editQual(id) {
-  const i = st.items.get(id); if (!i) return; const m = i.meta || {}, q = qParse(i); let act = m.act;
-  if (!act) { const x = String(i.content || '').match(/^(.*?)[\s:：]+ระดับ\s*(\d)\s*(?:[—\-:]\s*)?(.*)$/); if (x) { act = x[1].trim(); q.level = q.level || +x[2]; if (!q.reason && !q.note) q.note = x[3].trim(); } else act = String(i.content || ''); }
+  const i = st.items.get(id); if (!i) return; const m = i.meta || {}, q = qParse(i); const act = q.act || m.act || '';
   modal(`<h3>✏️ คุณภาพกิจกรรมเดิม</h3>
     <div class="fld"><label>กิจกรรม</label><input id="eqA" value="${esc(act)}"></div>
     <div class="fld"><label>ระดับ</label><select id="eqL">${QLV.map((t, k) => `<option value="${k + 1}" ${+q.level === k + 1 ? 'selected' : ''}>ระดับ ${k + 1}: ${esc(t)}</option>`).join('')}</select></div>
@@ -3488,8 +3487,13 @@ function joinPads(s) {
 const QLV = ['ยังไม่เห็นการเปลี่ยนแปลงที่ชัดเจน', 'ครูเริ่มปรับการสอน ผลต่อเด็กยังน้อย', 'เด็กบางส่วนดีขึ้น โรงเรียนเริ่มนำไปใช้', 'เด็กส่วนใหญ่บรรลุ มีระบบสนับสนุนชัดเจน', 'บรรลุเป้าหมาย ต่อเนื่องและยั่งยืน'];
 // โพสต์อิทคุณภาพกิจกรรมเดิม: "กิจกรรม: ระดับ n — เหตุผล: … — ต้องปรับ: …" (เก็บ reason/note ใน meta ด้วย)
 const qText = (act, lv, reason, note) => `${act}: ระดับ ${lv}${String(reason || '').trim() ? ' — เหตุผล: ' + String(reason).trim() : ''}${String(note || '').trim() ? ' — ต้องปรับ: ' + String(note).trim() : ''}`;
-function qParse(i) { const m = i.meta || {}; if (m.reason != null || m.note != null) return { level: m.level, reason: m.reason || '', note: m.note || '' };
-  const parts = String(i.content || '').split(' — ').slice(1); let reason = '', note = ''; parts.forEach(x => { if (/^เหตุผล\s*[:：]/.test(x)) reason = x.replace(/^เหตุผล\s*[:：]\s*/, ''); else note = (note ? note + ' ' : '') + x.replace(/^ต้องปรับ\s*[:：]\s*/, ''); }); return { level: m.level, reason, note }; }
+// อ่านจากข้อความบนโพสต์อิทเป็นหลัก (ข้อความคือสิ่งที่แก้ล่าสุด — meta อาจค้างจากตอนส่งครั้งแรก)
+function qParse(i) {
+  const m = i.meta || {}, c = String(i.content || ''), x = c.match(/^([\s\S]*?)[\s:：]+ระดับ\s*(\d)\s*([\s\S]*)$/);
+  if (!x) return { act: m.act || c, level: m.level, reason: m.reason || '', note: m.note || '' };
+  let reason = '', note = ''; x[3].replace(/^\s*[—\-:]\s*/, '').split(/\s+—\s+/).forEach(t => { t = t.trim(); if (!t) return; if (/^เหตุผล\s*[:：]/.test(t)) reason = t.replace(/^เหตุผล\s*[:：]\s*/, ''); else { const v = t.replace(/^ต้องปรับ\s*[:：]\s*/, ''); note = note ? note + ' ' + v : v; } });
+  return { act: x[1].trim() || m.act || '', level: +x[2], reason, note };
+}
 const s5k = (k) => (st.jsrz[st.step] || '') + '|' + k;
 function s5Acts() {
   const rz = st.jsrz.s5 || ''; const out = [];
