@@ -283,6 +283,7 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 @keyframes vlpulse{0%,100%{border-color:rgba(250,204,21,.45)}50%{border-color:rgba(250,204,21,.9)}}
 .vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
 .vli{cursor:pointer}
+.eskl{max-height:34vh;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:6px}.eskp{display:flex;gap:8px;align-items:flex-start;padding:5px 7px;border-radius:8px;font-size:14px;line-height:1.4;cursor:pointer}.eskp input{width:18px;height:18px;flex:none;margin-top:2px}.eskp.on{background:#ecfeff}
 .vled{font-size:14px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.12);color:#e2e8f0;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 12px;cursor:pointer}
 .vlta{width:100%;min-height:42vh;font-size:20px;line-height:1.6;font-family:'Sarabun','Kanit',sans-serif;border-radius:10px;padding:10px;box-sizing:border-box}.vledb{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.vledb button{padding:6px 14px;border-radius:8px;cursor:pointer}
 .lrzt{width:100%;border-collapse:collapse;font-size:14px}.lrzt th,.lrzt td{border:1px solid #e2e8f0;padding:4px 6px;vertical-align:top;text-align:left}.lrzt th{background:#fef2f2}
@@ -1844,11 +1845,54 @@ function vote(id) { const k = 'de_v_' + id; const it = st.items.get(id); if (!it
 function editNote(id) {
   const i = st.items.get(id);
   if (i && i.step === 's5' && i.cat === 'quality') return editQual(id);
+  if (i && i.step === 's5') return editS5(id);
   modal(`<h3>แก้ไขการ์ด</h3><textarea id="en" rows="4">${esc(i.content)}</textarea>
     ${STEP[i.step].cats.find(c => c.k === i.cat)?.rz ? `<div class="fld"><label>Red Zone</label><select id="enRz"><option value="">—</option>${rzList(STEP[i.step].cats.find(c => c.k === i.cat).rz).map(r => `<option ${r === (i.meta || {}).rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>` : ''}
     <div class="fld"><label>กลุ่ม</label><select id="enG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="enOk">บันทึก</button></div>`);
   $('#enOk').onclick = () => { const meta = Object.assign({}, i.meta); if ($('#enRz')) meta.rz = $('#enRz').value; patchItem(id, { content: $('#en').value.trim(), group_no: +$('#enG').value, meta }); closeModal(); };
+}
+// ✏️ แก้ไขโพสต์อิท Step 5 บนบอร์ด: กรอกได้ครบเหมือนฝั่งมือถือ (กิจกรรม · โครงการ · เครื่องมือวัด · KPI ที่ตอบ)
+function s5KpiBox(rz, sel) {
+  const strip = t => DEPPTX.plain(T(t)).replace(/^\s*KPI\s*[\d.]+\s*/i, '');
+  const ks = kpi3(rz).map(k => ({ c: kpiCode(k), t: strip(k) })), kr = kraKpis().map(x => ({ c: kpiCode(x.k), t: `[${x.kra}] ` + strip(x.k) }));
+  const extra = sel.filter(c => ![...ks, ...kr].some(x => x.c === c)).map(c => ({ c, t: '(ไม่มีใน Step 4 แล้ว)' }));
+  const row = x => `<label class="eskp ${sel.includes(x.c) ? 'on' : ''}"><input type="checkbox" value="${esc(x.c)}" ${sel.includes(x.c) ? 'checked' : ''} onchange="this.parentNode.classList.toggle('on',this.checked)"><span><b>KPI ${esc(x.c)}</b> ${esc(x.t)}</span></label>`;
+  return (ks.length || kr.length || extra.length) ? ks.map(row).join('') + extra.map(row).join('') + (kr.length ? `<div class="small mute" style="margin:6px 0 2px">KPI ผู้เกี่ยวข้อง (ครู · ผู้บริหาร · ผู้ปกครอง)</div>` + kr.map(row).join('') : '') : '<div class="small mute">ยังไม่มี KPI ของ Red Zone นี้ใน Step 4</div>';
+}
+function editS5(id) {
+  const i = st.items.get(id); if (!i) return; const m = i.meta || {}, cat = i.cat;
+  const isAct = cat === 'act_old' || cat === 'act_new';
+  const acts = Array.from(new Set(stepItems('s5').filter(x => (x.cat === 'act_old' || x.cat === 'act_new') && (x.meta || {}).rz === m.rz).map(x => x.content)));
+  const act0 = isAct ? i.content : cat === 'kpilink' ? (m.act || i.content) : (m.act || '');
+  const pjs = pjOpts(), pj0 = m.project || '';
+  const lab = { act_old: 'กิจกรรมที่ทำอยู่แล้ว/ทำต่อ', act_new: 'กิจกรรมที่จะทำใหม่', measure: 'การวัดประเมินผล/เครื่องมือ', kpilink: 'KPI ที่กิจกรรมตอบ' }[cat] || cat;
+  modal(`<h3>✏️ ${esc(lab)}</h3>
+    ${isAct ? `<div class="fld"><label>กิจกรรม</label><textarea id="esT" rows="3">${esc(i.content)}</textarea></div>
+      <div class="fld"><label>ประเภท</label><select id="esCat"><option value="act_old" ${cat === 'act_old' ? 'selected' : ''}>กิจกรรมที่ทำอยู่แล้ว/ทำต่อ</option><option value="act_new" ${cat === 'act_new' ? 'selected' : ''}>กิจกรรมที่จะทำใหม่</option></select></div>`
+      : `<div class="fld"><label>กิจกรรม</label><input id="esA" list="esAl" value="${esc(act0)}"><datalist id="esAl">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist></div>`}
+    ${cat === 'measure' ? `<div class="fld"><label>เครื่องมือวัด</label><textarea id="esT" rows="2">${esc(i.content)}</textarea></div>` : ''}
+    ${cat !== 'kpilink' ? `<div class="fld"><label>โครงการที่กิจกรรมนี้สอดคล้อง</label><select id="esP"><option value="">❓ ไม่แน่ใจ / ไม่ระบุ</option>${[...pjs, ...(pj0 && pj0 !== 'ไม่แน่ใจ' && !pjs.includes(pj0) ? [pj0] : [])].map(n => `<option ${n === pj0 ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>` : ''}
+    <div class="fld"><label>KPI ที่กิจกรรมตอบ</label><div class="eskl" id="esK">${s5KpiBox(m.rz, L(m.kpis))}</div></div>
+    <div class="fld"><label>Red Zone</label><select id="esRz" onchange="document.getElementById('esK').innerHTML=s5KpiBox(this.value,[...document.querySelectorAll('#esK input:checked')].map(x=>x.value))"><option value="">—</option>${rzList('y2').map(r => `<option ${r === m.rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+    <div class="fld"><label>กลุ่ม</label><select id="esG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+    ${isAct ? '<div class="small mute">ถ้าเปลี่ยนชื่อกิจกรรม การ์ดคุณภาพ/เครื่องมือวัด/KPI ของกิจกรรมนี้จะเปลี่ยนชื่อตามให้</div>' : ''}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="esOk">บันทึก</button></div>`);
+  $('#esOk').onclick = async () => {
+    const meta = Object.assign({}, m), rz = $('#esRz').value, kp = [...document.querySelectorAll('#esK input:checked')].map(x => x.value).sort();
+    meta.rz = rz; if (kp.length || L(m.kpis).length || cat === 'kpilink') meta.kpis = kp;
+    if ($('#esP')) { const v = $('#esP').value; if (v || m.project) meta.project = v || 'ไม่แน่ใจ'; }
+    const patch = { group_no: +$('#esG').value, meta }; let oldAct = null, newAct = null;
+    if (isAct) { patch.content = $('#esT').value.trim(); if (!patch.content) return toast('พิมพ์ชื่อกิจกรรมก่อน'); patch.cat = $('#esCat').value; if (patch.content !== i.content) { oldAct = i.content; newAct = patch.content; } }
+    else { const a = $('#esA').value.trim(); meta.act = a; if (cat === 'measure') { patch.content = $('#esT').value.trim(); if (!patch.content) return toast('พิมพ์เครื่องมือวัดก่อน'); } else if (cat === 'kpilink') patch.content = a || i.content; }
+    closeModal(); await patchItem(id, patch);
+    if (oldAct) for (const x of stepItems('s5').filter(x => x.id !== id && (x.meta || {}).act === oldAct && (x.meta || {}).rz === m.rz && x.group_no === i.group_no)) {
+      const mm = Object.assign({}, x.meta, { act: newAct }); const pt = { meta: mm };
+      if (x.cat === 'kpilink') pt.content = newAct; else if (x.cat === 'quality') pt.content = String(x.content).replace(oldAct, newAct);
+      await patchItem(x.id, pt, true);
+    }
+    toast('บันทึกแล้ว');
+  };
 }
 // ✏️ แก้ไขโพสต์อิท "วิเคราะห์คุณภาพกิจกรรมเดิม": ระดับ + เหตุผล + จุดที่ต้องปรับ
 function editQual(id) {
