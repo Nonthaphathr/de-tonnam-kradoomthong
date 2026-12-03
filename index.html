@@ -1894,11 +1894,14 @@ const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
 function rich(t, o = {}) { return richBase(t, o) + (st.showSrc && o.own !== false ? srcTag(t) : '') + (st.showOwners && o.own !== false ? ownerTag(t) : ''); }
 function richBase(t, o = {}) { return DEPPTX.tokens(T(t), o).map(g => g.k === 'col' ? `<span class="${g.hl ? 'k-hl' : ''}" style="color:#${g.color};${g.b ? 'font-weight:600' : ''}">${esc(g.t)}</span>` : g.k ? `<span class="k-${g.k}${g.k === 'hl' && g.b ? ' k-mark' : ''}">${esc(g.t)}</span>` : esc(g.t)).join(''); }
 // o.path = 'key:path.to.array' → ทำให้แต่ละข้อแก้/ลบได้จากหน้าสไลด์ (ชี้เมาส์)
-const P = (list, o = {}) => { const raw = Array.isArray(list) ? list : []; const out = []; raw.forEach((t, idx) => { if (t == null || String(T(t)).trim() === '') return; out.push({ text: T(t), bullet: o.bullet !== false, existing: !!(t && t.existing), who: o.who, path: o.path ? o.path + '.' + idx : null }); }); return out; };
+const ADDSEED = {};
+const P = (list, o = {}) => { const raw = Array.isArray(list) ? list : []; const out = []; raw.forEach((t, idx) => { if (t == null || String(T(t)).trim() === '') return; out.push({ text: T(t), bullet: o.bullet !== false, existing: !!(t && t.existing), who: o.who, path: o.path ? o.path + '.' + idx : null }); }); const ap = o.add === true ? o.path : (o.add || null); if (ap && canEdit()) { if (o.seed) ADDSEED[ap] = raw.map(x => T(x)); out.push({ text: '', addPath: ap, addLabel: o.addLabel || '', bullet: false }); } return out; };
 const IACT = p => p && canEdit() ? `<span class="iacts noprint"><b title="แก้ไข" onclick="event.stopPropagation();itemEdit('${p}')">✏️ แก้ไข</b><b title="ลบ" onclick="event.stopPropagation();itemDel('${p}')">🗑 ลบ</b></span>` : '';
 function parasHtml(ps) {
   let h = '', open = false;
   for (const p of ps) {
+    if (p.addPath) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint"><b onclick="event.stopPropagation();listAdd('${p.addPath}','${esc(p.addLabel || '')}')">➕ เพิ่ม${esc(p.addLabel || '')}</b></div>` : ''; continue; }
+    if (p.addKra != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint"><b onclick="event.stopPropagation();kpiAdd(${p.addKra},true)">➕ เพิ่ม KPI</b></div>` : ''; continue; }
     if (p.addKpi != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint"><b onclick="event.stopPropagation();kpiAdd(${p.addKpi})">➕ เพิ่ม KPI</b></div>` : ''; continue; }
     if (p.bullet && !open) { h += '<ul>'; open = true; }
     if (!p.bullet && open) { h += '</ul>'; open = false; }
@@ -1925,11 +1928,11 @@ function ovTable(a, colW, rows, o = {}) {
 const H = (t, color = 'B91C1C') => ({ text: t, b: true, color });
 const slideTitle = t => `<div class="ovtitle"><span>${esc(t)}</span></div>`;   // แถบหัวเขียวทับหัวเดิมของพื้นหลังสไลด์ (ใช้กับหน้า "ทบทวนปีที่ 1")
 function dreamSlide(d, ed, title) {
-  const two = (list, a, k) => { const l = P(list, { path: ed ? 'dream_y2:' + k : null }); if (l.length <= 3) return ov(a, l, { max: 16 }); const h = Math.ceil(l.length / 2); return ov([a[0], a[1], a[2] / 2, a[3]], l.slice(0, h), { max: 16 }) + ov([a[0] + a[2] / 2, a[1], a[2] / 2, a[3]], l.slice(h), { max: 16 }); };
+  const two = (list, a, k) => { const l = P(list, { path: ed ? 'dream_y2:' + k : null, add: ed }); if (l.length <= 3) return ov(a, l, { max: 16 }); const h = Math.ceil(l.length / 2); return ov([a[0], a[1], a[2] / 2, a[3]], l.slice(0, h), { max: 16 }) + ov([a[0] + a[2] / 2, a[1], a[2] / 2, a[3]], l.slice(h), { max: 16 }); };
   return slide('s21', (title ? slideTitle(title) : '') + two(d.knowledge, DL.dream.knowledge, 'knowledge') + two(d.attribute, DL.dream.attribute, 'attribute') + two(d.ability, DL.dream.ability, 'ability'));
 }
 function iceSlide(d, onlyTobe, ed) {
-  return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null }), { max: 13, min: 7, boxed: 'asis', zc: DEPPTX.ZCOL[k] })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7, boxed: true, zc: DEPPTX.ZCOL[k] })).join(''));
+  return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null, add: ed }), { max: 13, min: 7, boxed: 'asis', zc: DEPPTX.ZCOL[k] })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null, add: ed }), { max: 13, min: 7, boxed: true, zc: DEPPTX.ZCOL[k] })).join(''));
 }
 // ภูเขาน้ำแข็ง (สิ่งที่อยากให้เกิด) สำหรับหน้า Vision: ใช้ผลสรุป Step 2.2 ถ้าไม่มีใช้ร่างจากการ์ด
 function visionIce() { const r = st.results.iceberg_y2; return hasData(r) ? r : (stepItems('s2b').length ? compose('s2b') : {}); }
@@ -2573,7 +2576,7 @@ function rzSlides(d, ed) {
   if (rows.length) h += slide('s33', rzTable(rows, hdrRz));
   if (kra.length) {
     const hdrK = { header: true, cells: [[{ text: 'KRA (ผู้เกี่ยวข้อง)', b: true, align: 'ctr' }], [{ text: 'KPI ครู / ผู้บริหาร / ผู้ปกครองและชุมชน', b: true, align: 'ctr' }]], fills: ['FBE5D6', 'DEEBF7'] };
-    h += slide('s33', rzTable(kra.map((k, ki) => ({ cells: [[H('KRA ' + (k.kra || ''), '7C3AED')], P(k.kpis, { bullet: false, path: ed ? `redzones_y2:kra_other.${ki}.kpis` : null })] })), hdrK, true));
+    h += slide('s33', rzTable(kra.map((k, ki) => ({ cells: [[H('KRA ' + (k.kra || ''), '7C3AED')], [...P(k.kpis, { bullet: false, path: ed ? `redzones_y2:kra_other.${ki}.kpis` : null }), ...(ed ? [{ text: '', addKra: ki }] : [])]] })), hdrK, true));
   }
   return h;
 }
@@ -2614,14 +2617,14 @@ function planSlides(d, ed) {
   return (Array.isArray(d.items) ? d.items : []).map((p, pi) => slide('s36',
     ov(DL.plan.kra, [{ text: 'KRA นักเรียน : ' + (p.redzone || ''), b: true, color: 'B91C1C' }], { sz: 20 }) +
     ov(DL.plan.hdr0, [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (p.redzone || ''), b: true, align: 'ctr' }], { sz: 13 }) +
-    ovTable(DL.plan.body, DL.plan.colW, [{ cells: [P(p.kpis, { bullet: false, path: ed ? `plan_y2:items.${pi}.kpis` : null }), P(p.activities, { path: ed ? `plan_y2:items.${pi}.activities` : null }), P(p.quality, { path: ed ? `plan_y2:items.${pi}.quality` : null }), P(p.measure, { path: ed ? `plan_y2:items.${pi}.measure` : null })] }], { max: 14, min: 8 }))).join('');
+    ovTable(DL.plan.body, DL.plan.colW, [{ cells: [P(p.kpis, { bullet: false, path: ed ? `plan_y2:items.${pi}.kpis` : null }), P(p.activities, { path: ed ? `plan_y2:items.${pi}.activities` : null, add: ed, addLabel: 'กิจกรรม' }), P(p.quality, { path: ed ? `plan_y2:items.${pi}.quality` : null, add: ed }), P(p.measure, { path: ed ? `plan_y2:items.${pi}.measure` : null, add: ed })] }], { max: 14, min: 8 }))).join('');
 }
 function rolesSlides(d, ed) {
   const plan = L(R('plan_y2').items), rz2 = L(R('redzones_y2').items);
   return (Array.isArray(d.items) ? d.items : []).map((it, ii) => {
     const pl = plan.find(p => p.redzone === it.redzone) || {}, rz = rz2.find(r => r.name === it.redzone) || {};
     return slide('s39', ov(DL.roles.hdr0, [{ text: 'KPI นักเรียน', b: true, align: 'ctr' }, { text: 'ด้าน' + (it.redzone || ''), b: true, align: 'ctr' }], { sz: 12 }) +
-      ovTable(DL.roles.body, DL.roles.colW, [{ cells: [P(L(it.kpis).length ? it.kpis : (L(pl.kpis).length ? pl.kpis : rz.kpis), { bullet: false }), P(L(it.activities).length ? it.activities : pl.activities), P(it.teacher_ability, { path: ed ? `roles_y2:items.${ii}.teacher_ability` : null }), P(it.teacher_gap, { path: ed ? `roles_y2:items.${ii}.teacher_gap` : null }), P(it.admin, { path: ed ? `roles_y2:items.${ii}.admin` : null }), P(it.parent, { path: ed ? `roles_y2:items.${ii}.parent` : null })] }], { max: 12, min: 7.5 }));
+      ovTable(DL.roles.body, DL.roles.colW, [{ cells: [P(L(it.kpis).length ? it.kpis : (L(pl.kpis).length ? pl.kpis : rz.kpis), { bullet: false }), P(L(it.activities).length ? it.activities : pl.activities), P(it.teacher_ability, { path: ed ? `roles_y2:items.${ii}.teacher_ability` : null, add: ed }), P(it.teacher_gap, { path: ed ? `roles_y2:items.${ii}.teacher_gap` : null, add: ed }), P(it.admin, { path: ed ? `roles_y2:items.${ii}.admin` : null, add: ed }), P(it.parent, { path: ed ? `roles_y2:items.${ii}.parent` : null, add: ed })] }], { max: 12, min: 7.5 }));
   }).join('');
 }
 function rolesSummarySlide(d, ed) {
@@ -2630,7 +2633,7 @@ function rolesSummarySlide(d, ed) {
   const a = L(sm.admin).length ? sm.admin : u(ri.flatMap(r => L(r.admin)));
   const p = L(sm.parent).length ? sm.parent : u(ri.flatMap(r => L(r.parent)));
   const sp = (k, src) => ed && src === sm[k] ? `roles_y2:summary.${k}` : null;
-  return slide('s44', ovTable(DL.summary.body, DL.summary.colW, [{ cells: [P(t, { path: sp('teacher', t) }), P(a, { path: sp('admin', a) }), P(p, { path: sp('parent', p) })] }], { max: 13, min: 8 }));
+  return slide('s44', ovTable(DL.summary.body, DL.summary.colW, [{ cells: [P(t, { path: sp('teacher', t), add: ed ? 'roles_y2:summary.teacher' : null, seed: true }), P(a, { path: sp('admin', a), add: ed ? 'roles_y2:summary.admin' : null, seed: true }), P(p, { path: sp('parent', p), add: ed ? 'roles_y2:summary.parent' : null, seed: true })] }], { max: 13, min: 8 }));
 }
 // โหมด Gantt (ใช้ตอนส่งออก PDF): ช่วงเดือนต่อเนื่อง = ลูกศรสีเขียว 1 อัน
 function ganttCells(ms, on) {
@@ -2839,10 +2842,11 @@ function kpiNextCode(r, ri) {
   const m = Math.max(0, ...ks.map(c => c.split('.')).filter(a => a[1] === n && a.length === 3).map(a => +a[2] || 0));
   return `1.${n}.${m + 1}`;
 }
-function kpiAdd(ri) {
-  const key = 'redzones_y2', draft = st.editing && st.draftKey === key; const d = draft ? st.draft : st.results[key]; const r = L(d && d.items)[ri]; if (!r) return;
-  const code = kpiNextCode(r, ri);
-  modal(`<h3>➕ เพิ่ม KPI ของ Red Zone</h3><p class="small mute" style="margin:0 0 6px">${esc(r.name)}</p>
+function kpiNextKra(g) { const cs = L(g.kpis).map(k => kpiCode(k)).filter(Boolean).map(c => c.split('.').map(Number)); if (!cs.length) return '2.1.1'; const a = cs[0][0], b = Math.max(...cs.filter(x => x[0] === a).map(x => x[1] || 0)); return `${a}.${b + 1}.1`; }
+function kpiAdd(ri, kra) {
+  const key = 'redzones_y2', draft = st.editing && st.draftKey === key; const d = draft ? st.draft : st.results[key]; const r = kra ? L(d && d.kra_other)[ri] : L(d && d.items)[ri]; if (!r) return;
+  const code = kra ? kpiNextKra(r) : kpiNextCode(r, ri);
+  modal(`<h3>➕ เพิ่ม KPI ของ Red Zone</h3><p class="small mute" style="margin:0 0 6px">${esc(kra ? 'KRA ' + (r.kra || '') : r.name)}</p>
     <div class="row" style="align-items:center;gap:8px;margin-bottom:6px"><b style="white-space:nowrap">KPI <input id="kcode" value="${esc(code)}" style="width:90px;display:inline-block"></b><span class="small mute">รหัสรันต่อให้อัตโนมัติ แก้ได้</span></div>
     ${rte('id="kt"', '', 4)}<div class="small mute" style="margin-top:4px">ตัวอย่าง: ร้อยละ 80 ของนักเรียนส่งงานตรงเวลา — เมื่อบันทึก KPI นี้จะไปปรากฏใน Step 5 ถึง 9.2 ทันที</div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="kok">เพิ่ม KPI</button></div>`);
@@ -2854,9 +2858,26 @@ function kpiAdd(ri) {
     r.kpis = L(r.kpis).concat([txt]);
     if (draft) { refreshEditor(); toast('เพิ่มในร่างแล้ว — กด 💾 บันทึกผลสรุป เมื่อเสร็จ'); return; }
     await saveResult(key, st.results[key]);
-    const pl = R('plan_y2'), pi = L(pl.items).findIndex(x => x.redzone === r.name && L(x.kpis).length);   // แผน Step 5 ที่บันทึกไว้แล้วมีรายการ KPI ของตัวเอง → เพิ่มให้ด้วย
+    const pl = R('plan_y2'), pi = kra ? -1 : L(pl.items).findIndex(x => x.redzone === r.name && L(x.kpis).length);   // แผน Step 5 ที่บันทึกไว้แล้วมีรายการ KPI ของตัวเอง → เพิ่มให้ด้วย
     if (pi >= 0) { const pd = JSON.parse(JSON.stringify(pl)); pd.items[pi].kpis = L(pd.items[pi].kpis).concat([txt]); await saveResult('plan_y2', pd); }
     render.force = true; render(); toast('➕ เพิ่ม KPI ' + c + ' แล้ว' + (pi >= 0 ? ' (และใน Step 5)' : ''));
+  };
+}
+// ➕ เพิ่มข้อความในรายการบนหน้าสรุปผล (Step 2.1 · 2.2 · 5 · 6) — path = 'key:ทางไปยังอาร์เรย์'
+function listAdd(path, label) {
+  const [key, p] = path.split(':'); const parts = p.split('.'); const last = parts.pop(); const draft = st.editing && st.draftKey === key;
+  if (draft && $('#editor')) readEditor(key, $('#editor'));
+  let o = draft ? st.draft : st.results[key]; try { for (const k of parts) o = o[isNaN(k) ? k : +k]; } catch (e) { return toast('เพิ่มไม่ได้ในมุมมองนี้'); } if (!o) return;
+  const isAct = /\.activities$/.test(path); const rz = isAct ? o.redzone : ''; const ks = isAct ? kpi3(rz).map(k => kpiCode(k)) : [];
+  modal(`<h3>➕ เพิ่ม${esc(label || 'ข้อความ')}</h3>${rz ? `<p class="small mute" style="margin:0 0 6px">${esc(rz)}</p>` : ''}${rte('id="la"', '', 3)}
+    ${isAct ? `<label class="row small" style="margin-top:6px;gap:6px"><input type="checkbox" id="laex" style="width:auto"> กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</label>${ks.length ? `<div class="small" style="margin-top:6px">ตอบ KPI (เลือกได้หลายข้อ):</div><div class="row" style="gap:4px;flex-wrap:wrap">${ks.map(c => `<button type="button" class="kchip" data-c="${c}" onclick="this.classList.toggle('on')">${c}</button>`).join('')}</div>` : ''}<div class="small mute" style="margin-top:4px">ผูกโครงการและ KPI เพิ่มได้ที่แผง "🔗 ผูกกิจกรรมกับ KPI และโครงการ"</div>` : ''}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="laok">เพิ่ม</button></div>`);
+  setTimeout(() => { const e = document.querySelector('#modal .rtebox'); if (e) e.focus(); }, 50);
+  $('#laok').onclick = async () => {
+    const v = ($('#la').value || '').trim(); if (!v) return toast('พิมพ์ข้อความก่อน');
+    let arr = L(o[last]); if (!arr.length && ADDSEED[path]) arr = ADDSEED[path].slice(); arr = arr.slice();
+    arr.push(isAct ? { text: v, existing: !!($('#laex') && $('#laex').checked), kpi: Array.from(document.querySelectorAll('#modal .kchip.on')).map(b => 'KPI ' + b.dataset.c), project: '' } : v);
+    o[last] = arr; closeModal(); await itemCommit(key, draft); if (!draft) toast('➕ เพิ่มแล้ว');
   };
 }
 async function itemDel(path) {
