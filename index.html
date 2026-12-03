@@ -1808,7 +1808,7 @@ function noteHtml(i) {
     ${s5Meta(i)}<div class="meta">${(i.meta || {}).rz ? `<span class="rzTag">${esc(i.meta.rz)}</span>` : ''}${nameTag(i)}${(i.meta || {}).merged ? '<span class="small">✓ อยู่ใน Timeline</span>' : ''}${i.votes ? `<span>❤️ ${i.votes}</span>` : ''}</div>
     <div class="acts noprint"><button title="เห็นด้วย (กดอีกครั้งเพื่อยกเลิก)" onclick="vote('${i.id}')">${localStorage.getItem('de_v_' + i.id) ? '💖' : '🤍'}</button>
     ${canEdit() ? `<button title="${i.starred ? 'ปลดหมุด' : 'ปักหมุด'}" onclick="patchItem('${i.id}',{starred:${!i.starred}})">${i.starred ? '📌' : '📍'}</button>
-      <button title="แก้ไข" onclick="editNote('${i.id}')">✏️</button>
+      <button title="แก้ไข" onclick="editNote('${i.id}')">✏️</button>${i.step === 's5' && i.cat === 'quality' ? `<button title="เพิ่ม/แก้เหตุผล" onclick="editQual('${i.id}')">💬</button>` : ''}
       <select title="ย้ายหมวด" style="width:auto;padding:0 2px;font-size:12px" onchange="patchItem('${i.id}',{cat:this.value})">${s.cats.map(c => `<option value="${c.k}" ${c.k === i.cat ? 'selected' : ''}>${esc(c.label.slice(0, 18))}</option>`).join('')}</select>
       <button title="${i.hidden ? 'แสดง' : 'ซ่อน'}" onclick="patchItem('${i.id}',{hidden:${!i.hidden}})">${i.hidden ? '👁' : '🗑'}</button>` : ''}</div></div>`;
 }
@@ -1843,11 +1843,29 @@ async function ndDrop(e, cat) { e.preventDefault(); e.currentTarget.classList.re
 function vote(id) { const k = 'de_v_' + id; const it = st.items.get(id); if (!it) return; const had = !!localStorage.getItem(k); if (had) localStorage.removeItem(k); else localStorage.setItem(k, 1); patchItem(id, { votes: Math.max(0, (it.votes || 0) + (had ? -1 : 1)) }); if (st.cmtOpen) setTimeout(cmtRender, 0); }
 function editNote(id) {
   const i = st.items.get(id);
+  if (i && i.step === 's5' && i.cat === 'quality') return editQual(id);
   modal(`<h3>แก้ไขการ์ด</h3><textarea id="en" rows="4">${esc(i.content)}</textarea>
     ${STEP[i.step].cats.find(c => c.k === i.cat)?.rz ? `<div class="fld"><label>Red Zone</label><select id="enRz"><option value="">—</option>${rzList(STEP[i.step].cats.find(c => c.k === i.cat).rz).map(r => `<option ${r === (i.meta || {}).rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>` : ''}
     <div class="fld"><label>กลุ่ม</label><select id="enG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="enOk">บันทึก</button></div>`);
   $('#enOk').onclick = () => { const meta = Object.assign({}, i.meta); if ($('#enRz')) meta.rz = $('#enRz').value; patchItem(id, { content: $('#en').value.trim(), group_no: +$('#enG').value, meta }); closeModal(); };
+}
+// ✏️ แก้ไขโพสต์อิท "วิเคราะห์คุณภาพกิจกรรมเดิม": ระดับ + เหตุผล + จุดที่ต้องปรับ
+function editQual(id) {
+  const i = st.items.get(id); if (!i) return; const m = i.meta || {}, q = qParse(i); let act = m.act;
+  if (!act) { const x = String(i.content || '').match(/^(.*?)[\s:：]+ระดับ\s*(\d)\s*(?:[—\-:]\s*)?(.*)$/); if (x) { act = x[1].trim(); q.level = q.level || +x[2]; if (!q.reason && !q.note) q.note = x[3].trim(); } else act = String(i.content || ''); }
+  modal(`<h3>✏️ คุณภาพกิจกรรมเดิม</h3>
+    <div class="fld"><label>กิจกรรม</label><input id="eqA" value="${esc(act)}"></div>
+    <div class="fld"><label>ระดับ</label><select id="eqL">${QLV.map((t, k) => `<option value="${k + 1}" ${+q.level === k + 1 ? 'selected' : ''}>ระดับ ${k + 1}: ${esc(t)}</option>`).join('')}</select></div>
+    <div class="fld"><label>เหตุผลที่ให้ระดับนี้</label><textarea id="eqR" rows="3">${esc(q.reason)}</textarea></div>
+    <div class="fld"><label>จุดที่ต้องปรับ (ถ้ามี)</label><textarea id="eqN" rows="2">${esc(q.note)}</textarea></div>
+    ${STEP.s5.cats.find(c => c.k === 'quality').rz ? `<div class="fld"><label>Red Zone</label><select id="eqRz"><option value="">—</option>${rzList('y2').map(r => `<option ${r === m.rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>` : ''}
+    <div class="fld"><label>กลุ่ม</label><select id="eqG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="eqOk">บันทึก</button></div>`);
+  setTimeout(() => { const r = $('#eqR'); if (r) r.focus(); }, 50);
+  $('#eqOk').onclick = () => { const a = $('#eqA').value.trim() || act, lv = +$('#eqL').value, r = $('#eqR').value.trim(), n = $('#eqN').value.trim();
+    const meta = Object.assign({}, m, { act: a, level: lv, reason: r, note: n }); if ($('#eqRz')) meta.rz = $('#eqRz').value;
+    patchItem(id, { content: qText(a, lv, r, n), group_no: +$('#eqG').value, meta }); closeModal(); };
 }
 function addBar(s, sel) {
   const cat = s.cats.find(c => c.k === sel.cat) || s.cats[0];
@@ -3468,6 +3486,10 @@ function joinPads(s) {
 }
 // ---------- Step 5: รายการมีเลขข้อ / ระดับคุณภาพ / เครื่องมือวัด ----------
 const QLV = ['ยังไม่เห็นการเปลี่ยนแปลงที่ชัดเจน', 'ครูเริ่มปรับการสอน ผลต่อเด็กยังน้อย', 'เด็กบางส่วนดีขึ้น โรงเรียนเริ่มนำไปใช้', 'เด็กส่วนใหญ่บรรลุ มีระบบสนับสนุนชัดเจน', 'บรรลุเป้าหมาย ต่อเนื่องและยั่งยืน'];
+// โพสต์อิทคุณภาพกิจกรรมเดิม: "กิจกรรม: ระดับ n — เหตุผล: … — ต้องปรับ: …" (เก็บ reason/note ใน meta ด้วย)
+const qText = (act, lv, reason, note) => `${act}: ระดับ ${lv}${String(reason || '').trim() ? ' — เหตุผล: ' + String(reason).trim() : ''}${String(note || '').trim() ? ' — ต้องปรับ: ' + String(note).trim() : ''}`;
+function qParse(i) { const m = i.meta || {}; if (m.reason != null || m.note != null) return { level: m.level, reason: m.reason || '', note: m.note || '' };
+  const parts = String(i.content || '').split(' — ').slice(1); let reason = '', note = ''; parts.forEach(x => { if (/^เหตุผล\s*[:：]/.test(x)) reason = x.replace(/^เหตุผล\s*[:：]\s*/, ''); else note = (note ? note + ' ' : '') + x.replace(/^ต้องปรับ\s*[:：]\s*/, ''); }); return { level: m.level, reason, note }; }
 const s5k = (k) => (st.jsrz[st.step] || '') + '|' + k;
 function s5Acts() {
   const rz = st.jsrz.s5 || ''; const out = [];
@@ -3502,6 +3524,7 @@ function qualHtml() {
   return olds.map(a => { const q = st.jq[s5k(a.text)] || {}; const last = sent.filter(i => (i.meta || {}).act === a.text).pop();
     return `<div class="qrow"><div class="qa">${esc(a.text)}${a.sent ? '' : ' <span class="pend">ยังไม่แปะ</span>'}</div>
       <select data-a="${esc(a.text)}" onchange="qSet(this.dataset.a,'level',this.value)"><option value="">— เลือกระดับ —</option>${QLV.map((t, i) => `<option value="${i + 1}" ${+q.level === i + 1 ? 'selected' : ''}>ระดับ ${i + 1}: ${t}</option>`).join('')}</select>
+      <input placeholder="เหตุผลที่ให้ระดับนี้" value="${esc(q.reason || '')}" data-a="${esc(a.text)}" oninput="qSet(this.dataset.a,'reason',this.value)">
       <input placeholder="จุดที่ต้องปรับ (ถ้ามี)" value="${esc(q.note || '')}" data-a="${esc(a.text)}" oninput="qSet(this.dataset.a,'note',this.value)">
       ${last ? `<div class="qsent">✓ ส่งแล้ว: ระดับ ${(last.meta || {}).level || ''}</div>` : ''}</div>`; }).join('');
 }
@@ -3547,7 +3570,7 @@ async function s5SendKpi() {
   rows.forEach(x => delete st.jkp[s5k(x.a.text)]);
   toast('🎯 ส่ง KPI ที่เกี่ยวข้อง ' + rows.length + ' กิจกรรมแล้ว'); const p5 = $('#p5body'); if (p5) p5.innerHTML = kpiHtml();
 }
-function qSet(act, f, v) { const k = s5k(act); st.jq[k] = Object.assign({}, st.jq[k], { [f]: v }); if (f === 'note') presenceTyping('quality'); }
+function qSet(act, f, v) { const k = s5k(act); st.jq[k] = Object.assign({}, st.jq[k], { [f]: v }); if (f === 'note' || f === 'reason') presenceTyping('quality'); }
 function s5Refresh() {
   const ae = document.activeElement;
   const p3 = $('#p3body'), p4 = $('#p4body'), p5 = $('#p5body');
@@ -3563,7 +3586,7 @@ function s5Collect() {
   const list = k => L(st.jl[s5k(k)]).map(t => String(t).trim()).filter(Boolean);
   o.act_old = list('act_old').map(t => ({ cat: 'act_old', content: t, meta: {} }));
   o.act_new = list('act_new').map(t => ({ cat: 'act_new', content: t, meta: {} }));
-  o.quality = acts.filter(a => a.kind === 'old').map(a => ({ a, q: st.jq[s5k(a.text)] || {} })).filter(x => x.q.level).map(x => ({ cat: 'quality', content: `${x.a.text}: ระดับ ${x.q.level}${x.q.note ? ' — ' + x.q.note.trim() : ''}`, meta: { act: x.a.text, level: +x.q.level } }));
+  o.quality = acts.filter(a => a.kind === 'old').map(a => ({ a, q: st.jq[s5k(a.text)] || {} })).filter(x => x.q.level).map(x => ({ cat: 'quality', content: qText(x.a.text, x.q.level, x.q.reason, x.q.note), meta: { act: x.a.text, level: +x.q.level, reason: String(x.q.reason || '').trim(), note: String(x.q.note || '').trim() } }));
   o.measure = acts.map(a => ({ a, t: (st.jm[s5k(a.text)] || '').trim() })).filter(x => x.t).map(x => ({ cat: 'measure', content: x.t, meta: { act: x.a.text, project: st.jpj[s5k(x.a.text)] || 'ไม่แน่ใจ' } }));
   o.kpilink = acts.map(a => ({ a, ks: st.jkp[s5k(a.text)] })).filter(x => x.ks && x.ks.length).map(x => ({ cat: 'kpilink', content: x.a.text, meta: { act: x.a.text, kpis: x.ks.slice() } }));
   return { rz, acts, o };
@@ -3588,7 +3611,7 @@ async function s5Pull(n) { const rz = st.jsrz.s5, ss = s5MySets(rz), xs = ss[n];
   const by = c => xs.filter(i => i.cat === c);
   st.jl[s5k('act_old')] = by('act_old').map(i => i.content).concat(L(st.jl[s5k('act_old')]).filter(t => String(t).trim())); if (!st.jl[s5k('act_old')].length) st.jl[s5k('act_old')] = [''];
   st.jl[s5k('act_new')] = by('act_new').map(i => i.content).concat(L(st.jl[s5k('act_new')]).filter(t => String(t).trim())); if (!st.jl[s5k('act_new')].length) st.jl[s5k('act_new')] = [''];
-  by('quality').forEach(i => { const m = i.meta || {}, note = (String(i.content).split(' — ')[1] || '').trim(); st.jq[s5k(m.act)] = { level: m.level, note }; });
+  by('quality').forEach(i => { const m = i.meta || {}; st.jq[s5k(m.act)] = qParse(i); });
   by('measure').forEach(i => { const m = i.meta || {}; st.jm[s5k(m.act)] = i.content; if (m.project) st.jpj[s5k(m.act)] = m.project; });
   by('kpilink').forEach(i => { const m = i.meta || {}; st.jkp[s5k(m.act)] = L(m.kpis).slice(); });
   for (const i of xs) await patchItem(i.id, { hidden: true });
@@ -3940,7 +3963,7 @@ async function padSend(key) {
     let rows;
     if (key === 'quality') {
       rows = s5Acts().filter(a => a.kind === 'old').map(a => ({ a, q: st.jq[s5k(a.text)] || {} })).filter(x => x.q.level)
-        .map(x => ({ step: 's5', cat: 'quality', group_no: st.me.g, author: st.me.name, content: `${x.a.text}: ระดับ ${x.q.level}${x.q.note ? ' — ' + x.q.note.trim() : ''}`, meta: Object.assign({}, meta, { rz, act: x.a.text, level: +x.q.level }) }));
+        .map(x => ({ step: 's5', cat: 'quality', group_no: st.me.g, author: st.me.name, content: qText(x.a.text, x.q.level, x.q.reason, x.q.note), meta: Object.assign({}, meta, { rz, act: x.a.text, level: +x.q.level, reason: String(x.q.reason || '').trim(), note: String(x.q.note || '').trim() }) }));
       if (!rows.length) return toast('เลือกระดับอย่างน้อย 1 กิจกรรม');
     } else {
       rows = L(st.jl[s5k(key)]).map(t => String(t).trim()).filter(Boolean).map(t => ({ step: 's5', cat: key, group_no: st.me.g, author: st.me.name, content: t, meta: Object.assign({}, meta, { rz }) }));
