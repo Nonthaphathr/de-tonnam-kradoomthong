@@ -680,6 +680,7 @@ body.present.pzshow .pzbar,body.present .pzbar:hover{opacity:1;transform:transla
 .jgroups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .jgroups button{padding:16px 8px;font-size:17px;background:#fff;border:2px solid #cbd5e1;color:var(--ink);border-radius:14px}
 .ovtitle{position:absolute;left:0;top:3.5%;width:52%;height:8.2%;background:#00b14f;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%);display:flex;align-items:center;padding-left:1.7%;z-index:2}.ovtitle span{color:#fff;font-family:'Kanit',sans-serif;font-weight:600;font-size:2.45cqw;white-space:nowrap;line-height:1}
+.gmrow{display:flex;align-items:center;gap:8px;margin:4px 0}.gmname{flex:1;min-width:0}.gmrow select{max-width:48%}
 .jgroups button.act{border-color:var(--pri);background:#e6f2f0}
 .jgroups button:active{border-color:var(--pri);background:#e6f2f0}
 .sendbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -1002,10 +1003,10 @@ function subscribe() {
   sb.channel('de-' + SID)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_items', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.id) st.items.set(p.new.id, p.new); if (p.new && p.new.step === 's7' && $('#tlvis')) { $('#tlvis').innerHTML = show('timeline_y2', tlData()); } render(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_results', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.key) { if (!(st.editing && st.draftKey === p.new.key)) { if (p.new.data && Object.keys(p.new.data).length) st.results[p.new.key] = p.new.data; else delete st.results[p.new.key]; } } render(); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_sessions', filter: 'id=eq.' + SID }, p => { if (p.new) { const prev = settings().current_step; st.session = p.new; if (MODE === 'join' && prev !== settings().current_step) { st.step = settings().current_step; render.force = true; toast('ขั้นตอนใหม่: ' + STEP[st.step].title); } } render(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_sessions', filter: 'id=eq.' + SID }, p => { if (p.new) { const prev = settings().current_step; st.session = p.new; applyMove(); if (MODE === 'join' && prev !== settings().current_step) { st.step = settings().current_step; render.force = true; toast('ขั้นตอนใหม่: ' + STEP[st.step].title); } } render(); })
     .subscribe(s => { st.live = s === 'SUBSCRIBED' ? 'on' : (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' ? 'off' : 'wait'); renderDot(); if (st.live === 'on') reloadQuiet(); });
 }
-async function reloadQuiet() { try { await loadAll(); render(); } catch (e) { } }
+async function reloadQuiet() { try { await loadAll(); applyMove(); render(); } catch (e) { } }
 window.addEventListener('online', reloadQuiet);
 async function addItem(o) {
   if (RO) { toast('👀 นี่คือมุมมองตัวอย่าง — ไม่ส่งข้อมูลจริง'); return; }
@@ -1387,7 +1388,7 @@ window.addEventListener('resize', () => layoutVars());
 function headerActions() {
   const a = [{ icon: '📱', label: 'QR เข้าร่วม', fn: 'openQR()' }, { icon: '📊', label: 'สร้าง PPT', fn: 'openPPT()' }, { icon: '🖥', label: 'นำเสนอ', fn: 'togglePresent()' }];
   if (!IS_DEMO) a.push({ icon: '🧪', label: 'โหมดซ้อม', fn: `location.href='?s=${DEMO_SID}'` });
-  if (canEdit()) { a.push({ icon: '⚙️', label: 'ตั้งค่า', fn: 'openSettings()' }); if (!IS_DEMO) a.push({ icon: '🔓', label: 'ล็อก', fn: 'lock()' }); }
+  if (canEdit()) { a.push({ icon: '👥', label: 'จัดการกลุ่ม', fn: 'openGroups()' }); a.push({ icon: '⚙️', label: 'ตั้งค่า', fn: 'openSettings()' }); if (!IS_DEMO) a.push({ icon: '🔓', label: 'ล็อก', fn: 'lock()' }); }
   else a.push({ icon: '🔒', label: 'ผู้ดำเนินการ', fn: 'unlock()', pri: true });
   return a;
 }
@@ -3246,7 +3247,7 @@ function openSettings() {
   modal(`<h3>⚙️ ตั้งค่า</h3>
     ${fld('ชื่อโรงเรียน', `<input id="setSchool" value="${esc(s.school || '')}">`)}
     <div class="row"><div class="grow">${fld('วันที่จัด', `<input id="setDate" value="${esc(s.date || '')}">`)}</div><div class="grow">${fld('สถานที่', `<input id="setVenue" value="${esc(s.venue || '')}">`)}</div></div>
-    ${fld('กลุ่มย่อย (บรรทัดละ 1 กลุ่ม เช่น "กลุ่ม 1 ฝ่ายบริหาร-วิชาการ")', `<textarea id="setGroups" rows="5">${esc(groups().map(g => g.name).join('\n'))}</textarea>`)}
+    <div class="fld"><label>กลุ่มย่อย</label><button type="button" onclick="openGroups()">👥 จัดการกลุ่ม (เพิ่มกลุ่ม · แก้ชื่อ · ย้ายสมาชิก)</button><div class="small mute" style="margin-top:4px">ปัจจุบัน ${groups().length} กลุ่ม: ${esc(groups().map(g => g.name).join(' · '))}</div></div>
     ${fld('เปิดเมนู "ระดมความคิด" ในขั้นที่ปิดไว้ (ค่าเริ่มต้น: ปิด)', `<div class="row" style="gap:14px;flex-wrap:wrap">${STEPS.filter(x => x.noBoard && x.cats.length).map(x => `<label class="row small" style="gap:6px"><input type="checkbox" class="setBoard" data-s="${x.id}" style="width:auto" ${(s.board_on || {})[x.id] ? 'checked' : ''}> Step ${x.no}</label>`).join('')}</div>`)}
     <label class="row small" style="gap:8px;margin:6px 0 10px"><input type="checkbox" id="setKra" style="width:auto" ${settings().count_kra === false ? '' : 'checked'}> Step 9.1: นับ KPI ผู้เกี่ยวข้อง (2.x ครู · 3.x ผู้บริหาร · 4.x ผู้ปกครองและชุมชน) ในการหาผู้รับผิดชอบ KPI</label>
     ${fld('Step 4: จำนวน Red Zone ที่ครูแต่ละคนเลือก (ลงกรอบสำคัญมาก-เร่งด่วนมาก)', `<input id="setPick" type="number" min="1" max="8" value="${s4N()}" style="width:90px">`)}
@@ -3258,8 +3259,7 @@ function openSettings() {
     <label class="ghost" style="border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer">⬆️ กู้คืนผลสรุป (JSON)<input type="file" accept=".json" style="display:none" onchange="importJSON(this.files[0])"></label>
     <button class="danger" onclick="hideAll()">ซ่อนการ์ดทดสอบทั้งหมด</button></div>`);
   $('#setOk').onclick = async () => {
-    const names = toList($('#setGroups').value).slice(0, 10);
-    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), groups: names.map((n, i) => ({ no: i + 1, name: n })), count_kra: $('#setKra').checked, s4_pick: Math.max(1, Math.min(8, +$('#setPick').value || 3)), board_on: Object.fromEntries(Array.from(document.querySelectorAll('.setBoard')).map(c => [c.dataset.s, c.checked])) };
+    const patch = { school: $('#setSchool').value.trim(), date: $('#setDate').value.trim(), venue: $('#setVenue').value.trim(), count_kra: $('#setKra').checked, s4_pick: Math.max(1, Math.min(8, +$('#setPick').value || 3)), board_on: Object.fromEntries(Array.from(document.querySelectorAll('.setBoard')).map(c => [c.dataset.s, c.checked])) };
     if ($('#setPin').value.trim()) patch.pin_hash = await sha($('#setPin').value.trim());
     await saveSettings(patch); closeModal(); toast('บันทึกตั้งค่าแล้ว');
   };
@@ -3864,6 +3864,51 @@ function loadProf() { try { return JSON.parse(localStorage.getItem('de_prof') ||
 function pickRole(b) { document.querySelectorAll('.jroles button').forEach(x => x.classList.toggle('act', x === b)); }
 // สลับกลุ่มได้ทุกเมื่อ (ไม่ต้องกรอกชื่อ/บทบาทใหม่) — โพสอิทที่ส่งไปแล้วยังอยู่กลุ่มเดิม ที่เขียนต่อจากนี้ไปจะเป็นกลุ่มใหม่
 const jGrpBtn = () => st.me ? `<button onclick="jGrpPick()" title="เปลี่ยนกลุ่ม"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button>` : '';
+/* ===== จัดการกลุ่ม (ผู้ดำเนินการ): เพิ่มกลุ่ม · แก้ชื่อ · ย้ายสมาชิก — ทำได้ตลอดเวลา ===== */
+const GMAX = 12;
+function gMembers() {   // สมาชิก = คนที่ออนไลน์ (presence) + ผู้เขียนโพสอิทที่ผ่านมา
+  const m = new Map(); const mv = settings().moves || {};
+  const add = (key, o) => { const x = m.get(key) || { key, cid: '', name: '', g: 0, on: false, n: 0 }; Object.assign(x, o); m.set(key, x); return x; };
+  st.items.forEach(i => { if (!i.author || i.hidden) return; const k = 'n:' + i.author; const x = add(k, {}); x.name = i.author; x.n++; x.g = x.g || i.group_no; x.gs = x.gs || new Set(); x.gs.add(i.group_no); });
+  try { Object.values((LIVE && LIVE.presenceState && LIVE.presenceState()) || {}).flat().forEach(p => { if (!p || !p.cid || p.cid === CID) return; const k = p.name ? 'n:' + p.name : 'c:' + p.cid; const x = add(k, {}); x.cid = p.cid; x.on = true; x.g = p.g; if (p.name) x.name = p.name; }); } catch (e) { }
+  return Array.from(m.values()).sort((a, b) => (a.g - b.g) || String(a.name).localeCompare(String(b.name), 'th'));
+}
+function openGroups() {
+  if (!canEdit()) return;
+  const gs = groups(), mem = gMembers();
+  const opts = (cur) => [...gs, { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<option value="${g.no}" ${+g.no === +cur ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
+  modal(`<h3>👥 จัดการกลุ่ม</h3>
+    <p class="small mute" style="margin:0 0 8px">แก้ชื่อกลุ่ม · เพิ่มกลุ่ม · ย้ายสมาชิกได้ทุกเมื่อ — หน้าจอของผู้ร่วมที่ถูกย้ายจะเปลี่ยนกลุ่มเอง (ถ้าออฟไลน์อยู่จะเปลี่ยนเมื่อกลับมา)</p>
+    <div id="gmList">${gs.map(g => { const ms = mem.filter(x => +x.g === +g.no); return `<div class="gmrow"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px;flex:none"></span><input class="gmname" data-no="${g.no}" value="${esc(g.name)}" maxlength="60"><span class="pill" title="จำนวนสมาชิกที่พบ">${ms.length} คน</span></div>`; }).join('')}</div>
+    <div class="row" style="margin:8px 0"><button class="sm" onclick="gAdd()" ${gs.length >= GMAX ? 'disabled' : ''}>➕ เพิ่มกลุ่ม</button><span class="small mute">สูงสุด ${GMAX} กลุ่ม</span></div>
+    <hr><h4 style="margin:6px 0">🔀 ย้ายสมาชิก</h4>
+    <label class="row small" style="gap:6px;margin-bottom:6px"><input type="checkbox" id="gmItems" style="width:auto" checked> ย้ายโพสอิทที่เขียนไปแล้วตามไปด้วย</label>
+    <div id="gmMem" style="max-height:34vh;overflow:auto">${mem.length ? mem.map(x => `<div class="gmrow"><span class="grow"><b>${esc(x.name || '(ไม่ระบุชื่อ)')}</b> ${x.on ? '<span class="lv">ออนไลน์</span>' : ''}<small class="mute"> ${x.n ? x.n + ' โพสอิท' : ''}</small></span><select onchange="gMove('${esc(x.key).replace(/'/g, "\\'")}',this.value)">${opts(x.g)}</select></div>`).join('') : '<div class="small mute">ยังไม่พบสมาชิก (จะแสดงเมื่อมีคนเข้าร่วมหรือส่งโพสอิท)</div>'}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ปิด</button><button class="pri" onclick="gSaveNames()">💾 บันทึกชื่อกลุ่ม</button></div>`);
+}
+async function gSaveNames() {
+  const gs = groups().map(g => { const i = document.querySelector(`.gmname[data-no="${g.no}"]`); const n = i ? i.value.trim() : g.name; return { no: g.no, name: n || g.name }; });
+  await saveSettings({ groups: gs }); toast('บันทึกชื่อกลุ่มแล้ว'); openGroups();
+}
+async function gAdd() {
+  const gs = groups(); if (gs.length >= GMAX) return; const no = Math.max(0, ...gs.map(g => +g.no)) + 1;
+  const cur = gs.map(g => { const i = document.querySelector(`.gmname[data-no="${g.no}"]`); return { no: g.no, name: (i && i.value.trim()) || g.name }; });
+  await saveSettings({ groups: [...cur, { no, name: 'กลุ่ม ' + no }] }); toast('เพิ่มกลุ่มแล้ว — แก้ชื่อได้เลย'); openGroups();
+}
+async function gMove(key, g) {
+  g = +g; const x = gMembers().find(m => m.key === key); if (!x) return;
+  const moveItems = $('#gmItems') && $('#gmItems').checked, from = x.g;
+  if (x.cid) { const mv = Object.assign({}, settings().moves || {}); mv[x.cid] = { g, at: Date.now() }; await saveSettings({ moves: mv }); }
+  if (moveItems && x.name) { const { error } = await sb.from('de_items').update({ group_no: g }).eq('session_id', SID).eq('author', x.name); if (error) toast('ย้ายโพสอิทไม่สำเร็จ: ' + error.message); else { st.items.forEach(i => { if (i.author === x.name) i.group_no = g; }); } }
+  toast(`ย้าย ${x.name || 'สมาชิก'} ไป ${gname(g)} แล้ว${x.cid ? '' : ' (ไม่ออนไลน์ — ย้ายเฉพาะโพสอิท)'}`); render(); openGroups();
+}
+// ฝั่งผู้ร่วม: ผู้ดำเนินการย้ายมา → เปลี่ยนกลุ่มอัตโนมัติ (ทำครั้งเดียวต่อคำสั่งย้าย)
+function applyMove() {
+  if (MODE !== 'join' || !st.me || RO) return; const mv = (settings().moves || {})[CID]; if (!mv || !(mv.at > (st.me.mat || 0))) return;
+  st.me.mat = mv.at; if (+mv.g !== +st.me.g) { st.me.g = +mv.g; toast('ผู้ดำเนินการย้ายคุณไป ' + gname(st.me.g)); if (LIVE) LIVE.track(meState(false)).catch(() => { }); }
+  try { localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); } catch (e) { }
+  render.force = true;
+}
 function jGrpPick() {
   if (!st.me) return;
   modal(`<div class="sheet-grip"></div><h3>👥 เปลี่ยนกลุ่ม</h3><p class="small mute" style="margin:0 0 8px">โพสอิทที่ส่งไปแล้วยังอยู่กับกลุ่มเดิม · ที่เขียนต่อจากนี้จะเป็นของกลุ่มที่เลือก</p>
@@ -3878,7 +3923,7 @@ function jGrpSet(g) {
 function setMe(g) { const name = ($('#jName') && $('#jName').value.trim()) || ''; const rb = document.querySelector('.jroles button.act'); const role = rb ? rb.textContent : '';
   if (!name) { $('#jName').focus(); return toast('กรุณากรอกชื่อก่อน'); } if (!role) return toast('กรุณาเลือกบทบาทของคุณก่อน');
   try { localStorage.setItem('de_prof', JSON.stringify({ name, role })); } catch (e) { }
-  st.me = { g, name, role, day: TODAY() }; localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); render.force = true; render(); if (LIVE) LIVE.track(meState(false)).catch(() => { }); }
+  st.me = { g, name, role, day: TODAY(), mat: Date.now() }; localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); render.force = true; render(); if (LIVE) LIVE.track(meState(false)).catch(() => { }); }
 
 /* ================= Live Cursor: ใครกำลังเขียน (Supabase Presence) ================= */
 const TAGC = ['#475569', '#d97706', '#2563eb', '#16a34a', '#db2777', '#7c3aed', '#ea580c', '#0891b2', '#65a30d', '#be123c', '#4f46e5'];
@@ -3953,7 +3998,7 @@ async function demoReset() {
 (async () => {
   $('#app').innerHTML = '<div class="boot"><img class="ic" src="logo-192.png?v=2" alt="" style="width:110px;height:110px"><div>กำลังโหลดเครื่องมือ DE ต้นน้ำ</div><div class="dots"><span></span><span></span><span></span></div><div class="skel"><i></i><i></i><i></i></div></div>';
   setTimeout(() => { const b = document.querySelector('#app .boot'); if (b && !b.querySelector('.slowmsg')) b.insertAdjacentHTML('beforeend', `<div class="slowmsg" style="margin-top:14px;font-size:14px;color:#b45309;text-align:center">⏳ เชื่อมต่อฐานข้อมูลช้ากว่าปกติ<br><button class="pri" style="margin-top:8px" onclick="location.reload()">🔄 ลองใหม่</button></div>`); }, 12000);
-  try { await loadAll(); render.force = true; render(); subscribe(); presenceInit(); }
+  try { await loadAll(); applyMove(); render.force = true; render(); subscribe(); presenceInit(); }
   catch (e) { $('#app').innerHTML = `<div style="padding:40px" class="k">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message || e)}<br><button onclick="location.reload()">ลองใหม่</button></div>`; }
 })();
 </script>
