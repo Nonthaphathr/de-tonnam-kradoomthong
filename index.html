@@ -283,6 +283,8 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 @keyframes vlpulse{0%,100%{border-color:rgba(250,204,21,.45)}50%{border-color:rgba(250,204,21,.9)}}
 .vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
 .vli{cursor:pointer}
+.vled{font-size:14px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.12);color:#e2e8f0;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 12px;cursor:pointer}
+.vlta{width:100%;min-height:42vh;font-size:20px;line-height:1.6;font-family:'Sarabun','Kanit',sans-serif;border-radius:10px;padding:10px;box-sizing:border-box}.vledb{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}.vledb button{padding:6px 14px;border-radius:8px;cursor:pointer}
 .lrzt{width:100%;border-collapse:collapse;font-size:14px}.lrzt th,.lrzt td{border:1px solid #e2e8f0;padding:4px 6px;vertical-align:top;text-align:left}.lrzt th{background:#fef2f2}
 .vlrz{margin-top:8px;font-size:13px}.vlrzh{color:#fca5a5;margin-bottom:4px}.vlrzc{display:inline-block;cursor:pointer;border-radius:999px;padding:2px 10px;margin:0 4px 4px 0;background:rgba(34,197,94,.18);color:#bbf7d0;border:1px solid rgba(34,197,94,.5)}.vlrzc.no{background:rgba(245,158,11,.18);color:#fde68a;border-color:rgba(245,158,11,.6)}.vlrzc.act{box-shadow:0 0 0 2px #fff}.vlrzc small{opacity:.8}
 .vlk.rzhit{text-decoration:underline 3px #ef4444;text-underline-offset:4px}
@@ -2555,20 +2557,32 @@ function visionLink() {
   const lay = LAYERS.map(([lk, ln]) => `<section class="vll" style="--zc:${col(lk)}"><h5>${esc(ln)}</h5><div class="vlc one"><div>${L((ice[lk] || {}).tobe).map((it, i) => `<div class="vli" id="vl-${lk}-tobe-${i}" data-t="${esc(T(it))}" onclick="vlToggle(this)">${rich(it)}</div>`).join('') || '<div class="mute small">—</div>'}</div></div></section>`).join('');
   const d = document.createElement('div'); d.id = 'vlov'; d.className = 'vlov';
   d.innerHTML = `<svg class="vlsvg" id="vlsvg"></svg><button class="vlx" onclick="vlClose()" title="ปิด (Esc)">✕</button>
-    <div class="vlwrap"><div class="vlv"><div class="vlh">🎯 Vision 1 ปี <small>${esc(settings().school || '')}</small></div><div class="vlt">${html}</div>
+    <div class="vlwrap"><div class="vlv"><div class="vlh">🎯 Vision 1 ปี <small>${esc(settings().school || '')}</small>${canEdit() ? ' <button class="vled noprint" onclick="vlEdit()">✏️ แก้ไข Vision</button>' : ''}</div><div class="vlt">${html}</div>
       <div class="vlrz" id="vlrz"></div><div class="vlhint">👆 คลิกคำสำคัญในกรอบ เพื่อดูประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยง · ← → เลื่อนทีละคำ · Esc ปิด</div><div class="vlinfo" id="vlinfo"></div></div>
       <div class="vlright"><div class="vlmode"><button data-m="focus" onclick="vlMode('focus')">🎯 โหมดโฟกัส</button><button data-m="all" onclick="vlMode('all')">🧊 ดูทั้งภูเขาน้ำแข็ง</button></div>
       <div class="vlfocus" id="vlfocus"></div><div class="vlice">${rz.length ? `<section class="vll" style="--zc:#dc2626"><h5>🎯 Red Zone ปีที่ 2 (Step 4)</h5><div class="vlc one"><div>${rz.map((r, i) => `<div class="vli" id="vl-rz-x-${i}" data-rz="${esc(r.name)}" onclick="vlToggle(this)">${esc(r.name)}</div>`).join('')}</div></div></section>` : ''}<div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2 · สิ่งที่อยากให้เกิด</div>${lay}</div></div></div>`;
   document.body.appendChild(d); document.body.classList.add('vlon');
   vlFitText(); requestAnimationFrame(() => d.classList.add('in'));
   st.vl.cur = -1; vlMode(localStorage.getItem('de_vlmode') || 'focus', true); vlRzStrip(); vlFitText();
-  st.vl.key = e => { if (e.key === 'Escape') vlClose(); else if (e.key === 'ArrowRight') vlPick(Math.min(keys.length - 1, st.vl.cur + 1)); else if (e.key === 'ArrowLeft') vlPick(Math.max(0, st.vl.cur - 1)); };
+  st.vl.key = e => { if (e.target && e.target.id === 'vlta') return; if (e.key === 'Escape') vlClose(); else if (e.key === 'ArrowRight') vlPick(Math.min(keys.length - 1, st.vl.cur + 1)); else if (e.key === 'ArrowLeft') vlPick(Math.max(0, st.vl.cur - 1)); };
   st.vl.rs = () => { vlFitText(); vlLines(); };
   document.addEventListener('keydown', st.vl.key); window.addEventListener('resize', st.vl.rs);
   d.querySelector('.vlice').addEventListener('scroll', vlLines);
 }
 // ปรับขนาดตัวอักษร Vision ให้พอดีจอ ไม่ล้น ไม่ฉีกกรอบ
+// ✏️ แก้ไข Vision จากหน้าดูความเชื่อมโยงได้เลย (ลิงก์ที่กำหนดไว้ยังอยู่ — วลีที่เปลี่ยนคำจะกลับไปจับคู่อัตโนมัติ)
+function vlEdit() {
+  const t = document.querySelector('.vlt'); if (!t || !canEdit()) return;
+  document.getElementById('vlov').classList.add('editing');
+  t.innerHTML = `<textarea id="vlta" class="vlta">${esc(R('vision_y2').text || '')}</textarea><div class="vlsub">ครอบวลีด้วย **…** เพื่อทำเป็นคำสำคัญที่คลิกได้ เช่น **นักเรียน** · Ctrl+Enter บันทึก</div><div class="vledb"><button onclick="vlEditDone(false)">ยกเลิก</button><button class="pri" onclick="vlEditDone(true)">💾 บันทึก Vision</button></div>`;
+  t.style.fontSize = ''; const a = $('#vlta'); a.focus(); a.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) vlEditDone(true); else if (e.key === 'Escape') vlEditDone(false); };
+}
+async function vlEditDone(save) {
+  if (save) { const txt = ($('#vlta').value || '').trim(); if (!txt) return toast('Vision ว่างไม่ได้'); const v = JSON.parse(JSON.stringify(R('vision_y2'))); v.text = txt; if (!(await saveResult('vision_y2', v))) return; render.force = true; render(); }
+  const mode = st.vl && st.vl.mode; vlClose(); setTimeout(() => { if (mode) localStorage.setItem('de_vlmode', mode); visionLink(); if (save) toast('💾 บันทึก Vision แล้ว'); }, 280);
+}
 function vlFitText() {
+  if (document.querySelector('.vlov.editing')) return;
   const v = document.querySelector('.vlv'), t = document.querySelector('.vlt'); if (!v || !t) return;
   const mob = innerWidth <= 760;
   let fs = Math.min(40, Math.max(18, innerWidth / 42));
