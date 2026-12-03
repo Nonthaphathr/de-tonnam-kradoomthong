@@ -492,6 +492,8 @@ body.mpv{padding-right:430px}body.mpv .kafab{right:452px}body.mpv .savebar{left:
 /* ---------- present mode ---------- */
 body.present nav.steps,body.present .addbar,body.present .fabd,body.present .noprint{display:none!important}
 body.present .wrap{grid-template-columns:1fr}
+body.present li.ed:hover>.iacts.pedit,body.present div.ed:hover>.iacts.pedit{display:inline-flex!important}body.present .kadd.pedit{display:block!important}body.present .kadd.pedit b{font-size:11px;opacity:.55}body.present .kadd.pedit b:hover{opacity:1}
+@media (hover:none){body.present .iacts.pedit{display:inline-flex!important}}
 body.present main{font-size:19px}
 body.present .note{font-size:19px}
 body.present #main{transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--zs,1));transform-origin:0 0;will-change:transform}
@@ -1942,14 +1944,14 @@ function richBase(t, o = {}) { return DEPPTX.tokens(T(t), o).map(g => g.k === 'c
 // o.path = 'key:path.to.array' → ทำให้แต่ละข้อแก้/ลบได้จากหน้าสไลด์ (ชี้เมาส์)
 const ADDSEED = {};
 const P = (list, o = {}) => { const raw = Array.isArray(list) ? list : []; const out = []; raw.forEach((t, idx) => { if (t == null || String(T(t)).trim() === '') return; out.push({ text: T(t), bullet: o.bullet !== false, existing: !!(t && t.existing), who: o.who, path: o.path ? o.path + '.' + idx : null }); }); const ap = o.add === true ? o.path : (o.add || null); if (ap && canEdit()) { if (o.seed) ADDSEED[ap] = raw.map(x => T(x)); out.push({ text: '', addPath: ap, addLabel: o.addLabel || '', bullet: false }); } return out; };
-const IACT = p => p && canEdit() ? `<span class="iacts noprint"><b title="แก้ไข" onclick="event.stopPropagation();itemEdit('${p}')">✏️ แก้ไข</b><b title="ลบ" onclick="event.stopPropagation();itemDel('${p}')">🗑 ลบ</b></span>` : '';
+const IACT = p => p && canEdit() ? `<span class="iacts noprint${/^redzones_y2:/.test(p) ? ' pedit' : ''}"><b title="แก้ไข" onclick="event.stopPropagation();itemEdit('${p}')">✏️ แก้ไข</b><b title="ลบ" onclick="event.stopPropagation();itemDel('${p}')">🗑 ลบ</b></span>` : '';
 function parasHtml(ps) {
   let h = '', open = false;
   for (const p of ps) {
     if (p.addPath) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint"><b onclick="event.stopPropagation();listAdd('${p.addPath}','${esc(p.addLabel || '')}')">➕ เพิ่ม${esc(p.addLabel || '')}</b></div>` : ''; continue; }
-    if (p.addKra != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint"><b onclick="event.stopPropagation();kpiAdd(${p.addKra},true)">➕ เพิ่ม KPI</b></div>` : ''; continue; }
+    if (p.addKra != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint pedit"><b onclick="event.stopPropagation();kpiAdd(${p.addKra},true)">➕ เพิ่ม KPI</b></div>` : ''; continue; }
     if (p.moveRz != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint">${p.moveRz > 0 ? `<b onclick="event.stopPropagation();rzMove(${p.moveRz},-1)" title="เลื่อนขึ้น">▲</b> ` : ''}${p.moveRz < p.moveMax ? `<b onclick="event.stopPropagation();rzMove(${p.moveRz},1)" title="เลื่อนลง">▼</b>` : ''}</div>` : ''; continue; }
-    if (p.addKpi != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint"><b onclick="event.stopPropagation();kpiAdd(${p.addKpi})">➕ เพิ่ม KPI</b></div>` : ''; continue; }
+    if (p.addKpi != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint pedit"><b onclick="event.stopPropagation();kpiAdd(${p.addKpi})">➕ เพิ่ม KPI</b></div>` : ''; continue; }
     if (p.bullet && !open) { h += '<ul>'; open = true; }
     if (!p.bullet && open) { h += '</ul>'; open = false; }
     const inner = `<span style="${p.color ? 'color:#' + p.color + ';' : ''}${p.b ? 'font-weight:600;' : ''}${p.sz ? 'font-size:calc(' + p.sz + '*100cqw/960);' : ''}">${p.existing ? `<span class="hlx">${rich(p.text, p)}</span>` : rich(p.text, p)}</span>`;
