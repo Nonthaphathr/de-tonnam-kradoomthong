@@ -1963,7 +1963,7 @@ function planFromKV(rows) { // ชีต หัวข้อ | ข้อควา
   return n ? p : null;
 }
 function planFromSG(rows) { // ชีต ยุทธศาสตร์ | กลยุทธ์
-  const h = rows.findIndex(r => r.some(c => /^ยุทธศาสตร์/.test(c)) && r.some(c => /^กลยุทธ/.test(c)) && !r.some(c => /ชื่อโครงการ/.test(c))); if (h < 0) return null;
+  const h = rows.findIndex(r => r.some(c => /^ยุทธศาสตร์/.test(c) && c.length <= 30) && r.some(c => /^กลยุทธ/.test(c) && c.length <= 30) && !r.some(c => /ชื่อโครงการ/.test(c))); if (h < 0) return null;   // ต้องเป็นแถวหัวตารางจริง (ไม่ใช่แถวข้อมูลโครงการที่มีทั้งยุทธศาสตร์/กลยุทธ์)
   const si = rows[h].findIndex(c => /^ยุทธศาสตร์/.test(c)), ti = rows[h].findIndex(c => /^กลยุทธ/.test(c)); const out = []; let cur = null;
   rows.slice(h + 1).forEach(r => { const sv = String(r[si] || '').trim(), tv = String(r[ti] || '').trim(); if (/ตัวอย่าง/.test(sv + tv)) return;
     if (sv) { cur = { name: sv, tactics: [] }; out.push(cur); } if (tv) { if (!cur) { cur = { name: '', tactics: [] }; out.push(cur); } cur.tactics.push(tv); } });
@@ -2034,7 +2034,7 @@ async function aplanImport(files, append, mode) {
     const data = append && (old.projects || old.plan) ? JSON.parse(JSON.stringify(old)) : { files: [], projects: [], raw: [], plan: old.plan ? JSON.parse(JSON.stringify(old.plan)) : planBlank(), at: '' };
     data.projects = L(data.projects); data.raw = L(data.raw); data.files = L(data.files); data.plan = data.plan || (old.plan ? JSON.parse(JSON.stringify(old.plan)) : planBlank());
     if (mode === 'plan' && !append) { data.projects = L(old.projects); data.raw = L(old.raw); data.files = L(old.files); }
-    let planReset = append; const takePlan = p => { if (!planReset) { data.plan = planBlank(); planReset = true; } apPlanMerge(data.plan, p); };
+    let planReset = append; const takePlan = p => { if (!planReset && (p.vision || mode === 'plan')) { data.plan = planBlank(); planReset = true; } apPlanMerge(data.plan, p); };
     data.at = new Date().toISOString();
     for (const f of files) {
       const ext = f.name.split('.').pop().toLowerCase(); const buf = await f.arrayBuffer(); let got = 0;
