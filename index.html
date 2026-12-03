@@ -679,6 +679,8 @@ body.present.pzshow .pzbar,body.present .pzbar:hover{opacity:1;transform:transla
 .jwelcome{text-align:center;padding:30px 10px 10px}.jwelcome .logo{font-size:52px}
 .jgroups{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .jgroups button{padding:16px 8px;font-size:17px;background:#fff;border:2px solid #cbd5e1;color:var(--ink);border-radius:14px}
+.ovtitle{position:absolute;left:0;top:3.5%;width:52%;height:8.2%;background:#00b14f;clip-path:polygon(0 0,95% 0,100% 50%,95% 100%,0 100%);display:flex;align-items:center;padding-left:1.7%;z-index:2}.ovtitle span{color:#fff;font-family:'Kanit',sans-serif;font-weight:600;font-size:2.45cqw;white-space:nowrap;line-height:1}
+.jgroups button.act{border-color:var(--pri);background:#e6f2f0}
 .jgroups button:active{border-color:var(--pri);background:#e6f2f0}
 .sendbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .sendbar .chips button{flex:none;white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:14px}
@@ -918,7 +920,9 @@ const T = v => typeof v === 'object' && v ? (v.text || '') : String(v ?? '');
 const settings = () => (st.session && st.session.settings) || {};
 const groups = () => settings().groups || [];
 const gname = n => n == 0 ? 'กลุ่มใหญ่' : ((groups().find(g => g.no == n) || {}).name || 'กลุ่ม ' + n);
+const Y1_DREAM = { knowledge: ['รู้จักบทบาทหน้าที่ รู้จักวางแผนอนาคต', 'ไม่อยู่ในสภาพแวดล้อมที่มีความเสี่ยง มีแบบอย่างในการเรียนรู้ที่ดี'], attribute: ['เคารพครูผู้สอนมากขึ้น มีความมั่นใจในตนเอง'], ability: ['กล้าแสดงออกตามความถนัด จัดการปัญหาตนเองได้ดี'] };
 const y1 = () => st.results.y1 || {};
+const y1Dream = () => { const d = y1().dream; return d && !Array.isArray(d) && typeof d === 'object' && ['knowledge', 'attribute', 'ability'].some(k => L(d[k]).length) ? d : Y1_DREAM; };
 const R = k => st.results[k] || {};
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
 const canEdit = () => st.unlocked;
@@ -1811,8 +1815,8 @@ function reviewY1(s) {
     if (lm) return viewToggle() + `<div class="lview">${L(y.redzones).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, (rzRev(r.name) ? `<div class="small mute">ปลายน้ำปรับเป็น: ${esc(rzRev(r.name))}</div>` : '') + lst(r.kpis), 'c-rz')).join('')}<h4 class="lsub">KRA อื่น</h4>${L(y.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('')}</div>`;
     return viewToggle() + rzOldSlide(y) + `<div class="rzgrid">${L(y.kra_other).map(k => `<div class="panel"><h4>KRA ${esc(k.kra)}</h4><ul>${L(k.kpis).map(x => `<li>${rich(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   }
-  const top = lm ? `<div class="lview">${lcard('🎯 Vision ปีที่ 1 (ปรับหลัง DE ปลายน้ำ)', `<div class="lquote">${rich(y.vision_revised || y.vision || '', { who: true })}</div>`)}<h4 class="lsub">🧊 ภูเขาน้ำแข็งปีที่ 1</h4>${iceList(y.iceberg || {})}<h4 class="lsub">🔴 Red Zone ปีที่ 1 (เดิม)</h4>${L(y.redzones).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, (rzRev(r.name) ? `<div class="small mute">ปลายน้ำปรับเป็น: ${esc(rzRev(r.name))}</div>` : '') + lst(r.kpis), 'c-rz')).join('')}</div>`
-    : `${visionSlide(y.vision_revised || y.vision, y.iceberg)}${iceSlide(y.iceberg || {})}${rzOldSlide(y)}`;
+  const top = lm ? `<div class="lview">${lcard('🧒 ภาพเด็กที่อยากเห็น ปีที่ 1', [['knowledge', 'มีความรู้/ความเข้าใจเรื่องอะไร'], ['attribute', 'มีคุณลักษณะ/ทัศนคติ/เจตคติอย่างไร'], ['ability', 'มีความสามารถอะไร (ทำอะไรได้)']].map(([k, l]) => `<b>${l}</b>${lst(y1Dream()[k])}`).join(''))}${lcard('🎯 Vision ปีที่ 1 (ปรับหลัง DE ปลายน้ำ)', `<div class="lquote">${rich(y.vision_revised || y.vision || '', { who: true })}</div>`)}<h4 class="lsub">🧊 ภูเขาน้ำแข็งปีที่ 1</h4>${iceList(y.iceberg || {})}<h4 class="lsub">🔴 Red Zone ปีที่ 1 (เดิม)</h4>${L(y.redzones).map((r, i) => lcard(`${i + 1}. ${esc(r.name)}`, (rzRev(r.name) ? `<div class="small mute">ปลายน้ำปรับเป็น: ${esc(rzRev(r.name))}</div>` : '') + lst(r.kpis), 'c-rz')).join('')}</div>`
+    : `${dreamSlide(y1Dream(), false, 'ทบทวนปีที่ 1 : ภาพเด็กที่อยากเห็น')}${visionSlide(y.vision_revised || y.vision, y.iceberg)}${iceSlide(y.iceberg || {})}${rzOldSlide(y)}`;
   return `<div class="row" style="margin-bottom:8px"><h3 class="k grow" style="color:var(--pri);margin:4px 0">ข้อมูลปีที่ 1</h3>${viewToggle()}</div>${top}
   <div class="y1grid">
     <div class="panel"><h4>📋 แผนกิจกรรมหลักปีที่ 1</h4>${L(y.plan).map(g => `<b>${esc(g.group)}</b>${ul(g.activities)}`).join('')}</div>
@@ -1918,9 +1922,10 @@ function ovTable(a, colW, rows, o = {}) {
     <table><colgroup>${colW.map(c => `<col style="width:${c / tot * 100}%">`).join('')}</colgroup>${rows.map((r, ri) => `<tr${r.header ? ' class="hd"' : ''} style="height:${(L2.hs[ri] / a[3] * 100).toFixed(2)}%">${r.cells.map((ps, ci) => `<td style="${r.fills && r.fills[ci] ? 'background:#' + r.fills[ci] : ''}">${parasHtml(ps)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 }
 const H = (t, color = 'B91C1C') => ({ text: t, b: true, color });
-function dreamSlide(d, ed) {
+const slideTitle = t => `<div class="ovtitle"><span>${esc(t)}</span></div>`;   // แถบหัวเขียวทับหัวเดิมของพื้นหลังสไลด์ (ใช้กับหน้า "ทบทวนปีที่ 1")
+function dreamSlide(d, ed, title) {
   const two = (list, a, k) => { const l = P(list, { path: ed ? 'dream_y2:' + k : null }); if (l.length <= 3) return ov(a, l, { max: 16 }); const h = Math.ceil(l.length / 2); return ov([a[0], a[1], a[2] / 2, a[3]], l.slice(0, h), { max: 16 }) + ov([a[0] + a[2] / 2, a[1], a[2] / 2, a[3]], l.slice(h), { max: 16 }); };
-  return slide('s21', two(d.knowledge, DL.dream.knowledge, 'knowledge') + two(d.attribute, DL.dream.attribute, 'attribute') + two(d.ability, DL.dream.ability, 'ability'));
+  return slide('s21', (title ? slideTitle(title) : '') + two(d.knowledge, DL.dream.knowledge, 'knowledge') + two(d.attribute, DL.dream.attribute, 'attribute') + two(d.ability, DL.dream.ability, 'ability'));
 }
 function iceSlide(d, onlyTobe, ed) {
   return slide('s23', LAYERS.map(([k]) => (onlyTobe ? '' : ov(DL.iceberg.left[k], P((d[k] || {}).asis, { path: ed ? `iceberg_y2:${k}.asis` : null }), { max: 13, min: 7, boxed: 'asis', zc: DEPPTX.ZCOL[k] })) + ov(DL.iceberg.right[k], P((d[k] || {}).tobe, { path: ed ? `iceberg_y2:${k}.tobe` : null }), { max: 13, min: 7, boxed: true, zc: DEPPTX.ZCOL[k] })).join(''));
@@ -3514,7 +3519,7 @@ function renderJoin() {
     renderDot(); return;
   }
   if (!boardOn(s)) {
-    app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div></div>
+    app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div>${jGrpBtn()}</div>
       <div class="join"><div class="panel" style="text-align:center;padding:28px 18px"><div style="font-size:46px">🎧</div><h3 class="k" style="color:var(--pri)">ขั้นนี้ไม่มีการระดมความคิดบนมือถือ</h3><p class="mute">ร่วมฟังและอภิปรายกับวิทยากรหน้าห้อง เมื่อถึงขั้นที่ต้องเขียน หน้านี้จะเปลี่ยนให้เอง</p><ol class="qs" style="text-align:left;margin-top:12px">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol></div></div>`;
     app.dataset.jsig = ''; renderDot(); return;
   }
@@ -3577,7 +3582,7 @@ function renderJoin() {
       ${helpHtml(s, c)}${locked ? '<div class="plock">👆 เลือก Red Zone ด้านบนก่อนเขียน</div>' : ''}
     </div></div>`;
   };
-  app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div><button onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button></div>
+  app.innerHTML = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div>${jGrpBtn()}</div>
   <div class="join pjoin ${s.id === 's5' ? 's5mode' : ''}">
     <details class="q" ${st.jqOpen === false ? '' : 'open'} ontoggle="st.jqOpen=this.open"><summary class="qn">โจทย์ (แตะเพื่อย่อ/ขยาย)</summary><ol class="qs" style="margin:6px 0 0">${s.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>${s.hint ? `<div class="small mute" style="margin-top:6px">💡 ${esc(s.hint)}</div>` : ''}</details>${cmtBtn(s)}
     ${s.id === 's1' || s.id === 's3a' ? `<details style="margin:10px 0"><summary class="k">ดูข้อมูลปีที่ 1</summary><div style="margin-top:8px">${reviewY1(s)}</div></details>` : ''}
@@ -3639,7 +3644,7 @@ function s4Join(app, s) {
   render.force = false; app.dataset.jsig = sig;
   const col = n => { const c = cs.find(x => x.name === n) || {}; return (S4FROM[c.from] || ['', '#64748b'])[1]; };
   const chip = (c, placed, k) => `<button class="s4chip ${placed ? 'in' : ''} ${st.s4tap === c.name ? 'tap' : ''}" data-n="${esc(c.name)}" style="--cc:${(S4FROM[c.from] || ['', '#64748b'])[1]}">${placed ? `<b class="s4no">${k + 1}</b>` : ''}<span>${esc(c.name)}</span><small>${(S4FROM[c.from] || [''])[0]}</small>${placed ? '<i class="s4x">✕</i>' : ''}</button>`;
-  const head = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div><button onclick="st.me=null;localStorage.removeItem('de_me_${SID}');render.force=true;render()"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button></div>`;
+  const head = `<div class="jbar"><span class="dot" id="live"></span><div class="t"><small>Step ${s.no} · ${s.time} น.</small><b>${esc(s.title)}</b></div>${jGrpBtn()}</div>`;
   let body;
   if (st.s4phase === 'pick') {
     const left = cs.filter(c => !st.s4sel.includes(c.name));
@@ -3857,6 +3862,19 @@ function setJShow(v) { st.jshow = v; localStorage.setItem('de_jshow', v ? '1' : 
 const ROLES = ['ผู้บริหาร', 'ครู', 'ผู้ปกครอง', 'นักเรียน', 'กรรมการสถานศึกษา', 'บุคลากร'];
 function loadProf() { try { return JSON.parse(localStorage.getItem('de_prof') || '{}') || {}; } catch (e) { return {}; } }
 function pickRole(b) { document.querySelectorAll('.jroles button').forEach(x => x.classList.toggle('act', x === b)); }
+// สลับกลุ่มได้ทุกเมื่อ (ไม่ต้องกรอกชื่อ/บทบาทใหม่) — โพสอิทที่ส่งไปแล้วยังอยู่กลุ่มเดิม ที่เขียนต่อจากนี้ไปจะเป็นกลุ่มใหม่
+const jGrpBtn = () => st.me ? `<button onclick="jGrpPick()" title="เปลี่ยนกลุ่ม"><span class="sw" style="background:${GCOL[st.me.g]}"></span> ${esc(gname(st.me.g))} ✎</button>` : '';
+function jGrpPick() {
+  if (!st.me) return;
+  modal(`<div class="sheet-grip"></div><h3>👥 เปลี่ยนกลุ่ม</h3><p class="small mute" style="margin:0 0 8px">โพสอิทที่ส่งไปแล้วยังอยู่กับกลุ่มเดิม · ที่เขียนต่อจากนี้จะเป็นของกลุ่มที่เลือก</p>
+    <div class="jgroups">${[...groups(), { no: 0, name: 'กลุ่มใหญ่' }].map(g => `<button class="${+g.no === +st.me.g ? 'act' : ''}" onclick="jGrpSet(${g.no})"><span class="sw" style="background:${GCOL[g.no]};width:14px;height:14px"></span> ${esc(g.name)}${+g.no === +st.me.g ? ' ✓' : ''}</button>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost sm" onclick="closeModal();st.me=null;localStorage.removeItem('de_me_'+SID);render.force=true;render()">เปลี่ยนชื่อ/บทบาท</button><button class="ghost" onclick="closeModal()">ปิด</button></div>`, 'sheet');
+}
+function jGrpSet(g) {
+  closeModal(); if (!st.me || +g === +st.me.g) return;
+  st.me.g = +g; try { localStorage.setItem('de_me_' + SID, JSON.stringify(st.me)); } catch (e) { }
+  render.force = true; render(); if (LIVE) LIVE.track(meState(false)).catch(() => { }); toast('เปลี่ยนเป็น ' + gname(+g) + ' แล้ว');
+}
 function setMe(g) { const name = ($('#jName') && $('#jName').value.trim()) || ''; const rb = document.querySelector('.jroles button.act'); const role = rb ? rb.textContent : '';
   if (!name) { $('#jName').focus(); return toast('กรุณากรอกชื่อก่อน'); } if (!role) return toast('กรุณาเลือกบทบาทของคุณก่อน');
   try { localStorage.setItem('de_prof', JSON.stringify({ name, role })); } catch (e) { }
