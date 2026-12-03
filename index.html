@@ -283,6 +283,9 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 @keyframes vlpulse{0%,100%{border-color:rgba(250,204,21,.45)}50%{border-color:rgba(250,204,21,.9)}}
 .vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
 .vli{cursor:pointer}
+.lrzt{width:100%;border-collapse:collapse;font-size:14px}.lrzt th,.lrzt td{border:1px solid #e2e8f0;padding:4px 6px;vertical-align:top;text-align:left}.lrzt th{background:#fef2f2}
+.vlrz{margin-top:8px;font-size:13px}.vlrzh{color:#fca5a5;margin-bottom:4px}.vlrzc{display:inline-block;cursor:pointer;border-radius:999px;padding:2px 10px;margin:0 4px 4px 0;background:rgba(34,197,94,.18);color:#bbf7d0;border:1px solid rgba(34,197,94,.5)}.vlrzc.no{background:rgba(245,158,11,.18);color:#fde68a;border-color:rgba(245,158,11,.6)}.vlrzc.act{box-shadow:0 0 0 2px #fff}.vlrzc small{opacity:.8}
+.vlk.rzhit{text-decoration:underline 3px #ef4444;text-underline-offset:4px}
 .vlhint{margin-top:2.5vh;color:#94a3b8;font-size:14px}.vlinfo{margin-top:1.2vh;color:#fde68a;font-size:17px;height:4.2em;overflow:hidden}
 .vlright{display:flex;flex-direction:column;min-height:0;transform:translateX(30px);opacity:0;transition:.5s .2s}
 .vlov.in .vlright{transform:none;opacity:1}
@@ -1132,7 +1135,7 @@ const RESULT_OF = { s2a: 'dream_y2', s2b: 'iceberg_y2', s2c: 'vision_y2', s3b: '
 const SCHEMA = {
   dream_y2: '{"knowledge":["..."],"attribute":["..."],"ability":["..."]}',
   iceberg_y2: '{"phenomenon":{"asis":["..."],"tobe":["..."]},"pattern":{"asis":[],"tobe":[]},"structure":{"asis":[],"tobe":[]},"values":{"asis":[],"tobe":[]},"grouping":[{"layer":"phenomenon|pattern|structure|values","side":"asis|tobe","issue":"ข้อความประเด็นที่สรุป (ตรงกับที่ใส่ในชั้นนั้น)","from":["ความเห็น/การ์ดต้นทางที่ถูกรวม (ย่อได้ ใส่รหัสการ์ดถ้ามี)"],"why":"เหตุผลที่รวมความเห็นเหล่านี้เป็นประเด็นนี้ เพราะ…"}]}',
-  vision_y2: '{"text":"**นักเรียน**… **วลีสำคัญ**… **ครู**… **ผู้บริหาร**… **ชุมชนและผู้ปกครอง**…","links":{"วลีสำคัญ":["ข้อความประเด็นจากรายการ ICE (คัดลอกตรงตัว)"],"ครู":["ครู: …"]}}',
+  vision_y2: '{"text":"**นักเรียน**… **วลีสำคัญ**… **ครู**… **ผู้บริหาร**… **ชุมชนและผู้ปกครอง**…","links":{"วลีสำคัญ":["ข้อความประเด็นจากรายการ ICE (คัดลอกตรงตัว)"],"ครู":["ครู: …"]},"rz_links":{"วลีสำคัญ":["ชื่อ Red Zone ปีที่ 2 (คัดลอกตรงตัว)"]},"rz_check":[{"redzone":"ชื่อ Red Zone","phrase":"วลีใน Vision ที่สะท้อน","status":"ครอบคลุม|บางส่วน|ยังไม่ครอบคลุม","note":"เหตุผล/ข้อเสนอปรับ"}]}',
   redzone_review: '{"items":[{"redzone":"...","status":"บรรลุ|บรรลุบางส่วน|ยังไม่บรรลุ","quant":"...","qual":"...","gap":"..."}]}',
   redzones_y2: '{"items":[{"name":"ขาด...","type":"คงเดิม|ต่อยอด|ใหม่","from":"ชื่อ Red Zone ปลายน้ำที่ต่อยอดมา (ถ้าเป็นข้อใหม่ใส่ \\"\\")","reason":"ที่มาจากภูเขาน้ำแข็ง/Vision/ผลการเปลี่ยนแปลง (สั้น)","kpis":["KPI 1.1 นักเรียน... (เชิงคุณภาพ ไม่มีตัวเลข)","KPI 1.1.1 **ร้อยละ 80** ของนักเรียน... (วัดได้)","KPI 1.1.2 ..."]}],"kra_other":[{"kra":"ครู","kpis":["KPI 2.1 ..."]},{"kra":"ผู้บริหาร","kpis":["KPI 3.1 ..."]},{"kra":"ผู้ปกครองและชุมชน","kpis":["KPI 4.1 ..."]}],"kpi_src":[{"kpi":"KPI 1.1.1","from":[{"type":"card|vision|iceberg|y1|project|ai","ref":"C12 หรือ P3 หรือ ชื่อชั้น (ถ้ามี)","text":"ข้อความต้นทางสั้น ๆ"}],"why":"เหตุผลที่สังเคราะห์เป็น KPI นี้ (1 บรรทัด)"}]}',
   plan_y2: '{"items":[{"redzone":"...","kpis":["..."],"activities":[{"text":"...","existing":true,"kpi":["KPI 1.1.1"],"project":"P3 หรือ \"\" ถ้าไม่มีโครงการรองรับ"}],"quality":["กิจกรรม...: ระดับ 3 ..."],"measure":["..."],"tools":[{"kpi":"KPI 1.1.1","tool":"ชื่อเครื่องมือวัด","method":"ใครวัด วัดอย่างไร ความถี่ วิธีคิดเทียบเป้า"}]}]}',
@@ -1166,7 +1169,12 @@ const MP = {
 - คำสำคัญที่ครอบด้วย **…** ใน Vision = จุดที่คลิกได้ ให้มี 6–12 จุด ครอบเฉพาะวลีที่มีที่มาชัดเจน (ผู้เกี่ยวข้องแต่ละกลุ่ม + พฤติกรรม/ระบบหลัก)
 - ใน "links" ใส่ทุกวลีที่ครอบ ** (คัดลอกให้ตรงกับข้อความใน ** ทุกตัวอักษร ไม่ต้องใส่ **) แล้วระบุประเด็นภูเขาน้ำแข็งที่เป็นที่มา
 - ประเด็นภูเขาน้ำแข็งให้ "คัดลอกข้อความตรงตัว" จากรายการ ICE ด้านล่าง (ห้ามเรียบเรียงใหม่) ใช้เฉพาะด้าน "สิ่งที่อยากให้เกิด" วลีละ 1–4 ประเด็น
-- ถ้าวลีใดหาที่มาในภูเขาน้ำแข็งไม่ได้ ให้ใส่ [] และบอกในส่วนสรุปว่าวลีนั้นมาจากการ์ด/ภาพเด็กที่อยากเห็นข้อใด` },
+- ถ้าวลีใดหาที่มาในภูเขาน้ำแข็งไม่ได้ ให้ใส่ [] และบอกในส่วนสรุปว่าวลีนั้นมาจากการ์ด/ภาพเด็กที่อยากเห็นข้อใด
+เปรียบเทียบกับ Red Zone ปีที่ 2 (ผลจาก Step 4 — ดูหัวข้อ "RZ" ด้านล่าง; ถ้าไม่มีหัวข้อนี้ให้ข้ามส่วนนี้):
+- รูปแบบ Vision ข้างต้นคงเดิมทุกข้อ แต่ส่วนนักเรียนต้องสะท้อน Red Zone ปีที่ 2 ทุกข้อ (ด้านกลับของปัญหา = พฤติกรรมที่อยากเห็น) และส่วนครู/ผู้บริหาร/ชุมชนต้องเป็นแรงหนุนให้ Red Zone เหล่านั้นดีขึ้น
+- ใน "rz_links" ระบุว่าวลีใน ** ใดสะท้อน Red Zone ข้อใด (คัดลอกชื่อ Red Zone ตรงตัวจากหัวข้อ RZ; วลีที่ไม่เกี่ยวไม่ต้องใส่)
+- ใน "rz_check" ประเมินทุก Red Zone 1 แถว: phrase = วลีใน Vision ที่สะท้อน, status = ครอบคลุม / บางส่วน / ยังไม่ครอบคลุม, note = เหตุผลสั้น ๆ และถ้ายังไม่ครอบคลุมให้เสนอวลีที่ควรเพิ่ม
+- ถ้ามี Vision ที่ทีมยืนยันแล้ว (ดู "ผลที่ทีมยืนยันแล้ว") ให้ปรับจาก Vision เดิมให้น้อยที่สุดเท่าที่จำเป็นเพื่อให้ครอบคลุม Red Zone แล้วบอกในส่วนสรุปว่าเปลี่ยนตรงไหน` },
   s4: { title: 'กำหนด Red Zone และ KPI ปีที่ 2 (ต่อยอดจากปลายน้ำ + ภูเขาน้ำแข็ง + Vision)', why: 'ต้องผนวก Red Zone ที่ร่างไว้ตอน DE ปลายน้ำ กับสิ่งที่สกัดได้จากภูเขาน้ำแข็งและ Vision แล้วเขียน KPI 2 ระดับให้ถูกรูปแบบ',
     task: `ขั้นที่ 0 — ใช้ผลการเลือก Red Zone ของครู (ผัง สำคัญ × เร่งด่วน) เป็นหลัก
 - ครูแต่ละคนเลือก Red Zone ที่ "สำคัญมาก-เร่งด่วนมาก" จากรายการตัวเลือก (ดูหัวข้อ "ผลการเลือก Red Zone" ด้านล่าง) เรียงอันดับตามจำนวนคนที่เลือก
@@ -1268,6 +1276,7 @@ function ctxBlock(sid) {
   if (['s5', 's6'].includes(sid)) out.push('- แผนกิจกรรมปีที่ 1: ' + j(y.plan), '- ทำได้ตามแผน: ' + j(y.done), '- ยังไม่ได้ทำ: ' + j(y.not_done), '- ทำเพิ่มนอกแผน: ' + j(y.extra));
   if (['s4', 's5', 's6'].includes(sid)) out.push('- ปัจจัยสำเร็จ: ' + j(y.success_factors), '- ปัจจัยไม่สำเร็จ: ' + j(y.fail_factors));
   if (sid === 's2c') { const vi = visionIce(); if (hasData(vi)) out.push('\n## ICE — ภูเขาน้ำแข็งปีที่ 2 ด้านสิ่งที่อยากให้เกิด (ใช้คัดลอกตรงตัวใน links)', LAYERS.map(([k, l]) => `### ${l}\n` + L((vi[k] || {}).tobe).map(t => `- ${DEPPTX.plain(T(t))}`).join('\n')).join('\n')); }
+  if (sid === 's2c') { const rz = vRz(); if (rz.length) out.push(`\n## RZ — Red Zone ปีที่ 2 จาก Step 4 (${R('redzones_y2').items ? 'ผลสรุปที่บันทึกแล้ว' : 'อันดับจากการเลือกของครู ยังไม่สรุป'}) ใช้คัดลอกชื่อตรงตัวใน rz_links/rz_check`, rz.map((r, i) => `${i + 1}. ${r.name}${r.kpis.length ? '\n' + r.kpis.map(k => '   - ' + DEPPTX.plain(T(k))).join('\n') : ''}`).join('\n')); }
   if (sid === 's4') { const N = s4N(); out.push(`\n## ผลการเลือก Red Zone (ผัง สำคัญ × เร่งด่วน) — ครูส่ง ${s4Picks().length} คน · คนละ ${N} เรื่อง · ใช้ ${N} อันดับแรก`, s4Rank().map((r, k) => `${k + 1}. ${r.name} [ที่มา: ${r.from === 'ice' ? 'ภูเขาน้ำแข็ง' : r.from === 'down' ? 'ร่างปรับจาก DE ปลายน้ำ 68' : '-'}] — เลือก ${r.count} คน (น้ำหนักลำดับ ${r.weight})${r.reason ? ' · ที่มา: ' + r.reason : ''}`).join('\n')); }
   if (sid === 's5') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (ใช้ใส่ project ของกิจกรรม — รายละเอียดเต็มในไฟล์โครงการ.xlsx)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · วิธีดำเนินการ: ${String(p.method || p.objective || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 220)} · ข้อ 12: ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 140)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการ — ใส่ project เป็น "")'); }
   if (sid === 's4') { const ps = L(R('aplan_' + FY).projects); out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (รายละเอียดเต็มในไฟล์โครงการ.xlsx ที่แนบ)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · เป้าหมาย: ${String(p.target || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 260)} · ติดตามประเมินผล (ข้อ 12): ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') : '(ยังไม่ได้นำเข้าโครงการในระบบ — ข้ามขั้นที่ 3.2 ได้)'); }
@@ -1280,7 +1289,7 @@ function ctxBlock(sid) {
     out.push('\n## โครงการในแผนปฏิบัติการ ปีงบ ' + FY + ' (ข้อ 12 = การติดตามประเมินผล)', ap.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || '-'} · ข้อ 12: ${String(p.eval || '-').replace(/\s*\n\s*/g, ' / ').slice(0, 200)}`).join('\n') || '-'); }
   if (sid === 's9') { const rz = L(R('redzones_y2').items); out.push('\n## รายการ KPI ทั้งหมดของแผน DE (ต้องมีโครงการรับผิดชอบครบทุกข้อ — ใส่เลขใน kpis ของโครงการ)', [...rz.map(r => `### ${r.name}\n` + L(r.kpis).map(k => '- ' + DEPPTX.plain(T(k))).join('\n')), '### KPI ผู้เกี่ยวข้อง', ...kraKpis().map(x => `- [${x.kra}] ${DEPPTX.plain(T(x.k))}`)].join('\n'), '\n## กิจกรรม DE (รหัสสำหรับ act_rel)', planActs().map(a => `- ${a.code} ${a.text} → ${L(a.kpi).join(', ') || '-'}${a.project ? ' · โครงการ: ' + a.project : ''}`).join('\n') || '-'); }
   if (sid === 's9') { const ap = R('aplan_' + FY); out.push('\n## วิสัยทัศน์ ยุทธศาสตร์ กลยุทธ์ ของแผนปฏิบัติการประจำปี (ชีต 8)', planText(ap.plan) || '(ยังไม่ได้นำเข้าในระบบ — อ่านจากไฟล์แผนที่แนบ)'); if (R('vision_y2').text) out.push('\n## Vision 1 ปี ของแผน DE', DEPPTX.plain(T(R('vision_y2').text))); const ps = L(ap.projects); out.push('\n## รายชื่อโครงการในแผนปฏิบัติการ (รายละเอียดเต็มอยู่ในไฟล์แนบ ชีต 7)', ps.length ? ps.map((p, i) => `- P${i + 1} ${p.name} · ผู้รับผิดชอบ: ${p.owner || 'ไม่ระบุ'}`).join('\n') : '(ยังไม่ได้นำเข้าในระบบ — ใช้ไฟล์แผนที่แนบ)'); }
-  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s9: ['redzones_y2', 'plan_y2'] }[sid] || [];
+  const prior = { s2b: ['dream_y2'], s2c: ['dream_y2', 'iceberg_y2', 'vision_y2'], s4: ['dream_y2', 'redzone_review'], s5: ['redzones_y2'], s6: ['redzones_y2', 'plan_y2'], s9: ['redzones_y2', 'plan_y2'] }[sid] || [];
   const got = prior.filter(k => st.results[k]);
   if (got.length) { out.push('\n## ผลที่ทีมยืนยันแล้วในขั้นก่อนหน้า'); got.forEach(k => out.push(`- ${k}: ` + j(st.results[k]))); }
   return out.join('\n');
@@ -1320,6 +1329,18 @@ function parseAI(text) {
   if (!obj) throw new Error('ไม่พบ JSON ที่อ่านได้ในข้อความ');
   return obj;
 }
+// Red Zone ปีที่ 2 ที่ใช้เทียบกับ Vision: ผลสรุป Step 4 → ถ้ายังไม่สรุป ใช้อันดับจากการเลือกของครู
+function vRz() {
+  const it = L(R('redzones_y2').items).filter(r => r && r.name);
+  if (it.length) return it.map(r => ({ name: String(r.name).trim(), kpis: L(r.kpis) }));
+  const N = s4N(), rk = s4Rank().filter(r => r.count); return (rk.length ? rk.slice(0, N) : []).map(r => ({ name: r.name, kpis: [] }));
+}
+function rzFit(links) {
+  const names = vRz().map(r => r.name), out = {};
+  Object.entries(links || {}).forEach(([kk, arr]) => { const key = DEPPTX.plain(kk).trim(); if (!key) return;
+    out[key] = uniqBy(L(arr).map(x => { const t = DEPPTX.plain(String(x)).replace(/^\d+[.)]\s*/, '').trim(); const ex = names.find(a => a === t); if (ex) return ex; const K = tri(t); let best = null, bs = 0; names.forEach(a => { const I = tri(a); let c = 0; K.forEach(g => { if (I.has(g)) c++; }); const sc = c / Math.max(1, Math.max(K.size, I.size)); if (sc > bs) { bs = sc; best = a; } }); return bs >= 0.5 ? best : (names.length ? null : t); }).filter(Boolean), x => x); });
+  return out;
+}
 function vlFit(links) {
   const ice = visionIce(); const all = [];
   LAYERS.forEach(([k]) => L((ice[k] || {}).tobe).forEach(t => all.push(T(t))));
@@ -1334,6 +1355,8 @@ function vlFit(links) {
 function normalize(key, o) {
   if (key === 'iceberg_y2' && o) o.grouping = L(o.grouping).filter(g => g && typeof g === 'object').map(g => ({ layer: String(g.layer || ''), side: String(g.side || ''), issue: String(g.issue || ''), from: L(g.from).map(String), why: String(g.why || g.reason || '') }));
   if (key === 'vision_y2' && o && o.links) o.links = vlFit(o.links);
+  if (key === 'vision_y2' && o && o.rz_links) o.rz_links = rzFit(o.rz_links);
+  if (key === 'vision_y2' && o && o.rz_check) o.rz_check = L(o.rz_check).filter(x => x && typeof x === 'object').map(x => ({ redzone: rzFit({ a: [x.redzone] }).a[0] || String(x.redzone || ''), phrase: String(x.phrase || ''), status: String(x.status || ''), note: String(x.note || '') }));
   if (Array.isArray(o)) o = key === 'timeline_y2' || key === 'alignment' ? { rows: o } : { items: o };
   if (key === 'plan_y2') (o.items || []).forEach(p => p.activities = L(p.activities).map(a => typeof a === 'string' ? { text: a.replace(/^\*\s*/, ''), existing: /^\*/.test(a) } : a));
   if (key === 'timeline_y2') (o.rows || []).forEach(r => r.months = L(r.months).map(Number).filter(m => m >= 1 && m <= 12));
@@ -2494,6 +2517,31 @@ function vlMatch(key, ice) {
   })));
   return out.sort((a, b) => b.sc - a.sc).slice(0, 8);
 }
+// Vision ↔ Red Zone ปีที่ 2 (Step 4): กำหนดเอง (rz_links) หรือจับคู่อัตโนมัติจากชื่อ/KPI
+function vlMatchRz(key, rz) {
+  const kt = key.t.trim(), man = (R('vision_y2').rz_links || {})[kt];
+  if (Array.isArray(man)) { const out = []; rz.forEach((r, i) => { if (man.includes(r.name)) out.push({ id: `rz-x-${i}`, sc: 1 }); }); out.manual = true; return out; }
+  const K = tri(key.t); if (K.size < 3) return [];
+  const sc = t => { const I = tri(t); let c = 0; K.forEach(g => { if (I.has(g)) c++; }); return K.size ? c / Math.min(K.size, Math.max(4, I.size)) : 0; };
+  return rz.map((r, i) => ({ id: `rz-x-${i}`, sc: Math.max(sc(r.name), ...r.kpis.map(k => sc(DEPPTX.plain(T(k)).replace(/^KPI\s*[\d.]+\s*/, '')) * .8), 0) })).filter(x => x.sc >= .4).sort((a, b) => b.sc - a.sc).slice(0, 3);
+}
+// สถานะการครอบคลุม Red Zone ของ Vision ทั้งย่อหน้า
+function vlRzCover() {
+  if (!st.vl) return [];
+  const chk = L(R('vision_y2').rz_check);
+  return st.vl.rz.map((r, i) => { const ks = st.vl.keys.map((k, n) => vlMatchRz(k, st.vl.rz).some(x => x.id === `rz-x-${i}`) ? n : -1).filter(n => n >= 0); const c = chk.find(x => x.redzone === r.name) || {}; return { r, i, ks, c }; });
+}
+function vlRzStrip() {
+  const el = $('#vlrz'); if (!el || !st.vl) return; const cv = vlRzCover(); if (!cv.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="vlrzh">🎯 Red Zone ปีที่ 2 (Step 4) กับ Vision — ครอบคลุม ${cv.filter(x => x.ks.length).length}/${cv.length} ข้อ</div>` + cv.map(x => `<span class="vlrzc ${x.ks.length ? 'ok' : 'no'}" onclick="vlRzPick(${x.i})" title="${esc(x.c.note || '')}">${x.ks.length ? '✓' : '⚠'} ${esc(x.r.name)}${x.c.status ? ` <small>(AI: ${esc(x.c.status)})</small>` : ''}</span>`).join('');
+}
+function vlRzPick(i) {
+  const x = vlRzCover().find(y => y.i === i); if (!x) return;
+  document.querySelectorAll('.vlk').forEach(e => e.classList.toggle('rzhit', x.ks.includes(+e.dataset.k)));
+  document.querySelectorAll('.vlrzc').forEach((e, n) => e.classList.toggle('act', n === i));
+  $('#vlinfo').innerHTML = x.ks.length ? `<b>Red Zone “${esc(x.r.name)}”</b> สะท้อนอยู่ใน Vision ${x.ks.length} วลี (ไฮไลต์ขีดเส้นใต้สีแดง)${x.c.note ? `<div class="vlsub">AI: ${esc(x.c.note)}</div>` : ''}` : `<b>Red Zone “${esc(x.r.name)}”</b> ยังไม่ปรากฏใน Vision ⚠${x.c.note ? `<div class="vlsub">AI: ${esc(x.c.note)}</div>` : '<div class="vlsub">ควรเพิ่มวลีในส่วนนักเรียนที่สะท้อนด้านกลับของ Red Zone นี้ หรือคลิกคำสำคัญแล้วคลิกกล่อง Red Zone ทางขวาเพื่อโยงเอง</div>'}`;
+  if (x.ks.length) vlPick(x.ks[0], true);
+}
 function visionLink() {
   const v = R('vision_y2').text || ''; const ice = visionIce();
   if (!v) return toast('ยังไม่มี Vision');
@@ -2502,18 +2550,18 @@ function visionLink() {
     if (g.k && g.k !== 'num' && g.k !== 'code') { keys.push({ t: g.t, k: g.k }); return `<span class="vlk k-${g.k}${DEPPTX.plain(g.t).length <= 22 ? ' nw' : ''}" data-k="${ki++}" onclick="vlPick(${ki - 1})">${esc(g.t)}</span>`; }
     return esc(g.t);
   }).join('');
-  st.vl = { keys, ice };
+  const rz = vRz(); st.vl = { keys, ice, rz };
   const col = k => '#' + DEPPTX.ZCOL[k];
   const lay = LAYERS.map(([lk, ln]) => `<section class="vll" style="--zc:${col(lk)}"><h5>${esc(ln)}</h5><div class="vlc one"><div>${L((ice[lk] || {}).tobe).map((it, i) => `<div class="vli" id="vl-${lk}-tobe-${i}" data-t="${esc(T(it))}" onclick="vlToggle(this)">${rich(it)}</div>`).join('') || '<div class="mute small">—</div>'}</div></div></section>`).join('');
   const d = document.createElement('div'); d.id = 'vlov'; d.className = 'vlov';
   d.innerHTML = `<svg class="vlsvg" id="vlsvg"></svg><button class="vlx" onclick="vlClose()" title="ปิด (Esc)">✕</button>
     <div class="vlwrap"><div class="vlv"><div class="vlh">🎯 Vision 1 ปี <small>${esc(settings().school || '')}</small></div><div class="vlt">${html}</div>
-      <div class="vlhint">👆 คลิกคำสำคัญในกรอบ เพื่อดูประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยง · ← → เลื่อนทีละคำ · Esc ปิด</div><div class="vlinfo" id="vlinfo"></div></div>
+      <div class="vlrz" id="vlrz"></div><div class="vlhint">👆 คลิกคำสำคัญในกรอบ เพื่อดูประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยง · ← → เลื่อนทีละคำ · Esc ปิด</div><div class="vlinfo" id="vlinfo"></div></div>
       <div class="vlright"><div class="vlmode"><button data-m="focus" onclick="vlMode('focus')">🎯 โหมดโฟกัส</button><button data-m="all" onclick="vlMode('all')">🧊 ดูทั้งภูเขาน้ำแข็ง</button></div>
-      <div class="vlfocus" id="vlfocus"></div><div class="vlice"><div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2 · สิ่งที่อยากให้เกิด</div>${lay}</div></div></div>`;
+      <div class="vlfocus" id="vlfocus"></div><div class="vlice">${rz.length ? `<section class="vll" style="--zc:#dc2626"><h5>🎯 Red Zone ปีที่ 2 (Step 4)</h5><div class="vlc one"><div>${rz.map((r, i) => `<div class="vli" id="vl-rz-x-${i}" data-rz="${esc(r.name)}" onclick="vlToggle(this)">${esc(r.name)}</div>`).join('')}</div></div></section>` : ''}<div class="vlih">🧊 ภูเขาน้ำแข็งปีที่ 2 · สิ่งที่อยากให้เกิด</div>${lay}</div></div></div>`;
   document.body.appendChild(d); document.body.classList.add('vlon');
   vlFitText(); requestAnimationFrame(() => d.classList.add('in'));
-  st.vl.cur = -1; vlMode(localStorage.getItem('de_vlmode') || 'focus', true);
+  st.vl.cur = -1; vlMode(localStorage.getItem('de_vlmode') || 'focus', true); vlRzStrip(); vlFitText();
   st.vl.key = e => { if (e.key === 'Escape') vlClose(); else if (e.key === 'ArrowRight') vlPick(Math.min(keys.length - 1, st.vl.cur + 1)); else if (e.key === 'ArrowLeft') vlPick(Math.max(0, st.vl.cur - 1)); };
   st.vl.rs = () => { vlFitText(); vlLines(); };
   document.addEventListener('keydown', st.vl.key); window.addEventListener('resize', st.vl.rs);
@@ -2528,9 +2576,10 @@ function vlFitText() {
   if (!mob) while (fs > 15 && v.scrollHeight > v.clientHeight + 1) { fs -= 1; t.style.fontSize = fs + 'px'; }
   const ic = document.querySelector('.vlice'); if (ic && !mob && ic.offsetParent) { let z = 14; ic.style.setProperty('--vz', z + 'px'); while (z > 12 && ic.scrollHeight > ic.clientHeight + 1) { z -= .5; ic.style.setProperty('--vz', z + 'px'); } }
 }
-function vlPick(i) {
+function vlPick(i, keepRz) {
   if (!st.vl || i < 0) return; st.vl.cur = i;
-  const k = st.vl.keys[i]; const m = vlMatch(k, st.vl.ice);
+  if (!keepRz) { document.querySelectorAll('.vlk.rzhit').forEach(e => e.classList.remove('rzhit')); document.querySelectorAll('.vlrzc.act').forEach(e => e.classList.remove('act')); }
+  const k = st.vl.keys[i]; const m0 = vlMatch(k, st.vl.ice), mr = vlMatchRz(k, st.vl.rz); const m = [...mr, ...m0]; m.manual = m0.manual; m.rzManual = mr.manual;
   document.querySelectorAll('.vlk').forEach(e => e.classList.toggle('act', +e.dataset.k === i));
   document.querySelectorAll('.vli').forEach(e => { e.classList.remove('hit'); e.style.removeProperty('--d'); });
   vlFocus(k, m);
@@ -2538,17 +2587,18 @@ function vlPick(i) {
   m.forEach((x, n) => { const e = document.getElementById('vl-' + x.id); if (e) { e.style.setProperty('--d', n * 80 + 'ms'); e.classList.add('hit'); } });
   const box = document.querySelector('.vlice'), first = m.length && document.getElementById('vl-' + m[0].id);
   if (first && box) { const r = first.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) first.scrollIntoView({ block: 'nearest' }); }
-  $('#vlinfo').innerHTML = (m.length ? `<b>“${esc(k.t)}”</b> เชื่อมโยงกับ ${m.length} ประเด็นในภูเขาน้ำแข็ง` : `<b>“${esc(k.t)}”</b> ยังไม่พบประเด็นที่ตรงกันในภูเขาน้ำแข็ง`) + ` <span class="vltag">${m.manual ? '📌 กำหนดไว้ (จาก Master Prompt หรือผู้ดำเนินการ)' : '✨ จับคู่อัตโนมัติ'}</span>` + (canEdit() ? `<div class="vlsub">ปรับความเชื่อมโยงได้ในโหมด “ดูทั้งภูเขาน้ำแข็ง” โดยคลิกกล่องประเด็นเพื่อเพิ่ม/เอาออก${m.manual ? ` · <a href="#" onclick="vlReset();return false">กลับไปใช้อัตโนมัติ</a>` : ''}</div>` : '');
+  $('#vlinfo').innerHTML = (m0.length ? `<b>“${esc(k.t)}”</b> เชื่อมโยงกับ ${m0.length} ประเด็นในภูเขาน้ำแข็ง` : `<b>“${esc(k.t)}”</b> ยังไม่พบประเด็นที่ตรงกันในภูเขาน้ำแข็ง`) + (st.vl.rz.length ? ` · ${mr.length ? `🎯 สะท้อน Red Zone: <b>${mr.map(x => esc(st.vl.rz[+x.id.split('-')[2]].name)).join(', ')}</b>` : '🎯 ไม่โยงกับ Red Zone'}${mr.manual ? ' 📌' : ''}` : '') + ` <span class="vltag">${m.manual ? '📌 กำหนดไว้ (จาก Master Prompt หรือผู้ดำเนินการ)' : '✨ จับคู่อัตโนมัติ'}</span>` + (canEdit() ? `<div class="vlsub">ปรับความเชื่อมโยงได้ในโหมด “ดูทั้งภูเขาน้ำแข็ง” โดยคลิกกล่องประเด็นเพื่อเพิ่ม/เอาออก${m.manual || m.rzManual ? ` · <a href="#" onclick="vlReset();return false">กลับไปใช้อัตโนมัติ</a>` : ''}</div>` : '');
   setTimeout(vlLines, 20);
 }
 async function vlToggle(el) {
   if (!st.vl || st.vl.cur < 0 || !canEdit()) return;
   const kt = st.vl.keys[st.vl.cur].t.trim(); const v = JSON.parse(JSON.stringify(R('vision_y2'))); v.links = v.links || {};
-  if (!v.links[kt]) v.links[kt] = Array.from(document.querySelectorAll('.vli.hit')).map(e => e.dataset.t);
+  if (el.dataset.rz != null) { v.rz_links = v.rz_links || {}; if (!v.rz_links[kt]) v.rz_links[kt] = Array.from(document.querySelectorAll('.vli.hit[data-rz]')).map(e => e.dataset.rz); const t = el.dataset.rz; v.rz_links[kt] = v.rz_links[kt].includes(t) ? v.rz_links[kt].filter(x => x !== t) : [...v.rz_links[kt], t]; await saveResult('vision_y2', v); vlPick(st.vl.cur); vlRzStrip(); return; }
+  if (!v.links[kt]) v.links[kt] = Array.from(document.querySelectorAll('.vli.hit:not([data-rz])')).map(e => e.dataset.t);
   const t = el.dataset.t; v.links[kt] = v.links[kt].includes(t) ? v.links[kt].filter(x => x !== t) : [...v.links[kt], t];
   await saveResult('vision_y2', v); vlPick(st.vl.cur);
 }
-async function vlReset() { const v = JSON.parse(JSON.stringify(R('vision_y2'))); if (v.links) delete v.links[st.vl.keys[st.vl.cur].t.trim()]; await saveResult('vision_y2', v); vlPick(st.vl.cur); }
+async function vlReset() { const v = JSON.parse(JSON.stringify(R('vision_y2'))), kt = st.vl.keys[st.vl.cur].t.trim(); if (v.links) delete v.links[kt]; if (v.rz_links) delete v.rz_links[kt]; await saveResult('vision_y2', v); vlPick(st.vl.cur); vlRzStrip(); }
 function vlMode(m, init) {
   const d = $('#vlov'); if (!d) return; st.vl.mode = m; localStorage.setItem('de_vlmode', m);
   d.classList.toggle('mfocus', m === 'focus'); d.querySelectorAll('.vlmode button').forEach(b => b.classList.toggle('act', b.dataset.m === m));
@@ -2557,8 +2607,8 @@ function vlMode(m, init) {
 function vlFocus(k, m) {
   const f = $('#vlfocus'); if (!f) return;
   if (!k) { f.innerHTML = `<div class="vlfe">👈 คลิกคำสำคัญใน Vision<br><small>ประเด็นจากภูเขาน้ำแข็งที่เชื่อมโยงจะแสดงตรงนี้</small></div>`; return; }
-  const by = {}; m.forEach(x => { const [lk, sd, i] = x.id.split('-'); (by[lk] = by[lk] || []).push({ sd, t: T(((st.vl.ice[lk] || {})[sd] || [])[+i]) }); });
-  const body = LAYERS.filter(([lk]) => by[lk]).map(([lk, ln]) => `<section class="vlfs" style="--zc:#${DEPPTX.ZCOL[lk]}"><h5>${esc(ln)}</h5>${by[lk].sort((a, b) => a.sd < b.sd ? -1 : 1).map(x => `<div class="vlfi ${x.sd}">${rich(x.t)}</div>`).join('')}</section>`).join('');
+  const by = {}; m.forEach(x => { const [lk, sd, i] = x.id.split('-'); (by[lk] = by[lk] || []).push({ sd, t: lk === 'rz' ? esc((st.vl.rz[+i] || {}).name || '') : T(((st.vl.ice[lk] || {})[sd] || [])[+i]) }); });
+  const body = (by.rz ? `<section class="vlfs" style="--zc:#dc2626"><h5>🎯 Red Zone ปีที่ 2 ที่สะท้อน</h5>${by.rz.map(x => `<div class="vlfi tobe">${x.t}</div>`).join('')}</section>` : '') + LAYERS.filter(([lk]) => by[lk]).map(([lk, ln]) => `<section class="vlfs" style="--zc:#${DEPPTX.ZCOL[lk]}"><h5>${esc(ln)}</h5>${by[lk].sort((a, b) => a.sd < b.sd ? -1 : 1).map(x => `<div class="vlfi ${x.sd}">${rich(x.t)}</div>`).join('')}</section>`).join('');
   f.innerHTML = `<div class="vlfh">“${esc(k.t)}”</div>` + (body || `<div class="vlfe">ยังไม่พบประเด็นที่เชื่อมโยง<br><small>สลับไป “ดูทั้งภูเขาน้ำแข็ง” เพื่อคลิกกำหนดเองได้</small></div>`);
   f.classList.remove('fade'); void f.offsetWidth; f.classList.add('fade');
 }
@@ -2812,7 +2862,7 @@ function listView(key, d) {
   switch (key) {
     case 'dream_y2': return `<div class="ldream"><div class="kid">🧒</div>${lcard('📘 มีความรู้/ความเข้าใจ', lst(d.knowledge), 'c-blue')}${lcard('💗 มีคุณลักษณะ/ทัศนคติ/เจตคติ', lst(d.attribute), 'c-pink')}${lcard('🛠 มีความสามารถ (ทำอะไรได้)', lst(d.ability), 'c-green')}</div>`;
     case 'iceberg_y2': return iceList(d);
-    case 'vision_y2': return lcard('🎯 Vision 1 ปี', `<div class="lquote">${rich(d.text || '', { who: true })}</div>`) + `<h4 class="lsub">ภาพที่อยากให้เกิด (จากภูเขาน้ำแข็ง)</h4>` + iceList(R('iceberg_y2'), true);
+    case 'vision_y2': return lcard('🎯 Vision 1 ปี', `<div class="lquote">${rich(d.text || '', { who: true })}</div>`) + (L(d.rz_check).length ? `<h4 class="lsub">เทียบกับ Red Zone ปีที่ 2 (Step 4)</h4>` + lcard('🎯 Vision × Red Zone', `<table class="lrzt"><tr><th>Red Zone</th><th>วลีใน Vision</th><th>ผล</th><th>หมายเหตุ</th></tr>${L(d.rz_check).map(x => `<tr><td>${esc(x.redzone)}</td><td>${esc(x.phrase || '—')}</td><td>${/ยังไม่/.test(x.status) ? '⚠ ' : /บางส่วน/.test(x.status) ? '◐ ' : '✓ '}${esc(x.status)}</td><td class="small">${esc(x.note)}</td></tr>`).join('')}</table>`, 'c-rz') : '') + `<h4 class="lsub">ภาพที่อยากให้เกิด (จากภูเขาน้ำแข็ง)</h4>` + iceList(R('iceberg_y2'), true);
     case 'redzone_review': return L(d.items).map(r => lcard(`${esc(r.redzone)} ${stBadge(r.status)}`, `<p><b>เชิงปริมาณ</b></p>${lst(lines3(r.quant))}<p><b>เชิงคุณภาพ</b></p>${lst(lines3(r.qual))}<p class="gap"><b>ยังไปไม่ถึง</b></p>${lst(lines3(r.gap))}</p>`, 'c-rz')).join('');
     case 'redzones_y2': return L(d.items).map((r, i) => lcard(`${i + 1}. ${esc(r.name)} ${tyBadge(r.type)}${canEdit() && d === st.results.redzones_y2 && L(d.items).length > 1 ? ` <span class="kadd noprint">${i > 0 ? `<b onclick="rzMove(${i},-1)">▲</b> ` : ''}${i < L(d.items).length - 1 ? `<b onclick="rzMove(${i},1)">▼</b>` : ''}</span>` : ''}`, lst(r.kpis) + (canEdit() && d === st.results.redzones_y2 ? `<div class="kadd noprint"><b onclick="kpiAdd(${i})">➕ เพิ่ม KPI</b></div>` : ''), 'c-rz')).join('') + (L(d.kra_other).length ? `<h4 class="lsub">KRA ผู้เกี่ยวข้อง</h4>` + L(d.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('') : '');
     case 'plan_y2': return `<p class="small"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว</p>` + (Array.isArray(d.items) ? d.items : []).map((p, pi) => { const pp = canEdit() && d === st.results.plan_y2 ? `plan_y2:items.${pi}.` : null; const o = k => ({ path: pp ? pp + k : null }); return lcard('KRA นักเรียน : ' + esc(p.redzone), `<div class="lgrid"><div><small>KPI</small>${lst(p.kpis, o('kpis'))}</div><div><small>กิจกรรม</small>${lst(p.activities, o('activities'))}</div><div><small>คุณภาพกิจกรรมเดิม</small>${lst(p.quality, o('quality'))}</div><div><small>การวัดประเมินผล</small>${lst(p.measure, o('measure'))}</div></div>`, 'c-rz'); }).join('');
