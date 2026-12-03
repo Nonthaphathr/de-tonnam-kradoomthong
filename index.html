@@ -207,6 +207,7 @@ header.top.demo{background:linear-gradient(90deg,#b45309,#d97706)}
 .wallrz{grid-column:1/-1;font-family:'Kanit';color:var(--rc);border-bottom:2px solid var(--rc);padding-bottom:2px;margin-top:6px}
 .ov li.ed,.ov div.ed,.ll li.ed{position:relative;border-radius:4px;cursor:default}
 .ov li.ed:hover,.ov div.ed:hover,.ll li.ed:hover{background:rgba(250,204,21,.25);outline:1px dashed #eab308}
+.kadd{margin:4px 0 2px}.kadd b{display:inline-block;cursor:pointer;font-size:12px;font-weight:500;color:#0e7490;border:1px dashed #67b6c8;border-radius:8px;padding:1px 8px;background:#f0fbfd}.kadd b:hover{background:#d9f3f8}
 .iacts{display:none;position:absolute;right:0;top:-26px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:2px;gap:2px;z-index:20;box-shadow:0 4px 10px rgba(0,0,0,.2);white-space:nowrap}
 .iacts b{cursor:pointer;font:500 13px 'Kanit',sans-serif;padding:2px 8px;border-radius:6px;line-height:1.5;color:#0f766e}
 .iacts b:last-child{color:#dc2626}
@@ -1893,6 +1894,7 @@ const IACT = p => p && canEdit() ? `<span class="iacts noprint"><b title="แก
 function parasHtml(ps) {
   let h = '', open = false;
   for (const p of ps) {
+    if (p.addKpi != null) { if (open) { h += '</ul>'; open = false; } h += canEdit() ? `<div class="kadd noprint"><b onclick="event.stopPropagation();kpiAdd(${p.addKpi})">➕ เพิ่ม KPI</b></div>` : ''; continue; }
     if (p.bullet && !open) { h += '<ul>'; open = true; }
     if (!p.bullet && open) { h += '</ul>'; open = false; }
     const inner = `<span style="${p.color ? 'color:#' + p.color + ';' : ''}${p.b ? 'font-weight:600;' : ''}${p.sz ? 'font-size:calc(' + p.sz + '*100cqw/960);' : ''}">${p.existing ? `<span class="hlx">${rich(p.text, p)}</span>` : rich(p.text, p)}</span>`;
@@ -2550,7 +2552,7 @@ function visionSlide(text, ice, ed) {
 function rzSlides(d, ed) {
   const items = L(d.items), kra = L(d.kra_other);
   const list = [H('Red Zone ปีที่ 2'), ...items.map((r, i) => ({ text: `${i + 1}. ${r.name}${r.type ? `  (${r.type})` : ''}`, b: true, color: '1F2937' }))];
-  const rows = items.map((r, ri) => ({ cells: [[H(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], P(r.kpis, { bullet: false, path: ed ? `redzones_y2:items.${ri}.kpis` : null })] }));
+  const rows = items.map((r, ri) => ({ cells: [[H(r.name), ...(r.type ? [{ text: `(${r.type})`, color: '1D4ED8' }] : [])], [...P(r.kpis, { bullet: false, path: ed ? `redzones_y2:items.${ri}.kpis` : null }), ...(ed ? [{ text: '', addKpi: ri }] : [])]] }));
   let h = slide('s32', items.length ? ov(DL.rzlist.box, list, { max: 22 }) : '');
   // ข้อมูลมาก → ยืดตารางออกทางซ้าย/ลงล่าง ให้อยู่ในสไลด์เดียว (เหมือนไฟล์ PPT)
   const rzTable = (body, hdr, forceHdr) => {
@@ -2781,7 +2783,7 @@ function listView(key, d) {
     case 'iceberg_y2': return iceList(d);
     case 'vision_y2': return lcard('🎯 Vision 1 ปี', `<div class="lquote">${rich(d.text || '', { who: true })}</div>`) + `<h4 class="lsub">ภาพที่อยากให้เกิด (จากภูเขาน้ำแข็ง)</h4>` + iceList(R('iceberg_y2'), true);
     case 'redzone_review': return L(d.items).map(r => lcard(`${esc(r.redzone)} ${stBadge(r.status)}`, `<p><b>เชิงปริมาณ</b></p>${lst(lines3(r.quant))}<p><b>เชิงคุณภาพ</b></p>${lst(lines3(r.qual))}<p class="gap"><b>ยังไปไม่ถึง</b></p>${lst(lines3(r.gap))}</p>`, 'c-rz')).join('');
-    case 'redzones_y2': return L(d.items).map((r, i) => lcard(`${i + 1}. ${esc(r.name)} ${tyBadge(r.type)}`, lst(r.kpis), 'c-rz')).join('') + (L(d.kra_other).length ? `<h4 class="lsub">KRA ผู้เกี่ยวข้อง</h4>` + L(d.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('') : '');
+    case 'redzones_y2': return L(d.items).map((r, i) => lcard(`${i + 1}. ${esc(r.name)} ${tyBadge(r.type)}`, lst(r.kpis) + (canEdit() && d === st.results.redzones_y2 ? `<div class="kadd noprint"><b onclick="kpiAdd(${i})">➕ เพิ่ม KPI</b></div>` : ''), 'c-rz')).join('') + (L(d.kra_other).length ? `<h4 class="lsub">KRA ผู้เกี่ยวข้อง</h4>` + L(d.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('') : '');
     case 'plan_y2': return `<p class="small"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว</p>` + (Array.isArray(d.items) ? d.items : []).map((p, pi) => { const pp = canEdit() && d === st.results.plan_y2 ? `plan_y2:items.${pi}.` : null; const o = k => ({ path: pp ? pp + k : null }); return lcard('KRA นักเรียน : ' + esc(p.redzone), `<div class="lgrid"><div><small>KPI</small>${lst(p.kpis, o('kpis'))}</div><div><small>กิจกรรม</small>${lst(p.activities, o('activities'))}</div><div><small>คุณภาพกิจกรรมเดิม</small>${lst(p.quality, o('quality'))}</div><div><small>การวัดประเมินผล</small>${lst(p.measure, o('measure'))}</div></div>`, 'c-rz'); }).join('');
     case 'roles_y2': return L(d.items).map(r => lcard(esc(r.redzone), `<div class="lgrid"><div><small>ความสามารถครู</small>${lst(r.teacher_ability)}</div><div><small>Gap ครู</small>${lst(r.teacher_gap)}</div><div><small>ผู้บริหาร/วิชาการ</small>${lst(r.admin)}</div><div><small>ผู้ปกครอง/ชุมชน</small>${lst(r.parent)}</div></div>`, 'c-rz')).join('')
       + (d.summary && (L(d.summary.teacher).length + L(d.summary.admin).length + L(d.summary.parent).length) ? lcard('สรุปบทบาทรวม', `<div class="lgrid"><div><small>ครู</small>${lst(d.summary.teacher)}</div><div><small>ผอ.และฝ่ายวิชาการ</small>${lst(d.summary.admin)}</div><div><small>ผู้ปกครอง</small>${lst(d.summary.parent)}</div></div>`) : '');
@@ -2824,6 +2826,32 @@ function itemEdit(path) {
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="ieok">บันทึก</button></div>`);
   setTimeout(() => { const e = document.querySelector('#modal .rtebox'); if (e) { e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }, 50);
   $('#ieok').onclick = async () => { const v = $('#ie').value.trim(); if (!v) return toast('ข้อความว่าง — ถ้าต้องการลบให้กด 🗑'); if (R0.lines) { R0.lines[R0.line] = v; arr[idx] = R0.lines.join('\n'); } else if (isObj) { it.text = v; if ($('#iex')) it.existing = $('#iex').checked; } else arr[idx] = v; closeModal(); await itemCommit(key, draft); };
+}
+// ➕ พิมพ์เพิ่ม KPI ของ Red Zone ปีที่ 2 เอง (Step 4) → เก็บใน redzones_y2.items[].kpis ซึ่ง Step 5–9.2 อ่านจากที่นี่
+function kpiNextCode(r, ri) {
+  const ks = L(r.kpis).map(k => kpiCode(k)).filter(Boolean); const n = (ks.map(c => c.split('.')).find(a => a.length >= 2) || [])[1] || String(ri + 1);
+  const m = Math.max(0, ...ks.map(c => c.split('.')).filter(a => a[1] === n && a.length === 3).map(a => +a[2] || 0));
+  return `1.${n}.${m + 1}`;
+}
+function kpiAdd(ri) {
+  const key = 'redzones_y2', draft = st.editing && st.draftKey === key; const d = draft ? st.draft : st.results[key]; const r = L(d && d.items)[ri]; if (!r) return;
+  const code = kpiNextCode(r, ri);
+  modal(`<h3>➕ เพิ่ม KPI ของ Red Zone</h3><p class="small mute" style="margin:0 0 6px">${esc(r.name)}</p>
+    <div class="row" style="align-items:center;gap:8px;margin-bottom:6px"><b style="white-space:nowrap">KPI <input id="kcode" value="${esc(code)}" style="width:90px;display:inline-block"></b><span class="small mute">รหัสรันต่อให้อัตโนมัติ แก้ได้</span></div>
+    ${rte('id="kt"', '', 4)}<div class="small mute" style="margin-top:4px">ตัวอย่าง: ร้อยละ 80 ของนักเรียนส่งงานตรงเวลา — เมื่อบันทึก KPI นี้จะไปปรากฏใน Step 5 ถึง 9.2 ทันที</div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="kok">เพิ่ม KPI</button></div>`);
+  setTimeout(() => { const e = document.querySelector('#modal .rtebox'); if (e) e.focus(); }, 50);
+  $('#kok').onclick = async () => {
+    const v = ($('#kt').value || '').trim(), c = ($('#kcode').value || '').trim().replace(/^KPI\s*/i, ''); if (!v) return toast('พิมพ์ข้อความ KPI ก่อน'); if (!/^\d+(\.\d+)+$/.test(c)) return toast('รหัส KPI ต้องเป็นตัวเลขเช่น 1.2.3');
+    const all = [...L(d.items).flatMap(x => L(x.kpis)), ...L(d.kra_other).flatMap(x => L(x.kpis))].map(kpiCode); if (all.includes(c)) return toast('มี KPI ' + c + ' อยู่แล้ว — เปลี่ยนรหัส');
+    const txt = `KPI ${c} ${v}`; closeModal();
+    r.kpis = L(r.kpis).concat([txt]);
+    if (draft) { refreshEditor(); toast('เพิ่มในร่างแล้ว — กด 💾 บันทึกผลสรุป เมื่อเสร็จ'); return; }
+    await saveResult(key, st.results[key]);
+    const pl = R('plan_y2'), pi = L(pl.items).findIndex(x => x.redzone === r.name && L(x.kpis).length);   // แผน Step 5 ที่บันทึกไว้แล้วมีรายการ KPI ของตัวเอง → เพิ่มให้ด้วย
+    if (pi >= 0) { const pd = JSON.parse(JSON.stringify(pl)); pd.items[pi].kpis = L(pd.items[pi].kpis).concat([txt]); await saveResult('plan_y2', pd); }
+    render.force = true; render(); toast('➕ เพิ่ม KPI ' + c + ' แล้ว' + (pi >= 0 ? ' (และใน Step 5)' : ''));
+  };
 }
 async function itemDel(path) {
   const R0 = itemRef(path); const { key, arr, idx, draft } = R0;
