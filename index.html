@@ -949,14 +949,28 @@ function rzList(kind) {
 /* ================= Step 4: เลือก Red Zone ด้วยผัง สำคัญ × เร่งด่วน ================= */
 const s4N = () => Math.max(1, Math.min(8, +settings().s4_pick || 3, s4Cands().length || 8));
 // ตัวเลือก: (1) ร่างปรับจาก DE ปลายน้ำ (2) จากภูเขาน้ำแข็ง (ผล Master Prompt ก.)
-function s4Cands() {
-  const out = []; const add = (name, from, reason) => { name = String(name || '').trim(); if (name && !out.some(x => x.name === name)) out.push({ name, from, reason: reason || '' }); };
+const s4Hide = () => L((R('rz_merge') || {}).hide);
+// ตัวเลือกดิบ (ยังไม่หลอมรวม) = ปลายน้ำ 68 + ภูเขาน้ำแข็ง ตัดข้อที่ "ดึงออก" แล้ว
+function s4CandsRaw() {
+  const out = [], hid = new Set(s4Hide()); const add = (name, from, reason) => { name = String(name || '').trim(); if (name && !hid.has(name) && !out.some(x => x.name === name)) out.push({ name, from, reason: reason || '' }); };
   const rv = L(y1().redzones_revised).length ? L(y1().redzones_revised) : L(y1().redzones);
   rv.forEach(r => add(r.name, 'down', r.reason || ''));
-  const mg = (R('rz_merge') || {}).map || {};
-  L(R('rz_ice').items).forEach(r => { if (mg[r.name] && mg[r.name].into) return; add(r.name, 'ice', r.reason); });   // ที่หลอมรวมแล้วไม่ให้ลากซ้ำ
+  L(R('rz_ice').items).forEach(r => add(r.name, 'ice', r.reason));
   return out;
 }
+// แผนหลอมรวมที่ใช้ได้จริง: {ต้นทาง: ปลายทางสุดท้าย} (ตามห่วงโซ่ได้ กันวนลูป/ชี้ข้อที่ถูกดึงออก)
+function s4MergeMap(raw) {
+  const names = new Set((raw || s4CandsRaw()).map(c => c.name)), mg = (R('rz_merge') || {}).map || {}, out = {};
+  Object.keys(mg).forEach(n => {
+    if (!names.has(n) || !mg[n] || !mg[n].into) return;
+    let t = mg[n].into, seen = new Set([n]);
+    while (mg[t] && mg[t].into && names.has(t) && !seen.has(t)) { seen.add(t); t = mg[t].into; }
+    if (t !== n && names.has(t)) out[n] = t;
+  });
+  return out;
+}
+// ตัวเลือกที่ให้ลาก/จัดอันดับ = ดิบ ลบข้อที่ถูกหลอมเข้าข้ออื่นแล้ว
+function s4Cands() { const raw = s4CandsRaw(), mm = s4MergeMap(raw); return raw.filter(c => !mm[c.name]); }
 const S4FROM = { down: ['ปลายน้ำ 68', '#2563eb'], ice: ['ภูเขาน้ำแข็ง', '#0891b2'] };
 // ชุดที่เลือกล่าสุดของแต่ละคน (1 คน = 1 ชุด ส่งซ้ำทับของเดิม)
 function s4Picks() {
@@ -964,25 +978,32 @@ function s4Picks() {
   return Object.values(by);
 }
 function s4Rank() {
-  const N = s4N(), cs = s4Cands(), m = {};
-  cs.forEach(c => m[c.name] = Object.assign({}, c, { count: 0, weight: 0, who: [] }));
-  s4Picks().forEach(i => L((i.meta || {}).picks).forEach((n, k) => { if (!m[n]) m[n] = { name: n, from: '', reason: '', count: 0, weight: 0, who: [] }; m[n].count++; m[n].weight += Math.max(1, N - k); m[n].who.push(i); }));
-  // หลอมรวม Red Zone จากภูเขาน้ำแข็งเข้ากับ Red Zone เดิม (แอดมินตั้งไว้ใน rz_merge) — คะแนนรวมเข้าข้อที่รับ
-  const mg = (R('rz_merge') || {}).map || {};
-  Object.keys(mg).forEach(n => { const x = mg[n], a = m[n], b = m[x.into]; if (!a || !b || a === b) return; b.count += a.count; b.weight += a.weight; b.who = b.who.concat(a.who); (b.merged = b.merged || []).push({ name: n, reason: x.reason || '' }); delete m[n]; });
+  const raw = s4CandsRaw(), N = Math.max(1, Math.min(8, +settings().s4_pick || 3, s4Cands().length || 8)), m = {}, hid = new Set(s4Hide());
+  raw.forEach(c => m[c.name] = Object.assign({}, c, { count: 0, weight: 0, who: [] }));
+  s4Picks().forEach(i => L((i.meta || {}).picks).forEach((n, k) => { if (hid.has(n)) return; if (!m[n]) m[n] = { name: n, from: '', reason: '', count: 0, weight: 0, who: [] }; m[n].count++; m[n].weight += Math.max(1, N - k); m[n].who.push(i); }));
+  // หลอมรวม (แอดมินตั้งไว้ใน rz_merge) — คะแนนรวมเข้าข้อที่รับ; เป็นได้ทั้งปลายน้ำ 68 และภูเขาน้ำแข็ง
+  const mm = s4MergeMap(raw), mg = (R('rz_merge') || {}).map || {};
+  Object.keys(mm).forEach(n => { const a = m[n], b = m[mm[n]]; if (!a || !b || a === b) return; b.count += a.count; b.weight += a.weight; b.who = b.who.concat(a.who); (b.merged = b.merged || []).push({ name: n, reason: (mg[n] || {}).reason || '', from: a.from }); delete m[n]; });
   return Object.values(m).sort((a, b) => (b.count - a.count) || (b.weight - a.weight));
+}
+async function s4Exclude(name, on) {
+  const d = JSON.parse(JSON.stringify(R('rz_merge') || {})); d.map = d.map || {}; d.hide = L(d.hide).filter(x => x !== name);
+  if (on) { if (!confirm('ดึง Red Zone "' + name + '" ออกจากตัวเลือก?\n(ตัวเลือกของผู้ร่วมกิจกรรมจะไม่มีข้อนี้ — กด "นำกลับ" ได้ภายหลัง)')) return; d.hide.push(name); delete d.map[name]; }
+  if (await saveResult('rz_merge', d)) { st.s4sel = null; render.force = true; render(); toast(on ? '🗑 ดึงออกแล้ว' : '↩ นำกลับแล้ว'); }
 }
 async function s4MergeSet(name, into) {
   const d = JSON.parse(JSON.stringify(R('rz_merge') || {})); d.map = d.map || {};
   if (!into) { delete d.map[name]; }
-  else { const why = prompt('เหตุผลที่หลอมรวม "' + name + '" เข้ากับ "' + into + '" (สั้น ๆ)', (d.map[name] || {}).reason || ''); if (why === null) { render.force = true; render(); return; } d.map[name] = { into, reason: why.trim() }; }
+  else { if (into === name) return; { let t = into, g = 0; const mp = d.map; while (mp[t] && mp[t].into && g++ < 20) { t = mp[t].into; if (t === name) { toast('หลอมรวมวนกลับหากันไม่ได้'); render.force = true; render(); return; } } }
+    const why = prompt('เหตุผลที่หลอมรวม "' + name + '" เข้ากับ "' + into + '" (สั้น ๆ)', (d.map[name] || {}).reason || ''); if (why === null) { render.force = true; render(); return; } d.map[name] = { into, reason: why.trim() }; }
   if (await saveResult('rz_merge', d)) { render.force = true; render(); toast(into ? '🔗 หลอมรวมแล้ว' : 'ยกเลิกการหลอมรวมแล้ว'); }
 }
 function s4Unmerge(name) { s4MergeSet(name, ''); }
 function s4MergeUi(r, rk) {
-  if (!canEdit() || r.from !== 'ice') return '';
+  if (!canEdit()) return '';
+  const nm = JSON.stringify(r.name);
   const opts = rk.filter(x => x.name !== r.name).map(x => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('');
-  return `<div class="s4mg noprint"><select onchange="s4MergeSet(${esc(JSON.stringify(r.name))},this.value)"><option value="">🔗 หลอมรวมกับ Red Zone เดิม…</option>${opts}</select></div>`;
+  return `<div class="s4mg noprint"><select onchange="if(this.value)s4MergeSet(${esc(nm)},this.value)"><option value="">🔗 หลอมรวมกับ Red Zone อื่น…</option>${opts}</select> <button class="btn sm" onclick="s4Exclude(${esc(nm)},true)">🗑 ดึงออก</button></div>`;
 }
 const stepItems = (sid, all) => Array.from(st.items.values()).filter(i => i.step === sid && (all || !i.hidden)).sort((a, b) => (b.starred - a.starred) || (a.created_at < b.created_at ? -1 : 1));
 
@@ -1674,11 +1695,11 @@ function s4Board() {
   const N = s4N(), rk = s4Rank(), ps = s4Picks(), mx = Math.max(1, ...rk.map(r => r.count));
   const kp = stepItems('s4', canEdit() && st.showHidden).filter(i => i.cat === 'kpi' && (st.gfilter === 'all' || i.group_no == st.gfilter));
   const tag = f => { const x = S4FROM[f]; return x ? `<span class="s4from" style="--cc:${x[1]}">${x[0]}</span>` : ''; };
-  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}${r.from === 'ice' && aiStaleIce(r) ? ' ' + aiChip(aiStaleIce(r)) : ''}</div>` : ''}${L(R('rz_ice').matched).filter(m => m.fits && m.fits.trim() === r.name).map(m => `<div class="s4merged">🧊 ภูเขาน้ำแข็งเข้ากับข้อนี้: ${esc(m.phenomenon)}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}${(r.merged || []).map(g => `<div class="s4merged">🔗 หลอมรวมจาก “${esc(g.name)}”${g.reason ? ' — ' + esc(g.reason) : ''}${canEdit() ? ` <a href="#" class="noprint" onclick="s4Unmerge(${esc(JSON.stringify(g.name))});return false">ยกเลิก</a>` : ''}</div>`).join('')}${s4MergeUi(r, rk)}</td>
+  const rows = rk.map((r, k) => `<tr class="${k < N && r.count ? 'top' : ''}"><td class="s4rk">${r.count ? k + 1 : '–'}</td><td><b>${esc(r.name)}</b> ${tag(r.from)}${r.reason ? `<div class="small mute">${esc(r.reason)}${r.from === 'ice' && aiStaleIce(r) ? ' ' + aiChip(aiStaleIce(r)) : ''}</div>` : ''}${L(R('rz_ice').matched).filter(m => m.fits && m.fits.trim() === r.name).map(m => `<div class="s4merged">🧊 ภูเขาน้ำแข็งเข้ากับข้อนี้: ${esc(m.phenomenon)}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}${(r.merged || []).map(g => `<div class="s4merged">🔗 หลอมรวมจาก “${esc(g.name)}”${g.from ? ' (' + (S4FROM[g.from] || [''])[0] + ')' : ''}${g.reason ? ' — ' + esc(g.reason) : ''}${canEdit() ? ` <a href="#" class="noprint" onclick="s4Unmerge(${esc(JSON.stringify(g.name))});return false">ยกเลิก</a>` : ''}</div>`).join('')}${s4MergeUi(r, rk)}</td>
     <td style="width:38%"><div class="s4bar"><i style="width:${r.count / mx * 100}%"></i><b>${r.count}</b></div><div class="small mute" title="${esc(r.who.map(i => i.author || gname(i.group_no)).join(', '))}">น้ำหนักลำดับ ${r.weight}${r.who.length && !st.hideNames ? ' · ' + esc(r.who.slice(0, 4).map(i => ((i.meta || {}).anon || !i.author) ? gname(i.group_no) : i.author).join(', ')) + (r.who.length > 4 ? ` +${r.who.length - 4}` : '') : ''}</div></td>
     <td class="s4kc">${kp.filter(i => (i.meta || {}).rz === r.name).map(noteHtml).join('') || '<span class="mute small">—</span>'}</td></tr>`).join('');
   return `<div class="s4sum"><div><b>${ps.length}</b> คนส่งแล้ว</div><div>เลือกคนละ <b>${N}</b> เรื่อง</div><div>KPI <b>${kp.length}</b> ข้อ</div><div class="small mute">อันดับ = จำนวนคนที่เลือก (เท่ากันดูน้ำหนักลำดับ: อันดับ 1 = ${N} คะแนน …)</div></div>
-    ${(() => { const z = R('rz_ice'), names = new Set(rk.map(x => x.name)), lost = L(z.matched).filter(m => !names.has((m.fits || '').trim())); return (z.note || lost.length) ? `<div class="s4icem">🧊 <b>สรุปจากภูเขาน้ำแข็ง (AI)</b>${z.note ? `<div>${esc(z.note)}</div>` : ''}${lost.map(m => `<div class="small">↪ ${esc(m.phenomenon)}${m.fits ? ' <b>→ ' + esc(m.fits) + '</b>' : ''}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}</div>` : ''; })()}<table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>`;
+    ${(() => { const z = R('rz_ice'), names = new Set(rk.map(x => x.name)), lost = L(z.matched).filter(m => !names.has((m.fits || '').trim())); return (z.note || lost.length) ? `<div class="s4icem">🧊 <b>สรุปจากภูเขาน้ำแข็ง (AI)</b>${z.note ? `<div>${esc(z.note)}</div>` : ''}${lost.map(m => `<div class="small">↪ ${esc(m.phenomenon)}${m.fits ? ' <b>→ ' + esc(m.fits) + '</b>' : ''}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}</div>` : ''; })()}<table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>${canEdit() && s4Hide().length ? `<div class="s4icem noprint">🗑 <b>ที่ดึงออกจากตัวเลือก</b> ${s4Hide().map(n => `<span class="s4from" style="--cc:#94a3b8">${esc(n)} <a href="#" onclick="s4Exclude(${esc(JSON.stringify(n))},false);return false">นำกลับ</a></span>`).join(' ')}</div>` : ''}`;
 }
 st.setView = localStorage.getItem('de_setview') === '1';
 function setSetView(v) { st.setView = v; localStorage.setItem('de_setview', v ? '1' : '0'); render.force = true; render(); }
