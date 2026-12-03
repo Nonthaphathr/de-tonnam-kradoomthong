@@ -1025,13 +1025,13 @@ async function loadAll() {
   if (!s.data) throw new Error('ไม่พบรอบการทำงาน ' + SID);
   st.session = s.data;
   st.items = new Map(i.data.map(x => [x.id, x]));
-  st.results = Object.fromEntries(r.data.filter(x => x.data && Object.keys(x.data).length).map(x => [x.key, x.data]));
+  st.results = Object.fromEntries(r.data.filter(x => x.data && Object.keys(x.data).length).map(x => [x.key, fixRes(x.key, x.data)]));
   if (MODE === 'join') st.step = settings().current_step || 's1';
 }
 function subscribe() {
   sb.channel('de-' + SID)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_items', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.id) st.items.set(p.new.id, p.new); if (p.new && p.new.step === 's7' && $('#tlvis')) { $('#tlvis').innerHTML = show('timeline_y2', tlData()); } render(); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_results', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.key) { if (!(st.editing && st.draftKey === p.new.key)) { if (p.new.data && Object.keys(p.new.data).length) st.results[p.new.key] = p.new.data; else delete st.results[p.new.key]; } } render(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_results', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.key) { if (!(st.editing && st.draftKey === p.new.key)) { if (p.new.data && Object.keys(p.new.data).length) st.results[p.new.key] = fixRes(p.new.key, p.new.data); else delete st.results[p.new.key]; } } render(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_sessions', filter: 'id=eq.' + SID }, p => { if (p.new) { const prev = settings().current_step; st.session = p.new; applyMove(); if (MODE === 'join' && prev !== settings().current_step) { st.step = settings().current_step; render.force = true; toast('ขั้นตอนใหม่: ' + STEP[st.step].title); } } render(); })
     .subscribe(s => { st.live = s === 'SUBSCRIBED' ? 'on' : (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' ? 'off' : 'wait'); renderDot(); if (st.live === 'on') reloadQuiet(); });
 }
@@ -1061,8 +1061,19 @@ async function patchItem(id, patch, silent) {
   const { error } = await sb.from('de_items').update(patch).eq('id', id);
   if (error) toast('อัปเดตไม่สำเร็จ: ' + error.message);
 }
+// เรียง KPI ใน Step 4 ตามรหัสจากน้อยไปมากอัตโนมัติ (1.1 → 1.1.1 → 1.1.2 → 1.2 …) บรรทัดที่ไม่มีรหัสติดไปกับ KPI ข้างบน
+function kpiSortList(a) {
+  if (!Array.isArray(a) || a.length < 2) return a;
+  const gs = []; a.forEach(t => { const c = kpiCode(t); if (c || !gs.length) gs.push({ c: c ? c.split('.').map(Number) : [-1], xs: [t] }); else gs[gs.length - 1].xs.push(t); });
+  const cmp = (x, y) => { for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] ?? -1) - (y[i] ?? -1); if (d) return d; } return 0; };
+  return gs.map((g, i) => ({ g, i })).sort((p, q) => cmp(p.g.c, q.g.c) || p.i - q.i).flatMap(x => x.g.xs);
+}
+function fixRes(key, d) {
+  if (key === 'redzones_y2' && d && typeof d === 'object') { L(d.items).forEach(r => { if (r && Array.isArray(r.kpis)) r.kpis = kpiSortList(r.kpis); }); L(d.kra_other).forEach(g => { if (g && Array.isArray(g.kpis)) g.kpis = kpiSortList(g.kpis); }); }
+  return d;
+}
 async function saveResult(key, data) {
-  st.results[key] = data;
+  data = fixRes(key, data); st.results[key] = data;
   const { error } = await sb.from('de_results').upsert({ session_id: SID, key, data }, { onConflict: 'session_id,key' });
   if (error) { toast('บันทึกผลไม่สำเร็จ: ' + error.message); return false; }
   toast('บันทึกแล้ว'); render(); return true;
