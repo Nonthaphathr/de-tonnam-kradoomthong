@@ -3132,7 +3132,36 @@ async function itemCommit(key, draft) {
   if (draft) { refreshEditor(); toast('แก้ในร่างแล้ว — กด 💾 บันทึกผลสรุป เมื่อเสร็จ'); return; }
   await saveResult(key, st.results[key]); render.force = true; render();
 }
+// หน้าสรุป Step 5: เพิ่ม/แก้ช่อง "วิเคราะห์ระดับคุณภาพ" และ "การวัดประเมินผล" แบบเดียวกับกรอกจากโพสต์อิท
+const planCol = path => { const m = String(path).match(/^plan_y2:items\.(\d+)\.(quality|measure)(?:\.(\d+))?$/); return m ? { pi: +m[1], col: m[2], idx: m[3] != null ? +m[3] : null } : null; };
+function planColForm(pc) {
+  const key = 'plan_y2', draft = st.editing && st.draftKey === key; if (draft && $('#editor')) readEditor(key, $('#editor'));
+  const d = draft ? st.draft : st.results[key]; const it = L(d && d.items)[pc.pi]; if (!it) return toast('ไม่พบ KRA นี้');
+  const arr = L(it[pc.col]).slice(), cur = pc.idx != null ? DEPPTX.plain(T(arr[pc.idx])) : '';
+  const acts = L(it.activities).map(a => ({ t: DEPPTX.plain(T(a)).trim(), ex: !!(a && a.existing) })).filter(a => a.t);
+  let act = '', q = {}, tool = '';
+  if (pc.col === 'quality') { if (cur) { q = qParse({ content: cur, meta: {} }); act = q.act; } else { const done = arr.map(x => qParse({ content: DEPPTX.plain(T(x)), meta: {} }).act); act = (acts.find(a => a.ex && !done.includes(a.t)) || acts.find(a => a.ex) || acts[0] || {}).t || ''; } }
+  else { const m = cur.match(/^([\s\S]*?)\s*\(([^()]*)\)\s*$/); if (m && acts.some(a => a.t === m[2].trim())) { tool = m[1]; act = m[2].trim(); } else tool = cur; if (!cur) act = (acts[0] || {}).t || ''; }
+  const order = pc.col === 'quality' ? [...acts.filter(a => a.ex), ...acts.filter(a => !a.ex)] : acts;
+  const known = order.some(a => a.t === act);
+  const actSel = `<select id="pcA" onchange="document.getElementById('pcAo').style.display=this.value==='__o'?'':'none'">${order.map(a => `<option value="${esc(a.t)}" ${a.t === act ? 'selected' : ''}>${a.ex ? '🟩 ' : ''}${esc(a.t)}${a.ex ? ' (ทำอยู่แล้ว)' : ''}</option>`).join('')}<option value="__o" ${!known && act ? 'selected' : ''}>✏️ พิมพ์ชื่อกิจกรรมเอง…</option>${pc.col === 'measure' ? `<option value="" ${!act && cur ? 'selected' : ''}>— ไม่ระบุกิจกรรม —</option>` : ''}</select><input id="pcAo" placeholder="ชื่อกิจกรรม" value="${esc(known ? '' : act)}" style="margin-top:6px;${!known && act ? '' : 'display:none'}">`;
+  modal(`<h3>${pc.idx != null ? '✏️ แก้ไข' : '➕ เพิ่ม'}${pc.col === 'quality' ? 'การวิเคราะห์คุณภาพกิจกรรมเดิม' : 'การวัดประเมินผล/เครื่องมือ'}</h3><p class="small mute" style="margin:0 0 6px">${esc(it.redzone || '')}</p>
+    <div class="fld"><label>กิจกรรม${pc.col === 'quality' ? 'เดิม' : ''}</label>${actSel}</div>
+    ${pc.col === 'quality' ? `<div class="fld"><label>ระดับ</label><select id="pcL">${QLV.map((t, k) => `<option value="${k + 1}" ${+(q.level || 3) === k + 1 ? 'selected' : ''}>ระดับ ${k + 1}: ${esc(t)}</option>`).join('')}</select></div>
+      <div class="fld"><label>เหตุผลที่ให้ระดับนี้</label><textarea id="pcR" rows="3">${esc(q.reason || '')}</textarea></div>
+      <div class="fld"><label>จุดที่ต้องปรับ (ถ้ามี)</label><textarea id="pcN" rows="2">${esc(q.note || '')}</textarea></div>`
+      : `<div class="fld"><label>เครื่องมือวัด/วิธีประเมิน</label><textarea id="pcT" rows="3">${esc(tool)}</textarea></div>`}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="pcOk">${pc.idx != null ? 'บันทึก' : 'เพิ่ม'}</button></div>`);
+  $('#pcOk').onclick = async () => {
+    let a = $('#pcA').value; if (a === '__o') a = $('#pcAo').value.trim();
+    let v;
+    if (pc.col === 'quality') { if (!a) return toast('เลือก/พิมพ์ชื่อกิจกรรม'); v = qText(a, +$('#pcL').value, $('#pcR').value, $('#pcN').value); }
+    else { const t = $('#pcT').value.trim(); if (!t) return toast('พิมพ์เครื่องมือวัดก่อน'); v = a ? `${t} (${a})` : t; }
+    if (pc.idx != null) arr[pc.idx] = v; else arr.push(v); it[pc.col] = arr; closeModal(); await itemCommit(key, draft); if (!draft) toast(pc.idx != null ? 'บันทึกแล้ว' : '➕ เพิ่มแล้ว');
+  };
+}
 function itemEdit(path) {
+  if (planCol(path)) return planColForm(planCol(path));
   const R0 = itemRef(path); const { key, arr, idx, draft } = R0; const it = R0.lines ? R0.lines[R0.line] : arr[idx]; const isObj = !R0.lines && it && typeof it === 'object';
   modal(`<h3>✏️ แก้ไขข้อความ</h3>${rte('id="ie"', T(it), 4)}${isObj && 'existing' in it ? `<label class="row small" style="margin-top:6px"><input type="checkbox" id="iex" style="width:auto" ${it.existing ? 'checked' : ''}> กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</label>` : ''}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="ieok">บันทึก</button></div>`);
@@ -3177,6 +3206,7 @@ function kpiAdd(ri, kra) {
 }
 // ➕ เพิ่มข้อความในรายการบนหน้าสรุปผล (Step 2.1 · 2.2 · 5 · 6) — path = 'key:ทางไปยังอาร์เรย์'
 function listAdd(path, label) {
+  if (planCol(path)) return planColForm(planCol(path));
   const [key, p] = path.split(':'); const parts = p.split('.'); const last = parts.pop(); const draft = st.editing && st.draftKey === key;
   if (draft && $('#editor')) readEditor(key, $('#editor'));
   if (!draft && !st.results[key]) st.results[key] = {};
