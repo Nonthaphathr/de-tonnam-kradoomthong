@@ -283,6 +283,8 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 @keyframes vlpulse{0%,100%{border-color:rgba(250,204,21,.45)}50%{border-color:rgba(250,204,21,.9)}}
 .vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
 .vli{cursor:pointer}
+.kcov{margin:0 0 10px;padding:8px 10px;border:1px solid #e9d5ff;background:#faf5ff;border-radius:10px;font-size:14px}.kcovl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kcv{font-size:12.5px;padding:2px 9px;border-radius:999px;cursor:help}.kcv.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}.kcv.no{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+#ktip{position:fixed;z-index:9999;max-width:380px;background:#1e293b;color:#fff;padding:9px 12px;border-radius:10px;font-size:15px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:pre-line;pointer-events:none}
 .modal.wide .box{max-width:900px;width:94vw}
 .ll li.ladd{list-style:none;margin-left:-14px;color:#94a3b8;font-size:13px;cursor:pointer;opacity:.75}.ll li.ladd:hover{color:#0f766e;opacity:1}
 .s4pk{margin-top:12px}.s4pk>summary{cursor:pointer;font-weight:600;color:#475569}.s4pkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:8px}
@@ -2532,15 +2534,27 @@ async function actSet(pi, ai, patch) {
   await saveResult('plan_y2', d); render.force = true; render();
 }
 function actKpiToggle(pi, ai, code) { const a = actObj(L(R('plan_y2').items)[pi].activities[ai]); const ks = L(a.kpi).map(String); const i = ks.findIndex(k => kpiCode(k) === code); if (i >= 0) ks.splice(i, 1); else ks.push('KPI ' + code); actSet(pi, ai, { kpi: ks }); }
+// กรอบรายละเอียด KPI เมื่อชี้ที่ปุ่ม KPI (data-tip) — ลอยเหนือทุกอย่าง อ่านชัด
+document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); let tp = document.getElementById('ktip');
+  if (!t) { if (tp) tp.remove(); return; }
+  if (!tp) { tp = document.createElement('div'); tp.id = 'ktip'; document.body.appendChild(tp); } tp.textContent = t.dataset.tip;
+  const r = t.getBoundingClientRect(), w = tp.offsetWidth, h = tp.offsetHeight; let x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)), y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+  tp.style.left = x + 'px'; tp.style.top = y + 'px'; });
+['scroll', 'mousedown'].forEach(ev => window.addEventListener(ev, () => { const tp = document.getElementById('ktip'); if (tp) tp.remove(); }, true));
 // แผงผูกกิจกรรมกับ KPI และโครงการ (Step 5 › สรุปผล)
 function actLinkPanel() {
   const acts = planActs(); if (!acts.length) return '';
   const ps = L(R('aplan_' + FY).projects), ed = canEdit(); const miss = acts.filter(a => !a.project).length, nk = acts.filter(a => !L(a.kpi).length).length;
+  // KPI แต่ละข้อมีกิจกรรมรองรับกี่กิจกรรม
+  const ktxt = {}, kcov = []; Array.from(new Set(acts.map(a => a.redzone))).forEach(rz => kpi3(rz).forEach(k => { const c = kpiCode(k); ktxt[c] = DEPPTX.plain(T(k)).replace(/^\s*KPI\s*[\d.]+\s*/i, ''); kcov.push({ c, rz, n: acts.filter(a => a.redzone === rz && L(a.kpi).map(kpiCode).includes(c)).length }); }));
+  const tip = (c, n) => esc(`KPI ${c} ${ktxt[c] || ''}\n— มีกิจกรรมรองรับ ${n} กิจกรรม`);
+  const kok = kcov.filter(x => x.n).length;
+  const covHtml = kcov.length ? `<div class="kcov"><b>🎯 KPI มีกิจกรรมรองรับ ${kok}/${kcov.length} ข้อ</b>${kok < kcov.length ? ` <span class="s9miss">⚠️ ยังไม่มีกิจกรรมรองรับ ${kcov.length - kok} ข้อ</span>` : ' ✅ ครบทุกข้อ'}<div class="kcovl">${kcov.map(x => `<span class="kcv ${x.n ? 'ok' : 'no'}" data-tip="${tip(x.c, x.n)}">KPI ${esc(x.c)} · ${x.n ? x.n + ' กิจกรรม' : 'ยังไม่มี'}</span>`).join('')}</div></div>` : '';
   return `<div class="panel alink noprint"><h4>🔗 ผูกกิจกรรมกับ KPI และโครงการ <span class="small mute">(ใช้ต่อใน Step 9.1 ตารางโครงการ และ 9.2 เครื่องมือวัด)</span></h4>
-    <div class="small" style="margin:2px 0 8px">${miss ? `<span class="s9miss">⚠️ ยังไม่มีโครงการรองรับ ${miss} กิจกรรม</span>` : '✅ ทุกกิจกรรมมีโครงการรองรับ'} · ${nk ? `<span class="s9miss">⚠️ ยังไม่ระบุ KPI ${nk} กิจกรรม</span>` : '✅ ทุกกิจกรรมระบุ KPI แล้ว'}${ps.length ? '' : ' · <span class="s9miss">ยังไม่ได้นำเข้าโครงการ (⚙️ ตั้งค่า)</span>'}</div>
+    <div class="small" style="margin:2px 0 8px">${miss ? `<span class="s9miss">⚠️ ยังไม่มีโครงการรองรับ ${miss} กิจกรรม</span>` : '✅ ทุกกิจกรรมมีโครงการรองรับ'} · ${nk ? `<span class="s9miss">⚠️ ยังไม่ระบุ KPI ${nk} กิจกรรม</span>` : '✅ ทุกกิจกรรมระบุ KPI แล้ว'}${ps.length ? '' : ' · <span class="s9miss">ยังไม่ได้นำเข้าโครงการ (⚙️ ตั้งค่า)</span>'}</div>${covHtml}
     <table class="altbl"><thead><tr><th>รหัส</th><th>กิจกรรม</th><th>ตอบ KPI</th><th>อยู่ในโครงการ</th></tr></thead><tbody>${acts.map(a => { const ks = kpi3(a.redzone).map(k => kpiCode(k)); const mine = L(a.kpi).map(kpiCode);
       return `<tr class="${a.project ? '' : 'gap'}"><td><b>${a.code}</b></td><td>${esc(a.text)}<div class="small mute">${esc(a.redzone)}</div></td>
-      <td>${ks.map(c => `<button class="kchip ${mine.includes(c) ? 'on' : ''}" ${ed ? `onclick="actKpiToggle(${a.pi},${a.ai},'${c}')"` : 'disabled'}>${c}</button>`).join('') || '<span class="mute small">ยังไม่มี KPI 3 หลัก</span>'}</td>
+      <td>${ks.map(c => `<button class="kchip ${mine.includes(c) ? 'on' : ''}" data-tip="${tip(c, (kcov.find(x => x.c === c && x.rz === a.redzone) || {}).n || 0)}" ${ed ? `onclick="actKpiToggle(${a.pi},${a.ai},'${c}')"` : 'disabled'}>${c}</button>`).join('') || '<span class="mute small">ยังไม่มี KPI 3 หลัก</span>'}</td>
       <td>${ed ? `<select onchange="actSet(${a.pi},${a.ai},{project:this.value})"><option value="">— ยังไม่มีโครงการรองรับ —</option>${ps.map((p, i) => `<option value="${esc(p.name)}" ${p.name === a.project ? 'selected' : ''}>P${i + 1} ${esc(p.name)}</option>`).join('')}${a.project && !apByName(a.project) ? `<option selected>${esc(a.project)}</option>` : ''}</select>` : esc(a.project || '—')}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 // 9.1: ร่างตารางโครงการจากแผนกิจกรรม
