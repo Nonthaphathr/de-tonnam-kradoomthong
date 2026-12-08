@@ -283,6 +283,8 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 @keyframes vlpulse{0%,100%{border-color:rgba(250,204,21,.45)}50%{border-color:rgba(250,204,21,.9)}}
 .vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
 .vli{cursor:pointer}
+.ll li.ladd{list-style:none;margin-left:-14px;color:#94a3b8;font-size:13px;cursor:pointer;opacity:.75}.ll li.ladd:hover{color:#0f766e;opacity:1}
+.s4pk{margin-top:12px}.s4pk>summary{cursor:pointer;font-weight:600;color:#475569}.s4pkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:8px}
 .bklist{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.bkrow{display:flex;gap:6px;align-items:center;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px}.bkrow .btn{flex:none}
 .eskl{max-height:34vh;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:6px}.eskp{display:flex;gap:8px;align-items:flex-start;padding:5px 7px;border-radius:8px;font-size:14px;line-height:1.4;cursor:pointer}.eskp input{width:18px;height:18px;flex:none;margin-top:2px}.eskp.on{background:#ecfeff}
 .vled{font-size:14px;margin-left:10px;vertical-align:middle;background:rgba(255,255,255,.12);color:#e2e8f0;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 12px;cursor:pointer}
@@ -1028,6 +1030,7 @@ async function loadAll() {
   st.session = s.data;
   st.items = new Map(i.data.map(x => [x.id, x]));
   st.results = Object.fromEntries(r.data.filter(x => x.data && Object.keys(x.data).length).map(x => [x.key, fixRes(x.key, x.data)]));
+  st.resAt = Object.fromEntries(r.data.map(x => [x.key, x.updated_at || '']));
   if (MODE === 'join') st.step = settings().current_step || 's1';
 }
 /* ===== 💾 สำรองเวอร์ชัน: เก็บภาพข้อมูลทั้งรอบ (การ์ด + ผลสรุป + ตั้งค่า) ณ เวลานั้น แล้วเรียกคืนได้ ===== */
@@ -1097,7 +1100,7 @@ async function bkApply(d, name) {
 function subscribe() {
   sb.channel('de-' + SID)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_items', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.id) st.items.set(p.new.id, p.new); if (p.new && p.new.step === 's7' && $('#tlvis')) { $('#tlvis').innerHTML = show('timeline_y2', tlData()); } render(); })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_results', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.key) { if (!(st.editing && st.draftKey === p.new.key)) { if (p.new.data && Object.keys(p.new.data).length) st.results[p.new.key] = fixRes(p.new.key, p.new.data); else delete st.results[p.new.key]; } } render(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'de_results', filter: 'session_id=eq.' + SID }, p => { if (p.new && p.new.key) { if (!(st.editing && st.draftKey === p.new.key)) { if (p.new.data && Object.keys(p.new.data).length) st.results[p.new.key] = fixRes(p.new.key, p.new.data); else delete st.results[p.new.key]; if (p.new.updated_at) (st.resAt = st.resAt || {})[p.new.key] = p.new.updated_at; } } render(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'de_sessions', filter: 'id=eq.' + SID }, p => { if (p.new) { const prev = settings().current_step; st.session = p.new; applyMove(); if (MODE === 'join' && prev !== settings().current_step) { st.step = settings().current_step; render.force = true; toast('ขั้นตอนใหม่: ' + STEP[st.step].title); } } render(); })
     .subscribe(s => { st.live = s === 'SUBSCRIBED' ? 'on' : (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' ? 'off' : 'wait'); renderDot(); if (st.live === 'on') reloadQuiet(); });
 }
@@ -1123,7 +1126,7 @@ async function patchItem(id, patch, silent) {
   if (RO) { toast('👀 นี่คือมุมมองตัวอย่าง — ไม่แก้ข้อมูลจริง'); return; }
   const it = st.items.get(id);
   if (!silent && canEdit() && !('votes' in patch)) { const before = {}; Object.keys(patch).forEach(k => before[k] = it[k]); (st.undo = st.undo || []).push({ id, before, after: patch }); if (st.undo.length > 60) st.undo.shift(); st.redo = []; }
-  Object.assign(it, patch); render();
+  Object.assign(it, patch, { updated_at: new Date().toISOString() }); render();
   const { error } = await sb.from('de_items').update(patch).eq('id', id);
   if (error) toast('อัปเดตไม่สำเร็จ: ' + error.message);
 }
@@ -1140,8 +1143,9 @@ function fixRes(key, d) {
 }
 async function saveResult(key, data) {
   data = fixRes(key, data); st.results[key] = data;
-  const { error } = await sb.from('de_results').upsert({ session_id: SID, key, data }, { onConflict: 'session_id,key' });
+  const { data: rr, error } = await sb.from('de_results').upsert({ session_id: SID, key, data }, { onConflict: 'session_id,key' }).select('updated_at');
   if (error) { toast('บันทึกผลไม่สำเร็จ: ' + error.message); return false; }
+  (st.resAt = st.resAt || {})[key] = (L(rr)[0] || {}).updated_at || new Date().toISOString();
   toast('บันทึกแล้ว'); render(); return true;
 }
 async function saveSettings(patch) {
@@ -1804,7 +1808,7 @@ function s4Board() {
     <td style="width:38%"><div class="s4bar"><i style="width:${r.count / mx * 100}%"></i><b>${r.count}</b></div><div class="small mute" title="${esc(r.who.map(i => i.author || gname(i.group_no)).join(', '))}">น้ำหนักลำดับ ${r.weight}${r.who.length && !st.hideNames ? ' · ' + esc(r.who.slice(0, 4).map(i => ((i.meta || {}).anon || !i.author) ? gname(i.group_no) : i.author).join(', ')) + (r.who.length > 4 ? ` +${r.who.length - 4}` : '') : ''}</div></td>
     <td class="s4kc">${kp.filter(i => (i.meta || {}).rz === r.name).map(noteHtml).join('') || '<span class="mute small">—</span>'}</td></tr>`).join('');
   return `<div class="s4sum"><div><b>${ps.length}</b> คนส่งแล้ว</div><div>เลือกคนละ <b>${N}</b> เรื่อง</div><div>KPI <b>${kp.length}</b> ข้อ</div><div class="small mute">อันดับ = จำนวนคนที่เลือก (เท่ากันดูน้ำหนักลำดับ: อันดับ 1 = ${N} คะแนน …)</div></div>
-    ${(() => { const z = R('rz_ice'), names = new Set(rk.map(x => x.name)), lost = L(z.matched).filter(m => !names.has((m.fits || '').trim())); return (z.note || lost.length) ? `<div class="s4icem">🧊 <b>สรุปจากภูเขาน้ำแข็ง (AI)</b>${z.note ? `<div>${esc(z.note)}</div>` : ''}${lost.map(m => `<div class="small">↪ ${esc(m.phenomenon)}${m.fits ? ' <b>→ ' + esc(m.fits) + '</b>' : ''}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}</div>` : ''; })()}<table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>${canEdit() && s4Hide().length ? `<div class="s4icem noprint">🗑 <b>ที่ดึงออกจากตัวเลือก</b> ${s4Hide().map(n => `<span class="s4from" style="--cc:#94a3b8">${esc(n)} <a href="#" onclick="s4Exclude(${esc(JSON.stringify(n))},false);return false">นำกลับ</a></span>`).join(' ')}</div>` : ''}`;
+    ${(() => { const z = R('rz_ice'), names = new Set(rk.map(x => x.name)), lost = L(z.matched).filter(m => !names.has((m.fits || '').trim())); return (z.note || lost.length) ? `<div class="s4icem">🧊 <b>สรุปจากภูเขาน้ำแข็ง (AI)</b>${z.note ? `<div>${esc(z.note)}</div>` : ''}${lost.map(m => `<div class="small">↪ ${esc(m.phenomenon)}${m.fits ? ' <b>→ ' + esc(m.fits) + '</b>' : ''}${m.why ? ' — ' + esc(m.why) : ''}</div>`).join('')}</div>` : ''; })()}<table class="s4rank"><thead><tr><th>อันดับ</th><th>Red Zone</th><th>จำนวนคนที่เลือก</th><th>KPI ที่ครูเสนอ</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="mute">ยังไม่มีรายการ Red Zone — สร้างชุดจากภูเขาน้ำแข็งที่แท็บ Master Prompt</td></tr>'}</tbody></table>${canEdit() && s4Hide().length ? `<div class="s4icem noprint">🗑 <b>ที่ดึงออกจากตัวเลือก</b> ${s4Hide().map(n => `<span class="s4from" style="--cc:#94a3b8">${esc(n)} <a href="#" onclick="s4Exclude(${esc(JSON.stringify(n))},false);return false">นำกลับ</a></span>`).join(' ')}</div>` : ''}${canEdit() && ps.length ? `<details class="s4pk noprint"><summary>🗳 ผลเลือกรายคน ${ps.length} ใบ — คลิก ✏️ เพื่อแก้อันดับ/ผู้เขียน/กลุ่ม</summary><div class="s4pkl">${sortCards(ps).map(noteHtml).join('')}</div></details>` : ''}`;
 }
 st.setView = localStorage.getItem('de_setview') === '1';
 function setSetView(v) { st.setView = v; localStorage.setItem('de_setview', v ? '1' : '0'); render.force = true; render(); }
@@ -1907,15 +1911,73 @@ function ndOver(e) { if (!_dragId) return; e.preventDefault(); e.currentTarget.c
 function ndLeave(e) { e.currentTarget.classList.remove('over'); }
 async function ndDrop(e, cat) { e.preventDefault(); e.currentTarget.classList.remove('over'); const id = _dragId || e.dataTransfer.getData('text/plain'); _dragId = null; const it = st.items.get(id); if (!it || boardCat(it) === cat) return; await patchItem(id, { cat }); toast('ย้ายการ์ดไปหมวด “' + ((STEP[it.step].cats.find(c => c.k === cat) || {}).label || cat) + '” แล้ว'); }
 function vote(id) { const k = 'de_v_' + id; const it = st.items.get(id); if (!it) return; const had = !!localStorage.getItem(k); if (had) localStorage.removeItem(k); else localStorage.setItem(k, 1); patchItem(id, { votes: Math.max(0, (it.votes || 0) + (had ? -1 : 1)) }); if (st.cmtOpen) setTimeout(cmtRender, 0); }
+// ✏️ แก้ไขโพสต์อิทบนบอร์ดกลาง — กรอกได้ครบทุกช่องเหมือนฝั่งมือถือ (ครูโน้ต/แอดมินปรับเป็นฉบับสุดท้าย)
+function enWho(i) { const m = i.meta || {};
+  return `<div class="fld"><label>ผู้เขียน</label><div class="row" style="gap:8px"><input id="enAu" class="grow" value="${esc(i.author || '')}"><label class="row" style="gap:4px;white-space:nowrap"><input type="checkbox" id="enAnon" ${m.anon ? 'checked' : ''}> ไม่แสดงชื่อ</label></div></div>
+    <div class="fld"><label>กลุ่ม</label><select id="enG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>`; }
+function enWhoRead(patch) { patch.group_no = +$('#enG').value; patch.author = ($('#enAu').value || '').trim() || 'ไม่ระบุชื่อ'; patch.meta = patch.meta || {}; if ($('#enAnon').checked) patch.meta.anon = true; else delete patch.meta.anon; return patch; }
+const enBtns = () => `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="enOk">บันทึก</button></div>`;
+function enRzSel(kind, cur, id) { const list = rzList(kind); return `<select id="${id || 'enRz'}"><option value="">—</option>${[...list, ...(cur && !list.includes(cur) ? [cur] : [])].map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>`; }
 function editNote(id) {
-  const i = st.items.get(id);
-  if (i && i.step === 's5' && i.cat === 'quality') return editQual(id);
-  if (i && i.step === 's5') return editS5(id);
-  modal(`<h3>แก้ไขการ์ด</h3><textarea id="en" rows="4">${esc(i.content)}</textarea>
-    ${STEP[i.step].cats.find(c => c.k === i.cat)?.rz ? `<div class="fld"><label>Red Zone</label><select id="enRz"><option value="">—</option>${rzList(STEP[i.step].cats.find(c => c.k === i.cat).rz).map(r => `<option ${r === (i.meta || {}).rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>` : ''}
-    <div class="fld"><label>กลุ่ม</label><select id="enG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
-    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="enOk">บันทึก</button></div>`);
-  $('#enOk').onclick = () => { const meta = Object.assign({}, i.meta); if ($('#enRz')) meta.rz = $('#enRz').value; patchItem(id, { content: $('#en').value.trim(), group_no: +$('#enG').value, meta }); closeModal(); };
+  const i = st.items.get(id); if (!i) return; const s = STEP[i.step], m = i.meta || {};
+  if (i.step === 's5' && i.cat === 'quality') return editQual(id);
+  if (i.step === 's5') return editS5(id);
+  if (i.step === 's4' && i.cat === 'pick') return editS4Pick(id);
+  if (i.step === 's7' && i.cat === 'tl') return editTl(id);
+  const cat = s.cats.find(c => c.k === i.cat) || s.cats.find(c => c.k === boardCat(i)) || {};
+  const kind = (cat.rz && cat.rz !== 'tl' ? cat.rz : null) || stepRzKind(s);
+  const isNew = i.step === 's4' && boardCat(i) === 'new', isReason = isNew && (m.reason || i.cat === 'extend');
+  const catSel = s.cats.length > 1 && !isNew && i.step !== 's4' ? `<div class="fld"><label>หมวด</label><select id="enCat">${s.cats.map(c => `<option value="${c.k}" ${c.k === i.cat ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div>` : '';
+  modal(`<h3>✏️ แก้ไขโพสต์อิท</h3>
+    ${isNew ? `<div class="fld"><label>ชนิด</label><select id="enNew"><option value="name" ${isReason ? '' : 'selected'}>🆕 ชื่อ Red Zone ใหม่</option><option value="reason" ${isReason ? 'selected' : ''}>💬 เหตุผล/ที่มา</option></select></div>` : ''}
+    <div class="fld"><label>${isNew && !isReason ? 'ชื่อ Red Zone ใหม่' : esc(cat.label || 'ข้อความ')}</label><textarea id="en" rows="4">${esc(i.content)}</textarea></div>
+    ${catSel}
+    ${kind && !(isNew && !isReason) ? `<div class="fld"><label>Red Zone</label>${enRzSel(kind, m.rz)}</div>` : ''}
+    ${i.step === 's4' && i.cat === 'kpi' && (m.none || m.fromY1) ? `<div class="small mute">${m.none ? 'การ์ดนี้คือ “ไม่มีข้อเสนอเกี่ยวกับ KPI”' : 'KPI นี้ยกมาจาก DE ปลายน้ำ'} — ถ้าแก้ข้อความ ป้ายนี้จะหายไป</div>` : ''}
+    ${enWho(i)}${enBtns()}`);
+  setTimeout(() => { const t = $('#en'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 50);
+  $('#enOk').onclick = async () => {
+    const content = $('#en').value.trim(); if (!content) return toast('ข้อความว่างไม่ได้');
+    const meta = Object.assign({}, m), patch = { content, meta };
+    if ($('#enCat')) patch.cat = $('#enCat').value;
+    if ($('#enRz')) meta.rz = $('#enRz').value;
+    if (i.step === 's4' && i.cat === 'kpi' && content !== i.content) { delete meta.none; delete meta.fromY1; }
+    let rename = null;
+    if (isNew) { const nt = $('#enNew').value; if (nt === 'reason') { meta.reason = true; if (i.cat === 'extend') patch.cat = 'extend'; } else { delete meta.reason; if (i.cat === 'extend') patch.cat = 'new'; if (m.rz && m.rz !== content) rename = [m.rz, content]; meta.rz = content; } }
+    enWhoRead(patch); closeModal(); await patchItem(id, patch);
+    if (rename) { // เปลี่ยนชื่อ Red Zone ใหม่ → การ์ด KPI/เหตุผล/ผลเลือก ที่อ้างชื่อเดิมเปลี่ยนตาม
+      for (const x of stepItems('s4').filter(x => x.id !== id)) { const mm = x.meta || {}; const pt = {};
+        if (mm.rz === rename[0]) pt.meta = Object.assign({}, mm, { rz: rename[1] });
+        if (x.cat === 'pick' && L(mm.picks).includes(rename[0])) { const pk = L(mm.picks).map(n => n === rename[0] ? rename[1] : n); pt.meta = Object.assign({}, pt.meta || mm, { picks: pk }); pt.content = pk.map((n, k) => `${k + 1}. ${n}`).join(' | '); }
+        if (Object.keys(pt).length) await patchItem(x.id, pt, true); }
+    }
+    toast('บันทึกแล้ว');
+  };
+}
+// Step 4: การ์ดผลเลือก Red Zone (เรียงอันดับ 1..N เหมือนมือถือ)
+function editS4Pick(id) {
+  const i = st.items.get(id); const m = i.meta || {}, N = Math.max(L(m.picks).length, s4N());
+  const names = Array.from(new Set([...s4Cands().map(c => c.name), ...L(m.picks)]));
+  const sel = k => `<select class="enPk"><option value="">—</option>${names.map(n => `<option ${L(m.picks)[k] === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  modal(`<h3>✏️ Red Zone ที่เลือก (เรียงความสำคัญ)</h3>
+    <div class="fld">${Array.from({ length: N }, (_, k) => `<div class="row" style="gap:6px;margin-bottom:6px"><b style="width:22px">${k + 1}.</b>${sel(k)}</div>`).join('')}</div>
+    <div class="small mute">อันดับ 1 = สำคัญมาก-เร่งด่วนมากที่สุด · ห้ามเลือกซ้ำ</div>${enWho(i)}${enBtns()}`);
+  $('#enOk').onclick = async () => { const pk = [...document.querySelectorAll('.enPk')].map(x => x.value).filter(Boolean);
+    if (new Set(pk).size !== pk.length) return toast('เลือก Red Zone ซ้ำกัน'); if (!pk.length) return toast('เลือกอย่างน้อย 1 ข้อ');
+    const patch = enWhoRead({ content: pk.map((n, k) => `${k + 1}. ${n}`).join(' | '), meta: Object.assign({}, m, { picks: pk }) }); closeModal(); await patchItem(id, patch); toast('บันทึกแล้ว'); };
+}
+// Step 7: กิจกรรม + ช่วงเวลา (เลือกเดือนได้หลายเดือนเหมือนมือถือ)
+function editTl(id) {
+  const i = st.items.get(id); const m = i.meta || {}, ms = DEPPTX.monthsOf(R('timeline_y2').range), cur = L(m.months).map(Number);
+  const acts = Array.from(new Set(tlActs().filter(a => !m.rz || a.redzone === m.rz).map(a => DEPPTX.plain(a.activity))));
+  modal(`<h3>✏️ กิจกรรม + ช่วงเวลา</h3>
+    <div class="fld"><label>กิจกรรม</label><input id="en" list="enAl" value="${esc(m.act || i.content)}"><datalist id="enAl">${acts.map(a => `<option value="${esc(a)}">`).join('')}</datalist></div>
+    <div class="fld"><label>Red Zone</label>${enRzSel('y2', m.rz)}</div>
+    <div class="fld"><label>ช่วงเวลา (แตะเลือกได้หลายเดือน)</label><div class="monpick enmon">${ms.map(x => `<button type="button" class="${cur.includes(x.m) ? 'act' : ''}" data-m="${x.m}" onclick="this.classList.toggle('act')">${x.label}</button>`).join('')}</div></div>
+    ${enWho(i)}${enBtns()}`);
+  $('#enOk').onclick = async () => { const act = $('#en').value.trim(); if (!act) return toast('ใส่ชื่อกิจกรรม'); const mons = [...document.querySelectorAll('.enmon button.act')].map(b => +b.dataset.m);
+    if (!mons.length) return toast('เลือกอย่างน้อย 1 เดือน');
+    const patch = enWhoRead({ content: act, meta: Object.assign({}, m, { act, rz: $('#enRz').value, months: mons }) }); closeModal(); await patchItem(id, patch); toast('บันทึกแล้ว'); };
 }
 // ✏️ แก้ไขโพสต์อิท Step 5 บนบอร์ด: กรอกได้ครบเหมือนฝั่งมือถือ (กิจกรรม · โครงการ · เครื่องมือวัด · KPI ที่ตอบ)
 function s5KpiBox(rz, sel) {
@@ -1940,14 +2002,14 @@ function editS5(id) {
     ${cat !== 'kpilink' ? `<div class="fld"><label>โครงการที่กิจกรรมนี้สอดคล้อง</label><select id="esP"><option value="">❓ ไม่แน่ใจ / ไม่ระบุ</option>${[...pjs, ...(pj0 && pj0 !== 'ไม่แน่ใจ' && !pjs.includes(pj0) ? [pj0] : [])].map(n => `<option ${n === pj0 ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>` : ''}
     <div class="fld"><label>KPI ที่กิจกรรมตอบ</label><div class="eskl" id="esK">${s5KpiBox(m.rz, L(m.kpis))}</div></div>
     <div class="fld"><label>Red Zone</label><select id="esRz" onchange="document.getElementById('esK').innerHTML=s5KpiBox(this.value,[...document.querySelectorAll('#esK input:checked')].map(x=>x.value))"><option value="">—</option>${rzList('y2').map(r => `<option ${r === m.rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
-    <div class="fld"><label>กลุ่ม</label><select id="esG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+    ${enWho(i)}
     ${isAct ? '<div class="small mute">ถ้าเปลี่ยนชื่อกิจกรรม การ์ดคุณภาพ/เครื่องมือวัด/KPI ของกิจกรรมนี้จะเปลี่ยนชื่อตามให้</div>' : ''}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="esOk">บันทึก</button></div>`);
   $('#esOk').onclick = async () => {
     const meta = Object.assign({}, m), rz = $('#esRz').value, kp = [...document.querySelectorAll('#esK input:checked')].map(x => x.value).sort();
     meta.rz = rz; if (kp.length || L(m.kpis).length || cat === 'kpilink') meta.kpis = kp;
     if ($('#esP')) { const v = $('#esP').value; if (v || m.project) meta.project = v || 'ไม่แน่ใจ'; }
-    const patch = { group_no: +$('#esG').value, meta }; let oldAct = null, newAct = null;
+    const patch = enWhoRead({ meta }); let oldAct = null, newAct = null;
     if (isAct) { patch.content = $('#esT').value.trim(); if (!patch.content) return toast('พิมพ์ชื่อกิจกรรมก่อน'); patch.cat = $('#esCat').value; if (patch.content !== i.content) { oldAct = i.content; newAct = patch.content; } }
     else { const a = $('#esA').value.trim(); meta.act = a; if (cat === 'measure') { patch.content = $('#esT').value.trim(); if (!patch.content) return toast('พิมพ์เครื่องมือวัดก่อน'); } else if (cat === 'kpilink') patch.content = a || i.content; }
     closeModal(); await patchItem(id, patch);
@@ -1968,12 +2030,12 @@ function editQual(id) {
     <div class="fld"><label>เหตุผลที่ให้ระดับนี้</label><textarea id="eqR" rows="3">${esc(q.reason)}</textarea></div>
     <div class="fld"><label>จุดที่ต้องปรับ (ถ้ามี)</label><textarea id="eqN" rows="2">${esc(q.note)}</textarea></div>
     ${STEP.s5.cats.find(c => c.k === 'quality').rz ? `<div class="fld"><label>Red Zone</label><select id="eqRz"><option value="">—</option>${rzList('y2').map(r => `<option ${r === m.rz ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>` : ''}
-    <div class="fld"><label>กลุ่ม</label><select id="eqG">${[{ no: 0, name: 'กลุ่มใหญ่' }, ...groups()].map(g => `<option value="${g.no}" ${g.no == i.group_no ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+    ${enWho(i)}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" onclick="closeModal()">ยกเลิก</button><button class="pri" id="eqOk">บันทึก</button></div>`);
   setTimeout(() => { const r = $('#eqR'); if (r) r.focus(); }, 50);
   $('#eqOk').onclick = () => { const a = $('#eqA').value.trim() || act, lv = +$('#eqL').value, r = $('#eqR').value.trim(), n = $('#eqN').value.trim();
     const meta = Object.assign({}, m, { act: a, level: lv, reason: r, note: n }); if ($('#eqRz')) meta.rz = $('#eqRz').value;
-    patchItem(id, { content: qText(a, lv, r, n), group_no: +$('#eqG').value, meta }); closeModal(); };
+    patchItem(id, enWhoRead({ content: qText(a, lv, r, n), meta })); closeModal(); };
 }
 function addBar(s, sel) {
   const cat = s.cats.find(c => c.k === sel.cat) || s.cats[0];
@@ -2037,7 +2099,7 @@ function resultView0(s) {
   if (!data && key === 'timeline_y2' && canEdit()) { const d = tlData(); return tools + `<div class="vis" id="tlvis">${show(key, d)}</div>` + tlEditor(d); }
   if (!data && key === 'redzone_review') { const d = compose('s3b'); if (hasData(d)) return tools + `<div class="small mute noprint" style="margin-bottom:8px">📂 แสดงข้อมูลจากไฟล์ DE ปลายน้ำ (ปีงบ 68) อัตโนมัติ — ${canEdit() ? 'กด ✏️ แก้ไขผลสรุป เพื่อปรับแล้วบันทึก' : 'ยังไม่ได้ปรับแก้'}</div><div class="vis">${show(key, d)}</div>`; }
   if (!data) return tools + `<div class="panel mute">ยังไม่มีผลสรุปของขั้นนี้ ${canEdit() ? 'กด "สร้างร่างจากการ์ด" หรือใช้ Master Prompt' : ''}</div>`;
-  return tools + rawTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'iceberg_y2' ? iceGroupHtml(data) : '') + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '') + (key === 'plan_y2' ? actLinkPanel() : '');
+  return tools + rawTag(key, data) + cardsTag(key, data) + (key === 'plan_y2' && canEdit() ? planNewBanner(data) : '') + `<div class="vis" ${key === 'timeline_y2' ? 'id="tlvis"' : ''}>${show(key, data)}</div>` + (key === 'iceberg_y2' ? iceGroupHtml(data) : '') + (key === 'timeline_y2' && canEdit() ? tlEditor(data) : '') + (key === 'plan_y2' ? actLinkPanel() : '');
 }
 
 /* ---- ตรวจว่าข้อมูลต้นทาง (Step 4) เปลี่ยนหลังบันทึกขั้นถัดไป: แจ้งเตือน + ให้ผู้ใช้กดยืนยันอัปเดตเอง (ไม่เขียนทับอัตโนมัติ) ---- */
@@ -2999,39 +3061,54 @@ function visual(key, d) {
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
 }
 /* ---- มุมมองแบบรายการ (อ่านง่ายบนมือถือ) ---- */
-const lst = (a, o = {}) => L(a).length ? `<ul class="ll">${(Array.isArray(a) ? a : []).map((x, idx) => (x == null || String(T(x)).trim() === '') ? '' : `<li class="${o.path && canEdit() ? 'ed' : ''}">${x && x.existing ? `<span class="hlx">${rich(x, o)}</span>` : rich(x, o)}${IACT(o.path ? o.path + '.' + idx : null)}</li>`).join('')}</ul>` : '<div class="mute small">—</div>';
+// รายการในมุมมองรายการ: o.path = อาร์เรย์ · o.lines = ข้อความหลายบรรทัด (แก้ทีละบรรทัด) · o.add = ป้ายปุ่มเพิ่ม (false = ไม่มีปุ่ม)
+const lst = (a, o = {}) => { const base = o.lines || o.path, ed = !!(base && canEdit());
+  const add = ed && o.add !== false ? `<li class="ladd noprint" onclick="listAdd('${base}','${esc(o.add || 'ข้อความ')}')">➕ เพิ่ม${esc(o.add || '')}</li>` : '';
+  if (!L(a).length) return add ? `<ul class="ll">${add}</ul>` : '<div class="mute small">—</div>';
+  return `<ul class="ll">${(Array.isArray(a) ? a : []).map((x, idx) => (x == null || String(T(x)).trim() === '') ? '' : `<li class="${ed ? 'ed' : ''}">${x && x.existing ? `<span class="hlx">${rich(x, o)}</span>` : rich(x, o)}${IACT(ed ? (o.lines ? o.lines + '~' + idx : o.path + '.' + idx) : null)}</li>`).join('')}${add}</ul>`; };
 const lcard = (title, body, cls = '') => `<section class="lcard ${cls}">${title ? `<h4>${title}</h4>` : ''}${body}</section>`;
 const ICE_BG = `<svg class="licebg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="igA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient><linearGradient id="igB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfdbfe"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>
 <path d="M150 92 L182 38 L200 58 L222 22 L262 92 Z" fill="url(#igA)" stroke="#93c5fd" stroke-width="2"/><path d="M182 38 L190 70 L200 58 M222 22 L230 64" stroke="#bfdbfe" stroke-width="2" fill="none"/>
 <path d="M0 92 Q50 84 100 92 T200 92 T300 92 T400 92" stroke="#60a5fa" stroke-width="3" fill="none"/>
 <path d="M150 92 L262 92 L330 190 L360 300 L300 400 L110 410 L40 310 L70 190 Z" fill="url(#igB)"/>
 <path d="M150 92 L120 170 M262 92 L280 160 M200 92 L210 200 L180 300 M90 260 L150 330 M320 250 L260 340" stroke="#e0f2fe" stroke-width="2" opacity=".5" fill="none"/></svg>`;
-function iceList(d, onlyTobe) {
-  return `<div class="lice">${ICE_BG}${LAYERS.map(([k, l], i) => `<div class="lyr l${i + 1}"><div class="lyrh">${l}</div><div class="lyrb">${onlyTobe ? '' : `<div class="asis"><small>สิ่งที่เป็นอยู่</small>${lst((d[k] || {}).asis)}</div>`}<div class="tobe"><small>สิ่งที่อยากให้เกิด</small>${lst((d[k] || {}).tobe)}</div></div></div>`).join('')}</div>`;
+function iceList(d, onlyTobe, E) {
+  const pp = (k, f) => E ? `iceberg_y2:${k}.${f}` : null;
+  return `<div class="lice">${ICE_BG}${LAYERS.map(([k, l], i) => `<div class="lyr l${i + 1}"><div class="lyrh">${l}</div><div class="lyrb">${onlyTobe ? '' : `<div class="asis"><small>สิ่งที่เป็นอยู่</small>${lst((d[k] || {}).asis, { path: pp(k, 'asis') })}</div>`}<div class="tobe"><small>สิ่งที่อยากให้เกิด</small>${lst((d[k] || {}).tobe, { path: pp(k, 'tobe') })}</div></div></div>`).join('')}</div>`;
 }
 const stBadge = t => t ? `<span class="badge ${/ยังไม่/.test(t) ? 'st-no' : /บางส่วน/.test(t) ? 'st-part' : 'st-ok'}">${esc(t)}</span>` : '';
 const tyBadge = t => t ? `<span class="badge ${t === 'ใหม่' ? 'b-new' : t === 'ต่อยอด' ? 'b-ext' : 'b-keep'}">${esc(t)}</span>` : '';
 function listView(key, d) {
-  d = d || {};
+  d = d || {}; const E = canEdit() && (d === st.results[key] || (st.editing && st.draftKey === key)), pp = k => E ? key + ':' + k : null;
   switch (key) {
-    case 'dream_y2': return `<div class="ldream"><div class="kid">🧒</div>${lcard('📘 มีความรู้/ความเข้าใจ', lst(d.knowledge), 'c-blue')}${lcard('💗 มีคุณลักษณะ/ทัศนคติ/เจตคติ', lst(d.attribute), 'c-pink')}${lcard('🛠 มีความสามารถ (ทำอะไรได้)', lst(d.ability), 'c-green')}</div>`;
-    case 'iceberg_y2': return iceList(d);
-    case 'vision_y2': return lcard('🎯 Vision 1 ปี', `<div class="lquote">${rich(d.text || '', { who: true })}</div>`) + (L(d.rz_check).length ? `<h4 class="lsub">เทียบกับ Red Zone ปีที่ 2 (Step 4)</h4>` + lcard('🎯 Vision × Red Zone', `<table class="lrzt"><tr><th>Red Zone</th><th>วลีใน Vision</th><th>ผล</th><th>หมายเหตุ</th></tr>${L(d.rz_check).map(x => `<tr><td>${esc(x.redzone)}</td><td>${esc(x.phrase || '—')}</td><td>${/ยังไม่/.test(x.status) ? '⚠ ' : /บางส่วน/.test(x.status) ? '◐ ' : '✓ '}${esc(x.status)}</td><td class="small">${esc(x.note)}</td></tr>`).join('')}</table>`, 'c-rz') : '') + `<h4 class="lsub">ภาพที่อยากให้เกิด (จากภูเขาน้ำแข็ง)</h4>` + iceList(R('iceberg_y2'), true);
-    case 'redzone_review': return L(d.items).map(r => lcard(`${esc(r.redzone)} ${stBadge(r.status)}`, `<p><b>เชิงปริมาณ</b></p>${lst(lines3(r.quant))}<p><b>เชิงคุณภาพ</b></p>${lst(lines3(r.qual))}<p class="gap"><b>ยังไปไม่ถึง</b></p>${lst(lines3(r.gap))}</p>`, 'c-rz')).join('');
-    case 'redzones_y2': return L(d.items).map((r, i) => lcard(`${i + 1}. ${esc(r.name)} ${tyBadge(r.type)}${canEdit() && d === st.results.redzones_y2 && L(d.items).length > 1 ? ` <span class="kadd noprint">${i > 0 ? `<b onclick="rzMove(${i},-1)">▲</b> ` : ''}${i < L(d.items).length - 1 ? `<b onclick="rzMove(${i},1)">▼</b>` : ''}</span>` : ''}`, lst(r.kpis) + (canEdit() && d === st.results.redzones_y2 ? `<div class="kadd noprint"><b onclick="kpiAdd(${i})">➕ เพิ่ม KPI</b></div>` : ''), 'c-rz')).join('') + (L(d.kra_other).length ? `<h4 class="lsub">KRA ผู้เกี่ยวข้อง</h4>` + L(d.kra_other).map(k => lcard('KRA ' + esc(k.kra), lst(k.kpis), 'c-purple')).join('') : '');
+    case 'dream_y2': return `<div class="ldream"><div class="kid">🧒</div>${lcard('📘 มีความรู้/ความเข้าใจ', lst(d.knowledge, { path: pp('knowledge'), add: 'ความรู้' }), 'c-blue')}${lcard('💗 มีคุณลักษณะ/ทัศนคติ/เจตคติ', lst(d.attribute, { path: pp('attribute'), add: 'คุณลักษณะ' }), 'c-pink')}${lcard('🛠 มีความสามารถ (ทำอะไรได้)', lst(d.ability, { path: pp('ability'), add: 'ความสามารถ' }), 'c-green')}</div>`;
+    case 'iceberg_y2': return iceList(d, false, E);
+    case 'vision_y2': return lcard('🎯 Vision 1 ปี', `<div class="lquote ${E ? 'ed' : ''}" style="position:relative">${rich(d.text || '', { who: true })}${E ? `<span class="iacts noprint" style="display:inline-flex;position:static;margin-left:8px"><b onclick="itemEdit('vision_y2:text')">✏️ แก้ไข</b></span>` : ''}</div>`) + (L(d.rz_check).length ? `<h4 class="lsub">เทียบกับ Red Zone ปีที่ 2 (Step 4)</h4>` + lcard('🎯 Vision × Red Zone', `<table class="lrzt"><tr><th>Red Zone</th><th>วลีใน Vision</th><th>ผล</th><th>หมายเหตุ</th></tr>${L(d.rz_check).map(x => `<tr><td>${esc(x.redzone)}</td><td>${esc(x.phrase || '—')}</td><td>${/ยังไม่/.test(x.status) ? '⚠ ' : /บางส่วน/.test(x.status) ? '◐ ' : '✓ '}${esc(x.status)}</td><td class="small">${esc(x.note)}</td></tr>`).join('')}</table>`, 'c-rz') : '') + `<h4 class="lsub">ภาพที่อยากให้เกิด (จากภูเขาน้ำแข็ง)</h4>` + iceList(R('iceberg_y2'), true);
+    case 'redzone_review': return L(d.items).map((r, ri) => lcard(`${esc(r.redzone)} ${stBadge(r.status)}`, `<p><b>เชิงปริมาณ</b></p>${lst(lines3(r.quant), { lines: pp(`items.${ri}.quant`), add: 'เชิงปริมาณ' })}<p><b>เชิงคุณภาพ</b></p>${lst(lines3(r.qual), { lines: pp(`items.${ri}.qual`), add: 'เชิงคุณภาพ' })}<p class="gap"><b>ยังไปไม่ถึง</b></p>${lst(lines3(r.gap), { lines: pp(`items.${ri}.gap`), add: 'Gap' })}</p>`, 'c-rz')).join('');
+    case 'redzones_y2': return L(d.items).map((r, i) => lcard(`${i + 1}. ${esc(r.name)} ${tyBadge(r.type)}${canEdit() && d === st.results.redzones_y2 && L(d.items).length > 1 ? ` <span class="kadd noprint">${i > 0 ? `<b onclick="rzMove(${i},-1)">▲</b> ` : ''}${i < L(d.items).length - 1 ? `<b onclick="rzMove(${i},1)">▼</b>` : ''}</span>` : ''}`, lst(r.kpis, { path: pp(`items.${i}.kpis`), add: false }) + (canEdit() && d === st.results.redzones_y2 ? `<div class="kadd noprint"><b onclick="kpiAdd(${i})">➕ เพิ่ม KPI</b></div>` : ''), 'c-rz')).join('') + (L(d.kra_other).length ? `<h4 class="lsub">KRA ผู้เกี่ยวข้อง</h4>` + L(d.kra_other).map((k, ki) => lcard('KRA ' + esc(k.kra), lst(k.kpis, { path: pp(`kra_other.${ki}.kpis`), add: false }) + (E ? `<div class="kadd noprint"><b onclick="kpiAdd(${ki},true)">➕ เพิ่ม KPI</b></div>` : ''), 'c-purple')).join('') : '');
     case 'plan_y2': return `<p class="small"><span class="hlx">ไฮไลต์เขียว</span> = กิจกรรมที่ทำอยู่แล้ว</p>` + (Array.isArray(d.items) ? d.items : []).map((p, pi) => { const pp = canEdit() && d === st.results.plan_y2 ? `plan_y2:items.${pi}.` : null; const o = k => ({ path: pp ? pp + k : null }); return lcard('KRA นักเรียน : ' + esc(p.redzone), `<div class="lgrid"><div><small>KPI</small>${lst(p.kpis, o('kpis'))}</div><div><small>กิจกรรม</small>${lst(p.activities, o('activities'))}</div><div><small>คุณภาพกิจกรรมเดิม</small>${lst(p.quality, o('quality'))}</div><div><small>การวัดประเมินผล</small>${lst(p.measure, o('measure'))}</div></div>`, 'c-rz'); }).join('');
-    case 'roles_y2': return L(d.items).map(r => lcard(esc(r.redzone), `<div class="lgrid"><div><small>ความสามารถครู</small>${lst(r.teacher_ability)}</div><div><small>Gap ครู</small>${lst(r.teacher_gap)}</div><div><small>ผู้บริหาร/วิชาการ</small>${lst(r.admin)}</div><div><small>ผู้ปกครอง/ชุมชน</small>${lst(r.parent)}</div></div>`, 'c-rz')).join('')
-      + (d.summary && (L(d.summary.teacher).length + L(d.summary.admin).length + L(d.summary.parent).length) ? lcard('สรุปบทบาทรวม', `<div class="lgrid"><div><small>ครู</small>${lst(d.summary.teacher)}</div><div><small>ผอ.และฝ่ายวิชาการ</small>${lst(d.summary.admin)}</div><div><small>ผู้ปกครอง</small>${lst(d.summary.parent)}</div></div>`) : '');
+    case 'roles_y2': return L(d.items).map((r, ri) => lcard(esc(r.redzone), `<div class="lgrid"><div><small>ความสามารถครู</small>${lst(r.teacher_ability, { path: pp(`items.${ri}.teacher_ability`) })}</div><div><small>Gap ครู</small>${lst(r.teacher_gap, { path: pp(`items.${ri}.teacher_gap`) })}</div><div><small>ผู้บริหาร/วิชาการ</small>${lst(r.admin, { path: pp(`items.${ri}.admin`) })}</div><div><small>ผู้ปกครอง/ชุมชน</small>${lst(r.parent, { path: pp(`items.${ri}.parent`) })}</div></div>`, 'c-rz')).join('')
+      + (d.summary && (L(d.summary.teacher).length + L(d.summary.admin).length + L(d.summary.parent).length) ? lcard('สรุปบทบาทรวม', `<div class="lgrid"><div><small>ครู</small>${lst(d.summary.teacher, { path: pp('summary.teacher') })}</div><div><small>ผอ.และฝ่ายวิชาการ</small>${lst(d.summary.admin, { path: pp('summary.admin') })}</div><div><small>ผู้ปกครอง</small>${lst(d.summary.parent, { path: pp('summary.parent') })}</div></div>`) : '');
     case 'timeline_y2': { d = tlEffective(d); const ed = canEdit(); let prev = null; const MS = DEPPTX.monthsOf(d.range);
       return `<div class="ltl">${L(d.rows).map((r, ri) => { const show = r.redzone !== prev; prev = r.redzone; const ms = L(r.months).map(Number);
         return `${show ? `<div class="ltlrz">${esc(r.redzone)}</div>` : ''}<div class="ltlrow"><div class="act">${esc(r.activity)}${r._n ? ` <span class="cardtag">📱 ${r._n}${st.showOwners && r._who && r._who.length ? ' · ' + esc(r._who.slice(0, 2).join(', ')) : ''}</span>` : ''}</div><div class="mons" style="grid-template-columns:repeat(${MS.length},minmax(0,1fr))">${MS.map(m => `<span class="${ms.includes(m.m) ? 'on' : ''}" ${ed ? `onclick="tlToggle(${ri},${m.m})"` : ''}>${m.label}</span>`).join('')}</div></div>`; }).join('') || '<p class="mute">ยังไม่มีกิจกรรม</p>'}</div>`; }
     case 'alignment': { const rf = st.results.__rf || R('reflection');
-      return ALIGN_ROWS.map((t, i) => { const r = L(d.rows)[i] || {}; return lcard(`${i + 1}. ${t}`, `<div class="score-big">${r.score ? `${r.score}<small>/3</small> ${'●'.repeat(+r.score)}${'○'.repeat(3 - r.score)}` : '<span class="mute">ยังไม่ให้คะแนน</span>'}</div><div>${rich(r.reason || '')}</div>`); }).join('')
-        + (L(rf.learned).length + L(rf.apply).length ? lcard('🪞 Reflection', `<div class="lgrid"><div><small>สิ่งที่ได้เรียนรู้</small>${lst(rf.learned)}</div><div><small>สิ่งที่จะนำไปใช้</small>${lst(rf.apply)}</div></div>`) : ''); }
+      return ALIGN_ROWS.map((t, i) => { const r = L(d.rows)[i] || {}; return lcard(`${i + 1}. ${t}`, `<div class="score-big">${r.score ? `${r.score}<small>/3</small> ${'●'.repeat(+r.score)}${'○'.repeat(3 - r.score)}` : '<span class="mute">ยังไม่ให้คะแนน</span>'}</div><div class="${E && L(d.rows)[i] ? 'ed' : ''}" style="position:relative">${rich(r.reason || '')}${E && L(d.rows)[i] ? `<span class="iacts noprint" style="display:inline-flex;position:static;margin-left:8px"><b onclick="itemEdit('alignment:rows.${i}.reason')">✏️ แก้เหตุผล</b></span>` : ''}</div>`); }).join('')
+        + (L(rf.learned).length + L(rf.apply).length ? lcard('🪞 Reflection', `<div class="lgrid"><div><small>สิ่งที่ได้เรียนรู้</small>${lst(rf.learned, { path: canEdit() && rf === st.results.reflection ? 'reflection:learned' : null })}</div><div><small>สิ่งที่จะนำไปใช้</small>${lst(rf.apply, { path: canEdit() && rf === st.results.reflection ? 'reflection:apply' : null })}</div></div>`) : ''); }
   }
   return `<pre>${esc(JSON.stringify(d, null, 1))}</pre>`;
 }
 // ป้าย "ร่างดิบจากการ์ด" — เฉพาะขั้นที่ต้องเรียบเรียง (มี Master Prompt)
+// 🔄 โพสต์อิทบนบอร์ดถูกแก้/เพิ่มหลังบันทึกผลสรุปล่าสุด → แจ้งให้แอดมินดึงจากการ์ดใหม่ (เปิดเป็นร่าง ไม่ทับจนกดบันทึก)
+function cardsTag(key, d) {
+  if (!canEdit() || !hasData(d) || d !== st.results[key]) return '';
+  const sid = Object.keys(RESULT_OF).find(k => RESULT_OF[k] === key); if (!sid || sid !== st.step) return '';
+  const at = (st.resAt || {})[key]; if (!at) return '';
+  const t0 = new Date(at).getTime() + 3000, its = stepItems(sid, true).filter(i => new Date(i.updated_at || i.created_at || 0).getTime() > t0);
+  if (!its.length || st.cardsTagOff === key + at) return '';
+  return `<div class="rawtag noprint" style="background:#eff6ff;border-color:#93c5fd">🔄 <span class="grow"><b>โพสต์อิทบนบอร์ดมีการแก้ไข/เพิ่ม ${its.length} ใบ หลังบันทึกผลสรุปล่าสุด</b> — ผลสรุปยังเป็นฉบับเดิม${MP[sid] ? ' (หรือสร้าง Master Prompt ใหม่ให้ AI เรียบเรียง)' : ''}</span>
+    <button onclick="fromCards()">🔄 สร้างร่างใหม่จากการ์ด</button><button class="ghost" onclick="st.cardsTagOff='${key + at}';render.force=true;render()">ซ่อน</button></div>`;
+}
 function rawTag(key, d, inEditor) {
   if (!d || d._src !== 'cards') return '';
   const sid = Object.keys(RESULT_OF).find(k => RESULT_OF[k] === key);
@@ -3102,7 +3179,8 @@ function kpiAdd(ri, kra) {
 function listAdd(path, label) {
   const [key, p] = path.split(':'); const parts = p.split('.'); const last = parts.pop(); const draft = st.editing && st.draftKey === key;
   if (draft && $('#editor')) readEditor(key, $('#editor'));
-  let o = draft ? st.draft : st.results[key]; try { for (const k of parts) o = o[isNaN(k) ? k : +k]; } catch (e) { return toast('เพิ่มไม่ได้ในมุมมองนี้'); } if (!o) return;
+  if (!draft && !st.results[key]) st.results[key] = {};
+  let o = draft ? st.draft : st.results[key]; try { for (const k of parts) { const kk = isNaN(k) ? k : +k; if (o[kk] == null) o[kk] = {}; o = o[kk]; } } catch (e) { return toast('เพิ่มไม่ได้ในมุมมองนี้'); } if (!o) return;
   const isAct = /\.activities$/.test(path); const rz = isAct ? o.redzone : ''; const ks = isAct ? kpi3(rz).map(k => kpiCode(k)) : [];
   modal(`<h3>➕ เพิ่ม${esc(label || 'ข้อความ')}</h3>${rz ? `<p class="small mute" style="margin:0 0 6px">${esc(rz)}</p>` : ''}${rte('id="la"', '', 3)}
     ${isAct ? `<label class="row small" style="margin-top:6px;gap:6px"><input type="checkbox" id="laex" style="width:auto"> กิจกรรมที่ทำอยู่แล้ว (ไฮไลต์เขียว)</label>${ks.length ? `<div class="small" style="margin-top:6px">ตอบ KPI (เลือกได้หลายข้อ):</div><div class="row" style="gap:4px;flex-wrap:wrap">${ks.map(c => `<button type="button" class="kchip" data-c="${c}" onclick="this.classList.toggle('on')">${c}</button>`).join('')}</div>` : ''}<div class="small mute" style="margin-top:4px">ผูกโครงการและ KPI เพิ่มได้ที่แผง "🔗 ผูกกิจกรรมกับ KPI และโครงการ"</div>` : ''}
@@ -3110,6 +3188,7 @@ function listAdd(path, label) {
   setTimeout(() => { const e = document.querySelector('#modal .rtebox'); if (e) e.focus(); }, 50);
   $('#laok').onclick = async () => {
     const v = ($('#la').value || '').trim(); if (!v) return toast('พิมพ์ข้อความก่อน');
+    if (typeof o[last] === 'string') { o[last] = (o[last].trim() ? o[last].replace(/\s+$/, '') + '\n' : '') + v; closeModal(); await itemCommit(key, draft); if (!draft) toast('➕ เพิ่มแล้ว'); return; }
     let arr = L(o[last]); if (!arr.length && ADDSEED[path]) arr = ADDSEED[path].slice(); arr = arr.slice();
     arr.push(isAct ? { text: v, existing: !!($('#laex') && $('#laex').checked), kpi: Array.from(document.querySelectorAll('#modal .kchip.on')).map(b => 'KPI ' + b.dataset.c), project: '' } : v);
     o[last] = arr; closeModal(); await itemCommit(key, draft); if (!draft) toast('➕ เพิ่มแล้ว');
