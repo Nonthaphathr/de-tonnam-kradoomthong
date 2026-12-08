@@ -283,6 +283,7 @@ li.ed:hover>.iacts,div.ed:hover>.iacts{display:inline-flex}
 @keyframes vlpulse{0%,100%{border-color:rgba(250,204,21,.45)}50%{border-color:rgba(250,204,21,.9)}}
 .vltag{font-size:12px;background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:999px;padding:2px 8px;margin-left:6px}.vlsub{font-size:13px;color:#94a3b8;margin-top:4px}.vlsub a{color:#5eead4}
 .vli{cursor:pointer}
+.modal.wide .box{max-width:900px;width:94vw}
 .ll li.ladd{list-style:none;margin-left:-14px;color:#94a3b8;font-size:13px;cursor:pointer;opacity:.75}.ll li.ladd:hover{color:#0f766e;opacity:1}
 .s4pk{margin-top:12px}.s4pk>summary{cursor:pointer;font-weight:600;color:#475569}.s4pkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:8px}
 .bklist{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.bkrow{display:flex;gap:6px;align-items:center;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px}.bkrow .btn{flex:none}
@@ -2086,8 +2087,8 @@ function resultView0(s) {
   const key = RESULT_OF[s.id];
   const data = st.editing ? st.draft : (hasData(st.results[key]) ? st.results[key] : null);
   const tools = canEdit() ? `<div class="row noprint" style="margin-bottom:10px">
-    ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="guardNav(()=>{render.force=true;render()})">ยกเลิก</button>`
-      : `${viewToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${st.step !== 's7' && boardOn(STEP[st.step]) && STEP[st.step].cats.length ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
+    ${st.editing ? `<button class="pri" onclick="saveDraft()">💾 บันทึกผลสรุป</button><button class="ghost" onclick="guardNav(()=>{render.force=true;render()})">ยกเลิก</button><button onclick="polishOpen()" title="ให้ AI ปรับภาษา/แก้ข้อบกพร่องจากร่างที่กำลังแก้">🪄 ปรับภาษา</button>`
+      : `${viewToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}<button onclick="startEdit()">✏️ แก้ไขผลสรุป</button>${data ? `<button onclick="polishOpen()" title="ให้ AI ปรับภาษา/แก้ข้อบกพร่อง โดยยึดผลสรุปปัจจุบันเป็นฐาน">🪄 ปรับภาษา</button>` : ''}${st.step !== 's7' && boardOn(STEP[st.step]) && STEP[st.step].cats.length ? `<button onclick="fromCards()">⚡ สร้างร่างจากการ์ด</button>` : ''}${MP[st.step] ? `<button onclick="setTab('prompt')">🤖 ใช้ Master Prompt</button>` : ''}`}
     <span class="mute small grow" style="text-align:right">${data ? '' : 'ยังไม่มีผลสรุป'}</span>${data && key === 'redzones_y2' ? srcToggle() : ''}${data ? ownToggle() : ''}</div>` : (data ? `<div class="row noprint" style="margin-bottom:10px">${viewToggle()}<span class="grow"></span>${key === 'redzones_y2' ? srcToggle() : ''}${ownToggle()}${key === 'vision_y2' && data ? `<button class="vlbtn" onclick="visionLink()">🔗 ดูความเชื่อมโยง</button>` : ''}</div>` : '');
   if (st.editing) return tools + `<div class="savebar noprint"><span class="sbt">✏️ กำลังแก้ไขผลสรุป · Step ${s.no}</span><button class="ghost" onclick="guardNav(()=>{render.force=true;render()})">ยกเลิก</button><button class="pri big" onclick="saveDraft()">💾 บันทึกผลสรุป</button></div>` + rawTag(key, st.draft, true) + `<div class="prevwrap"><div class="small mute" style="margin-bottom:6px">✏️ ชี้ที่ข้อความบนสไลด์แล้วกด <b>แก้ไข / ลบ</b> ได้ทันที — หน้าตาเดียวกับไฟล์ PPT · เสร็จแล้วกด 💾 บันทึกผลสรุป</div><div id="preview">${show(key, st.draft || {})}</div></div><details class="edform" ${st.formOpen ? 'open' : ''} ontoggle="st.formOpen=this.open"><summary>📝 แบบฟอร์มแก้ไขทั้งหมด (เพิ่ม/ลบ/เรียงรายการ หรือกรอกช่องที่ยังว่าง)</summary><div class="panel" id="editor" oninput="livePreview()">${editorHtml(key, st.draft)}</div></details>`;
   if (key === 'projects_y2') { const mode = st.pjMode === 'chain' ? 'chain' : 'table', nl = planActs().filter(a => a.project).length;
@@ -3571,6 +3572,59 @@ function importAI(key) {
   } catch (e) { toast(e.message); }
 }
 
+/* ---- 🪄 ปรับภาษา: Master Prompt แยก ยึดผลสรุปปัจจุบัน (รวมที่แก้ในหน้าสรุป) เป็นฐาน ---- */
+function polishBase() {
+  const key = RESULT_OF[st.step]; if (!key) return null;
+  if (st.editing && st.draftKey === key && $('#editor')) readEditor(key, $('#editor'));
+  const d = st.editing && st.draftKey === key ? st.draft : st.results[key];
+  return hasData(d) ? { key, d: JSON.parse(JSON.stringify(d)) } : null;
+}
+function polishPrompt(extra) {
+  const b = polishBase(); if (!b) return ''; const s = STEP[st.step];
+  const clean = JSON.parse(JSON.stringify(b.d)); Object.keys(clean).forEach(k => { if (k[0] === '_' || k === 'kpi_src') delete clean[k]; });
+  return `บทบาท: คุณเป็นบรรณาธิการภาษาไทยและผู้เชี่ยวชาญการจัดทำ DE ต้นน้ำของสถานศึกษา${settings().school ? ' (' + settings().school + ')' : ''}
+งาน: ปรับภาษา "ผลสรุป Step ${s.no} ${s.title}" ด้านล่าง ซึ่งเป็นฉบับล่าสุดที่ทีมแก้ไขกันในหน้าสรุปแล้ว ให้ถูกต้อง สละสลวย และพร้อมนำเสนอ
+
+สิ่งที่ต้องทำ
+1. แก้คำผิด การสะกด วรรคตอน การเว้นวรรค ให้ถูกตามหลักภาษาไทย ใช้ภาษาทางการที่กระชับ อ่านง่าย
+2. เรียบเรียงประโยคที่ยังไม่สมบูรณ์ วกวน หรือกำกวม ให้ชัดเจน โดยคงความหมายเดิม
+3. ใช้คำและรูปแบบให้สม่ำเสมอทั้งชุด (เช่น การขึ้นต้นข้อ คำเรียกกลุ่มเป้าหมาย หน่วย ร้อยละ)
+4. รวมข้อที่ซ้ำกันจริง ๆ ให้เหลือข้อเดียว และแก้ข้อบกพร่องที่เห็นชัด (เช่น ข้อความตกหล่น ใส่ผิดช่อง/ผิดหมวด ไม่สอดคล้องกับหัวข้อ)${b.key === 'redzones_y2' || b.key === 'plan_y2' ? '\n5. KPI ต้องวัดได้ (มีกลุ่มเป้าหมาย + ตัวชี้วัด + ค่าเป้าหมาย) ถ้าข้อใดยังไม่ครบให้เติมเฉพาะส่วนที่ขาดจากข้อมูลที่มีอยู่แล้วเท่านั้น' : ''}
+
+กติกาที่ห้ามละเมิด
+- ยึดข้อมูลใน JSON นี้เป็นฐาน ห้ามเพิ่มประเด็น กิจกรรม หรือข้อมูลใหม่ที่ไม่มีอยู่เดิม และห้ามตัดประเด็นทิ้ง (ยกเว้นข้อที่ซ้ำกัน)
+- ห้ามเปลี่ยนตัวเลข ค่าร้อยละ ชื่อ Red Zone ชื่อโครงการ ชื่อบุคคล และรหัส เช่น "KPI 1.1.2"
+- คงโครงสร้าง JSON เดิมทุกประการ: ชื่อคีย์ ลำดับรายการ ชนิดข้อมูล และฟิลด์ในออบเจ็กต์ (เช่น existing, kpi, project, months, score) ให้แก้เฉพาะข้อความภาษา
+- คงเครื่องหมาย **ตัวหนา** ที่มีอยู่ (ปรับตำแหน่งได้ถ้าคำเปลี่ยน) และคงการขึ้นบรรทัดใหม่ (\\n) ที่ใช้แยกข้อ
+${extra && extra.trim() ? '\nข้อสั่งเพิ่มเติมจากทีม: ' + extra.trim() + '\n' : ''}
+รูปแบบคำตอบ: ตอบเป็น JSON ฉบับปรับแล้วทั้งชุดใน code block เดียว (\`\`\`json … \`\`\`) แล้วตามด้วยรายการสั้น ๆ ว่าแก้อะไรไปบ้าง
+
+ผลสรุปปัจจุบัน (JSON):
+\`\`\`json
+${JSON.stringify(clean, null, 1)}
+\`\`\``;
+}
+function polishOpen() {
+  const b = polishBase(); if (!b) return toast('ยังไม่มีผลสรุปให้ปรับภาษา');
+  modal(`<h3>🪄 ปรับภาษา — Step ${esc(STEP[st.step].no)}</h3>
+    <div class="small mute">Prompt นี้ดึงข้อมูลจากผลสรุป${st.editing ? 'ที่กำลังแก้ (ร่าง)' : 'ล่าสุด'}ทั้งชุด ให้ AI ปรับภาษาและแก้ข้อบกพร่อง โดยไม่เพิ่ม/ตัดประเด็น และคงโครงสร้างเดิม</div>
+    <div class="fld" style="margin-top:8px"><label>สิ่งที่อยากให้เน้นเพิ่ม (ถ้ามี)</label><input id="plX" placeholder="เช่น ใช้คำว่า “ผู้เรียน” แทน “เด็ก” · KPI ทุกข้อขึ้นต้นด้วยร้อยละ" oninput="document.getElementById('plP').value=polishPrompt(this.value)"></div>
+    <textarea id="plP" class="prompt" rows="10">${esc(polishPrompt(''))}</textarea>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button class="pri" onclick="navigator.clipboard.writeText($('#plP').value).then(()=>toast('คัดลอกแล้ว — วางใน AI ได้เลย'))">📋 คัดลอก Prompt</button>
+      <a href="https://chatgpt.com/" target="_blank"><button class="ghost">ChatGPT</button></a><a href="https://claude.ai/new" target="_blank"><button class="ghost">Claude</button></a><a href="https://gemini.google.com/app" target="_blank"><button class="ghost">Gemini</button></a></div>
+    <div class="fld" style="margin-top:10px"><label>📥 วางคำตอบจาก AI (ระบบหา JSON เอง)</label><textarea id="plIn" rows="6" placeholder="วางคำตอบทั้งหมดจาก AI ที่นี่"></textarea></div>
+    <div class="row" style="justify-content:flex-end;gap:8px"><button class="ghost" onclick="closeModal()">ปิด</button><button class="pri" onclick="polishImport()">⬇️ แสดงบนสรุป (ตรวจก่อนบันทึก)</button></div>`, 'wide');
+}
+function polishImport() {
+  const b = polishBase(); if (!b) return;
+  try {
+    let o = parseAI($('#plIn').value); if (o && o[b.key] && typeof o[b.key] === 'object') o = o[b.key];
+    o = normalize(b.key, o); if (!hasData(o)) throw new Error('ไม่พบข้อมูลใน JSON');
+    Object.keys(b.d).forEach(k => { if ((k[0] === '_' || k === 'kpi_src') && !(k in o)) o[k] = b.d[k]; }); o._src = 'edited';
+    closeModal(); st.draft = o; st.draftKey = b.key; st.editing = true; st.tab = 'result'; render.force = true; render();
+    toast('🪄 แสดงฉบับปรับภาษาแล้ว — ตรวจบนสไลด์ แก้ต่อได้ แล้วกด “บันทึกผลสรุป”');
+  } catch (e) { toast('นำเข้าไม่ได้: ' + (e.message || e)); }
+}
 /* ---- modal / settings / qr / ppt ---- */
 function modal(html, cls) { closeModal(); const m = document.createElement('div'); m.className = 'modal ' + (cls || ''); m.id = 'modal'; m.innerHTML = `<div class="box">${html}</div>`; m.onclick = e => { if (e.target === m) closeModal(); }; document.body.appendChild(m); }
 function closeModal() { const m = $('#modal'); if (m) m.remove(); }
